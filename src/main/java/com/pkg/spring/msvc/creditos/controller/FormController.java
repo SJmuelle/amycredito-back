@@ -1,0 +1,120 @@
+package com.pkg.spring.msvc.creditos.controller;
+
+import com.pkg.spring.msvc.creditos.dto.credit.*;
+import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
+import com.pkg.spring.msvc.creditos.services.credit.FormService;
+import com.pkg.spring.msvc.creditos.util.Common;
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Optional;
+
+@RestController
+@RequestMapping(path = "/form")
+public class FormController {
+
+    private static final  String VERSION = "/v1";
+
+    private final FormService service;
+
+    public FormController(FormService service) {
+        this.service = service;
+    }
+
+    @PostMapping(VERSION + "/datos-basicos")
+    private ResponseEntity<RespuestasDto> datosBasico(@Valid @RequestBody StepDatosBasicoDto datosBasico, BindingResult result){
+        if (result.hasErrors()){
+            var validate = Common.jsonToValidate(result);
+            if(!validate.getValidate()) {
+                return ResponseEntity.badRequest().body(validate);
+            }
+        }
+        return service.stepDatosBasicos(datosBasico);
+    }
+
+    @PostMapping(VERSION +  "/datos-contacto")
+    private ResponseEntity<RespuestasDto> datosContato(@Valid @RequestBody StepDatosContactoDto datosContacto, BindingResult result){
+        if (result.hasErrors()){
+            var validate = Common.jsonToValidate(result);
+            if(!validate.getValidate()) {
+                return ResponseEntity.badRequest().body(validate);
+            }
+        }
+        return service.stepDatosContato(datosContacto);
+    }
+
+    @PostMapping(VERSION + "/datos-laboral")
+    private ResponseEntity<RespuestasDto> datosLaboral(@Valid @RequestBody StepDatosLaboralDto datosLaboral, BindingResult result){
+        if (result.hasErrors()){
+            var validate = Common.jsonToValidate(result);
+            if(!validate.getValidate()) {
+                return ResponseEntity.badRequest().body(validate);
+            }
+        }
+        return service.stepDatosLaboral(datosLaboral);
+    }
+
+    @PostMapping(VERSION + "/datos-credito")
+    private ResponseEntity<RespuestasDto> datosCredito(@Valid @RequestBody StepDatosCreditoDto datosCredito, BindingResult result){
+        if (result.hasErrors()){
+            var validate = Common.jsonToValidate(result);
+            if(!validate.getValidate()) {
+                return ResponseEntity.badRequest().body(validate);
+            }
+        }
+        return service.stepDatosCredito(datosCredito);
+    }
+
+    @PostMapping(VERSION + "/datos-desembolso")
+    private ResponseEntity<RespuestasDto> datosDesembolso(@Valid @RequestBody StepDatosDesembolsoDto datosDesembolso, BindingResult result){
+        if (result.hasErrors()){
+            var validate = Common.jsonToValidate(result);
+            if(!validate.getValidate()) {
+                return ResponseEntity.badRequest().body(validate);
+            }
+        }
+        return service.stepDatosDesembolso(datosDesembolso);
+    }
+
+    @PostMapping(VERSION + "/datos-forma-pago")
+    private ResponseEntity<RespuestasDto> datosFormaPago(@Valid @RequestBody StepDatosFormaDePagoDto datosFormaDePago, BindingResult result){
+        if (result.hasErrors()){
+            var validate = Common.jsonToValidate(result);
+            if(!validate.getValidate()) {
+                return ResponseEntity.badRequest().body(validate);
+            }
+        }
+        return service.stepDatosFormaDePago(datosFormaDePago);
+    }
+
+    @PostMapping(VERSION + "/datos-referencia")
+    private ResponseEntity<RespuestasDto> datosReferencia(@Valid @RequestBody StepDatosReferenciaDto datosReferencia, @PathVariable Optional<Long> optionalId, BindingResult result){
+
+        if (result.hasErrors()){
+            var validate = Common.jsonToValidate(result);
+            if(!validate.getValidate()) {
+                return ResponseEntity.badRequest().body(validate);
+            }
+        }
+        return service.stepDatosReferencia(datosReferencia, optionalId);
+    }
+
+    @PostMapping(VERSION + "/datos-referencia/{id}")
+    private ResponseEntity<RespuestasDto> updateReferencia(@Valid @RequestBody StepDatosReferenciaDto datosReferencia, @PathVariable("id") Optional<Long> optionalId, BindingResult result){
+
+        if (result.hasErrors()){
+            var validate = Common.jsonToValidate(result);
+            if(!validate.getValidate()) {
+                return ResponseEntity.badRequest().body(validate);
+            }
+        }
+        return service.stepDatosReferencia(datosReferencia, optionalId);
+    }
+
+    @GetMapping(VERSION + "/get-referencia/{id}")
+    private ResponseEntity<RespuestasDto> getReferencia(@Valid @PathVariable("id") Long numeroCredito){
+        return service.getReferencia(numeroCredito);
+    }
+}
