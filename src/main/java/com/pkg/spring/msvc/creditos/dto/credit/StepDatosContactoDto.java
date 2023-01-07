@@ -19,8 +19,7 @@ import lombok.Setter;
         "dptoResidenciaContacto",
         "ciudadResidenciaContacto",
         "BarrioResidenciaContacto",
-        "ciudadNacimiento",
-        "direccionResidencia"
+        "direccionResidenciaContacto"
 })
 @Getter
 @Setter
@@ -56,10 +55,14 @@ public class StepDatosContactoDto {
     @JsonProperty("ciudadResidenciaContacto")
     private String ciudadResidenciaContacto;
 
-    @NotEmpty(message = "El barrio del contacto no pueder estar vacio")
     @NotNull(message = "Debe ingresar el barrio del contacto")
     @JsonProperty("BarrioResidenciaContacto")
-    private String barrioResidenciaContacto;
+    private long barrioResidenciaContacto;
+
+    @NotEmpty(message = "La direccion del contacto no pueder estar vacio")
+    @NotNull(message = "Debe ingresar La direccion del contacto")
+    @JsonProperty("direccionResidenciaContacto")
+    private String direccionResidenciaContacto;
 
 
 }

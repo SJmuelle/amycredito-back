@@ -17,7 +17,7 @@ import lombok.Setter;
         "tipoContrato",
         "cargo",
         "salario",
-        "valorPasion",
+        "valorPension",
         "motivoPensionado",
         "valorActividad",
         "descipcionActividadEconomica",
@@ -57,8 +57,8 @@ public class StepDatosLaboralDto {
     private Integer salario;
 
     @NotNull(message = "Debe ingresar el valor de la pension")
-    @JsonProperty("valorPasion")
-    private Integer valorPasion;
+    @JsonProperty("valorPension")
+    private Integer valorPension;
 
     @NotEmpty(message = "El motivo de pension no pueder estar vacio")
     @NotNull(message = "Debe ingresar el motivo de pension")

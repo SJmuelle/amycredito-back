@@ -10,7 +10,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Optional;
-
+@CrossOrigin("*")
 @RestController
 @RequestMapping(path = "/form")
 public class FormController {
@@ -116,5 +116,20 @@ public class FormController {
     @GetMapping(VERSION + "/get-referencia/{id}")
     private ResponseEntity<RespuestasDto> getReferencia(@Valid @PathVariable("id") Long numeroCredito){
         return service.getReferencia(numeroCredito);
+    }
+
+    @GetMapping(VERSION + "/aunlar-referencia/{id}/{refe}")
+    private ResponseEntity<RespuestasDto> getReferencia(@Valid @PathVariable("id") Long numeroCredito, @PathVariable("refe") Long idReferencia){
+        return service.anularReferencia(numeroCredito,idReferencia);
+    }
+
+    @GetMapping(VERSION + "/get-steps-info/{id}")
+    private ResponseEntity<RespuestasDto> getStepsInfo(@Valid @PathVariable("id") Long numeroCredito){
+        return service.getInfoStepsForm(numeroCredito);
+    }
+
+    @GetMapping(VERSION + "/get-all-creditos")
+    private ResponseEntity<RespuestasDto> getAllByCreditos(){
+        return service.getAllByCreditos();
     }
 }
