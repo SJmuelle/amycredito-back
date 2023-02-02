@@ -41,7 +41,10 @@ public class Solicitud {
     @Column(name = "estado_registro")
     private String estadoReg = "A";
 
-    @Value("EN PROCESO")
+    @Value("EP")
     @Column(name = "estado_credito")
     private String estadoCredito;
+
+    @Column(name = "comentario_solcitud")
+    private String comentario;
 }
