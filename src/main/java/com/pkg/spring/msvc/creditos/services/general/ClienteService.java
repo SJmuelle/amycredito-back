@@ -19,7 +19,6 @@ import java.util.Optional;
 
 @Service
 public class ClienteService implements ClienteInterfaz {
-
     private final ClienteRepository repository;
 
     public ClienteService(ClienteRepository repository) {
@@ -54,9 +53,9 @@ public class ClienteService implements ClienteInterfaz {
                     .primerApellido(datoBasico.getPrimerApellido())
                     .segundoApellido(datoBasico.getSegundoApellido())
                     .nombreCompleto(datoBasico.getPrimerNombre()+" "+
-                                    datoBasico.getSegundoNombre()+" "+
-                                    datoBasico.getPrimerApellido()+" "+
-                                    datoBasico.getSegundoApellido())
+                            datoBasico.getSegundoNombre()+" "+
+                            datoBasico.getPrimerApellido()+" "+
+                            datoBasico.getSegundoApellido())
                     .fechaNacimiento(Timestamp.valueOf(datoBasico.getFechaNacimiento()))
                     .departamentoNacimiento(datoBasico.getDepartamentoNacimiento())
                     .ciudadNacimiento(datoBasico.getCiudadNacimiento())

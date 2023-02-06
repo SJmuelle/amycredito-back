@@ -16,4 +16,8 @@ public interface FormInterfaz {
     ResponseEntity<RespuestasDto>  stepDatosReferencia (StepDatosReferenciaDto step, Optional<Long> optionalId);
     ResponseEntity<RespuestasDto> getReferencia(Long numeroCredito);
     ResponseEntity<RespuestasDto> anularReferencia(Long numeroCredito,Long idReferencia);
+    ResponseEntity<RespuestasDto> getInfoStepsForm(Long numeroCredito);
+    ResponseEntity<RespuestasDto> getAllByCreditos();
+    ResponseEntity<RespuestasDto> getAllByCreditosPendienteDeseembolso();
+
 }

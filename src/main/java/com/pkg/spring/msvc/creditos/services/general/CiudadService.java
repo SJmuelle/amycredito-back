@@ -16,7 +16,6 @@ import java.util.Optional;
 public class CiudadService implements CiudadInterfaz {
     @Autowired
     private CiudadRepository repository;
-
     @Autowired
     private DepartamentoRepository repositoryDpto;
     @Override

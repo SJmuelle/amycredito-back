@@ -1,0 +1,41 @@
+server:
+  port: 8090
+  servlet:
+    context-path: /wikode
+  error:
+    include-stacktrace: never
+    include-message: always
+
+jwt:
+  security:
+    enabled: true
+  time-zone: "America/Bogota"
+  issuer: "Skrum.com"
+  token:
+    auth:
+      path: "/api/token"
+    secret: "EL5EJ9imiaT2UnMAZ1XrIbNGepe3GNUAIHljJSOhKLNR"
+    expire-in: 60 #minutos
+  excluded:
+    path: "/firma/api/token" #path a excluir de la seguridad
+
+user:
+  username: "ADO"
+  password: "AD02022**"
+  name: "ADO TECHNOLOGIES"
+  identification: "NO-RESGISTRA"
+
+spring:
+  dataSource:
+    url: "jdbc:postgresql://db.qjbkcvrckkrzjpfztbfa.supabase.co:5432/postgres"
+    username: "postgres"
+    password: "amycredito.123"
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        hbm2ddl:
+          auto: update
+
+

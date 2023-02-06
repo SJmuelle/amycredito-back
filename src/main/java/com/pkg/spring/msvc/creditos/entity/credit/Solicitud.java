@@ -2,6 +2,7 @@ package com.pkg.spring.msvc.creditos.entity.credit;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.springframework.beans.factory.annotation.Value;
 
 @Getter @Setter
 @AllArgsConstructor
@@ -22,14 +23,28 @@ public class Solicitud {
 
     private int plazo;
 
-    private Double valorSolicitado;
+    private Double valorSolicitado = Double.valueOf(0);
 
-    private Double monto;
+    @Column(name = "monto_aprobado")
+    private Double monto = Double.valueOf(0);
 
     @Column(name = "valor_cuota",length = 25, precision = 3)
-    private Double valorCuota;
+    private Double valorCuota = Double.valueOf(0);
 
-    private Double ingreso;
+    private Double ingreso = Double.valueOf(0);
 
-    private Double egreso;
+    private Double egreso = Double.valueOf(0);
+
+    @Column(name = "step_formulario")
+    private int stepFormulario = 1;
+
+    @Column(name = "estado_registro")
+    private String estadoReg = "A";
+
+    @Value("EP")
+    @Column(name = "estado_credito")
+    private String estadoCredito;
+
+    @Column(name = "comentario_solcitud")
+    private String comentario;
 }
