@@ -18,7 +18,6 @@ import java.util.Optional;
 
 @Service
 public class GenericaService implements GenericaInterfaz {
-
     private final GenericaRepository repository;
     private final RecursoApiRepository repositoryRecurso;
     private final DepartamentoRepository repositoryDepartamento;

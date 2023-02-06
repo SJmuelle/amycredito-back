@@ -19,7 +19,6 @@ import java.util.Optional;
 
 @Service
 public class ClienteService implements ClienteInterfaz {
-
     private final ClienteRepository repository;
 
     public ClienteService(ClienteRepository repository) {

@@ -18,4 +18,5 @@ public interface FormInterfaz {
     ResponseEntity<RespuestasDto> anularReferencia(Long numeroCredito,Long idReferencia);
     ResponseEntity<RespuestasDto> getInfoStepsForm(Long numeroCredito);
     ResponseEntity<RespuestasDto> getAllByCreditos();
+
 }

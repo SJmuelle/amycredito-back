@@ -24,7 +24,6 @@ import java.util.List;
 @Getter @Setter
 @Builder
 public class InfoStepFormDto {
-
     @JsonProperty("numeroSolicitud")
     public Long numeroSolicitud;
     @JsonProperty("stepFormulario")

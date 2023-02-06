@@ -74,7 +74,6 @@ public class InfoCreditos {
     public String getEstadoCredito() {
         return estadoCredito;
     }
-
     @JsonProperty("estadoCredito")
     public void setEstadoCredito(String estadoCredito) {
         this.estadoCredito = estadoCredito;

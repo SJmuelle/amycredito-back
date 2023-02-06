@@ -12,8 +12,6 @@ import org.springframework.stereotype.Service;
 public class DepartamentoService implements DepartamentoInterfaz {
     @Autowired
     private DepartamentoRepository repository;
-
-
     @Override
     public ResponseEntity<RespuestasDto> getAll() {
         RespuestasDto resp= RespuestasDto.builder()
