@@ -22,6 +22,7 @@ public class CiudadService implements CiudadInterfaz {
     public ResponseEntity<RespuestasDto> getAllByDepartamento(String departamento) {
         Optional<Departamento> dpto = repositoryDpto.findById(departamento);
         RespuestasDto resp= RespuestasDto.builder()
+                .validate(true)
                 .status(HttpStatus.OK.value())
                 .msg("OK")
                 .data(repository.findByDepartamento(dpto.get()))

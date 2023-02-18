@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "gen_clientes")//, schema = "credit")
 public class Cliente {
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @Id
     @Column(name = "documento", unique = true,length = 20)
@@ -36,26 +36,20 @@ public class Cliente {
     private String primerApellido;
     @Column(name = "segundo_apellido", length = 50)
     private String segundoApellido;
-
     @Column(name = "fecha_expedicion")
     private Timestamp fechaExpedicion;
-
     @Column(name = "departamento_expedicion_id", length = 20)
     private String departamentoExpedicion;
     @Column(name = "ciudad_expedicion_id", length = 20)
     private String ciudadExpedicion;
-
     @Column(name = "fecha_nacimiento")
     private Timestamp fechaNacimiento;
-
     @Column(name = "departamento_nacimiento_id", length = 20)
     private String departamentoNacimiento;
     @Column(name = "ciudad_nacimiento_id", length = 20)
     private String ciudadNacimiento;
-
     @Column(name = "correo_electronico", length = 70)
     private String email;
-
     @Column(name = "celular", length = 30)
     private String celular;
     @Column(name = "telefono", length = 30)
@@ -76,6 +70,18 @@ public class Cliente {
     private String complementoDireccion;
     @Column(name = "direccion_residencia", length = 200)
     private String direccionResidencia;
+
+    @Column(name = "estado_registro", length = 2)
+    private String estadoReg = "A";
+    @Column(name = "usuario_creacion", length = 60,nullable = false)
+    private String usuarioCreacion ;
+
+    @Column(name = "fecha_creacion", nullable = false)
+    private LocalDateTime fechaCreacion = LocalDateTime.now();
+    @Column(name = "usuario_actualizacion", length = 60)
+    private String usuarioActualizacion ;
+    @Column(name = "fecha_actualizacion")
+    private LocalDateTime fechaActualizacion;
 
 
 

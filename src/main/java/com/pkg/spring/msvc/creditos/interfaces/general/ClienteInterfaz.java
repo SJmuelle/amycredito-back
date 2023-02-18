@@ -6,4 +6,5 @@ import org.springframework.http.ResponseEntity;
 
 public interface ClienteInterfaz {
     ResponseEntity<RespuestasDto> saveCliente(StepDatosBasicoDto datosBasico);
+    ResponseEntity<RespuestasDto> getById(String identificacion);
 }

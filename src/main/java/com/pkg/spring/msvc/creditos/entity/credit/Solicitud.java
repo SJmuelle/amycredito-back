@@ -1,8 +1,12 @@
 package com.pkg.spring.msvc.creditos.entity.credit;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.pkg.spring.msvc.creditos.entity.general.LineaNegocio;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.beans.factory.annotation.Value;
+
+import java.time.LocalDateTime;
 
 @Getter @Setter
 @AllArgsConstructor
@@ -38,13 +42,31 @@ public class Solicitud {
     @Column(name = "step_formulario")
     private int stepFormulario = 1;
 
-    @Column(name = "estado_registro")
-    private String estadoReg = "A";
-
     @Value("EP")
     @Column(name = "estado_credito")
     private String estadoCredito;
 
     @Column(name = "comentario_solcitud")
     private String comentario;
+
+    @Column(name = "tipo_formula_id",length = 10)
+    private String tipoFormula;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "line_negocio_id", referencedColumnName = "linea_negocio_id" )
+    @JsonIgnoreProperties({"hibernateLazyInitializer","handler"})
+    private LineaNegocio lineaNegocio;
+    @Column(name = "estado_registro", length = 2)
+    private String estadoReg = "A";
+    @Column(name = "usuario_creacion", length = 60,nullable = false)
+    private String usuarioCreacion ;
+
+    @Column(name = "fecha_creacion", nullable = false)
+    private LocalDateTime fechaCreacion = LocalDateTime.now();
+
+    @Column(name = "usuario_actualizacion", length = 60)
+    private String usuarioActualizacion ;
+    @Column(name = "fecha_actualizacion")
+    private LocalDateTime fechaActualizacion;
+
 }

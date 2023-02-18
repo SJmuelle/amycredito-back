@@ -7,6 +7,7 @@ import com.pkg.spring.msvc.creditos.interfaces.general.GenericaInterfaz;
 import com.pkg.spring.msvc.creditos.repository.general.DepartamentoRepository;
 import com.pkg.spring.msvc.creditos.repository.general.GenericaRepository;
 import com.pkg.spring.msvc.creditos.repository.general.RecursoApiRepository;
+import com.pkg.spring.msvc.creditos.repository.general.TipoFormulaRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -22,12 +23,16 @@ public class GenericaService implements GenericaInterfaz {
     private final RecursoApiRepository repositoryRecurso;
     private final DepartamentoRepository repositoryDepartamento;
 
+    private final TipoFormulaRepository repositoryTipoFormula;
+
     public GenericaService(GenericaRepository repository,
                            RecursoApiRepository repositoryRecurso,
-                           DepartamentoRepository repositoryDepartamento) {
+                           DepartamentoRepository repositoryDepartamento,
+                           TipoFormulaRepository repositoryTipoFormula) {
         this.repository = repository;
         this.repositoryRecurso = repositoryRecurso;
         this.repositoryDepartamento = repositoryDepartamento;
+        this.repositoryTipoFormula = repositoryTipoFormula;
     }
 
     @Override
@@ -44,6 +49,9 @@ public class GenericaService implements GenericaInterfaz {
                         case "DEPARTAMENTOS":
                             list.put(e.getCampo(), repositoryDepartamento.findAll());
                             break;
+                        case "TIPO-FORMULA":
+                            list.put(e.getCampo(), repositoryTipoFormula.findAll());
+                            break;
                         default:
                             break;
                     }
@@ -52,6 +60,7 @@ public class GenericaService implements GenericaInterfaz {
             });
         }
         RespuestasDto resp= RespuestasDto.builder()
+                .validate(true)
                 .status(HttpStatus.OK.value())
                 .msg("OK")
                 .data(list)
@@ -62,6 +71,7 @@ public class GenericaService implements GenericaInterfaz {
     @Override
     public ResponseEntity<RespuestasDto> create(Generica item) {
         RespuestasDto resp= RespuestasDto.builder()
+                .validate(true)
                 .status(HttpStatus.OK.value())
                 .msg("OK")
                 .data(repository.save(item))

@@ -9,6 +9,7 @@ import java.util.Optional;
 
 @Repository
 public interface SolicitudRepository extends JpaRepository<Solicitud,Long> {
+
     Optional<List<Solicitud>> findByEstadoReg(String estadoReg);
     Optional<List<Solicitud>> findByEstadoRegAndEstadoCredito(String estadoReg, String estadoCredito);
 }

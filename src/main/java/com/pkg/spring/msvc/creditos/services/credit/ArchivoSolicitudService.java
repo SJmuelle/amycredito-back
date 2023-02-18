@@ -1,0 +1,239 @@
+package com.pkg.spring.msvc.creditos.services.credit;
+
+import com.pkg.spring.msvc.creditos.dto.credit.AnularDocumentoDto;
+import com.pkg.spring.msvc.creditos.dto.credit.InfoDocumentoBase64Dto;
+import com.pkg.spring.msvc.creditos.dto.credit.InfoDocumentosSolicitudDto;
+import com.pkg.spring.msvc.creditos.dto.credit.StepDatosDocumentosDto;
+import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
+import com.pkg.spring.msvc.creditos.entity.credit.ArchivoSolicitud;
+import com.pkg.spring.msvc.creditos.entity.general.ArchivoDigital;
+import com.pkg.spring.msvc.creditos.interfaces.credit.ArchivoSolicitudInterfaz;
+import com.pkg.spring.msvc.creditos.repository.credit.ArchivoSolicitudRepository;
+import com.pkg.spring.msvc.creditos.repository.credit.SolicitudRepository;
+import com.pkg.spring.msvc.creditos.repository.general.ArchivoDigitalRepository;
+import com.pkg.spring.msvc.creditos.util.Common;
+import com.pkg.spring.msvc.creditos.util.Constants;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Repository;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Formatter;
+import java.util.List;
+
+@Repository
+public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
+
+    private final ArchivoSolicitudRepository repository;
+    private final ArchivoDigitalRepository archivoDigitalRepository;
+    private final SolicitudRepository solicitudRepository;
+
+    public ArchivoSolicitudService(ArchivoSolicitudRepository repository,
+                                   ArchivoDigitalRepository archivoDigitalRepository,
+                                   SolicitudRepository solicitudRepository) {
+        this.repository = repository;
+        this.archivoDigitalRepository = archivoDigitalRepository;
+        this.solicitudRepository = solicitudRepository;
+    }
+
+    @Override
+    public ResponseEntity<RespuestasDto> getAllNumeroCredito(Long lineaCredito, Long numeroCredito) {
+        RespuestasDto response;
+
+      List<ArchivoDigital> optional = archivoDigitalRepository.findByLineaNegocio(lineaCredito);
+        if (optional.size()==0){
+            response = RespuestasDto.builder()
+                    .validate(false)
+                    .status(HttpStatus.NOT_FOUND.value())
+                    .msg(Constants.Msg.NOT_FOUND)
+                    .build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND.value()).body(response);
+        }
+        List<InfoDocumentosSolicitudDto> listaDocumento = new ArrayList<>();
+        optional.stream().forEach((val)->{
+            var item = InfoDocumentosSolicitudDto.builder()
+                    .numeroSolicitud(numeroCredito)
+                    .nombreArchivo(val.getDescripcion())
+                    .archivoDigital(val.getId())
+                    .cartegoriaDigital(val.getCategoriaArchivo())
+                    .lineaNegocio(val.getLineaNegocio())
+                    .requeridoCliente(val.getRequeridoCliente())
+                    .requeridoFabrica(val.getRequeridoFabrica())
+                    .build();
+            var sol = repository.findByNumeroCreditoAndArchivoDigitalAndEstadoReg(numeroCredito,
+                                                                    val.getId(),
+                                                                    Constants.EstadoReg.REG_ACTIVO) ;
+            if (sol.isPresent()){
+                item.setArchivoCargado("S");
+                item.setArchivoSolicitud(sol.get().getId());
+            }else{
+                item.setArchivoCargado("N");
+            }
+            listaDocumento.add(item);
+        });
+
+        response = RespuestasDto.builder()
+                .validate(true)
+                .status(HttpStatus.OK.value())
+                .msg(Constants.Msg.GET_INFO)
+                .data(listaDocumento)
+                .build();
+        return ResponseEntity.ok(response);
+    }
+
+    @Override
+    public ResponseEntity<RespuestasDto> subirArchivo(StepDatosDocumentosDto item) {
+        RespuestasDto response;
+        if(!solicitudRepository.existsById(item.getNumeroSolicitud())){
+            response = RespuestasDto.builder()
+                    .validate(false)
+                    .status(HttpStatus.NOT_FOUND.value())
+                    .msg(Constants.Msg.NOT_FOUND_FORMAT)
+                    .build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND.value()).body(response);
+        }
+
+        var optArchivo = archivoDigitalRepository.findById(item.getArchivoDigital());
+
+        if(optArchivo.isEmpty()){
+            response = RespuestasDto.builder()
+                    .validate(false)
+                    .status(HttpStatus.NOT_FOUND.value())
+                    .msg(Constants.Msg.NOT_FOUND_FORMAT)
+                    .build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND.value()).body(response);
+        }
+
+        if(Common.validateExtToFile(item.getExtensionArchivo())){
+            response = RespuestasDto.builder()
+                    .validate(false)
+                    .status(HttpStatus.BAD_REQUEST.value())
+                    .msg("Extension de archivo no valida.")
+                    .build();
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST.value()).body(response);
+        }
+
+        var archivoDB = optArchivo.get();
+
+        var optArchivoSol = repository.findByNumeroCreditoAndArchivoDigitalAndEstadoReg(
+                                                                    item.getNumeroSolicitud(),
+                                                                    archivoDB.getId(),
+                                                                    Constants.EstadoReg.REG_ACTIVO);
+        if(optArchivoSol.isPresent()){
+            response = RespuestasDto.builder()
+                    .validate(false)
+                    .status(HttpStatus.CONFLICT.value())
+                    .msg(Constants.Msg.CONFLICT)
+                    .build();
+            return ResponseEntity.status(HttpStatus.CONFLICT.value()).body(response);
+        }
+
+        String rutaBase = archivoDB.getRutaArchivo() +"/"+ item.getNumeroSolicitud();
+
+        if(!Common.createMkdir(rutaBase)){
+            response = RespuestasDto.builder()
+                    .validate(false)
+                    .status(HttpStatus.BAD_REQUEST.value())
+                    .msg("No se pudo crear la ruta ")
+                    .build();
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST.value()).body(response);
+        }
+        String rutaPaths, nameFile = item.getNumeroSolicitud()+"_"+ archivoDB.getNombreFile();
+
+        rutaPaths = rutaBase+"/"+ nameFile+"."+ item.getExtensionArchivo();
+        if(!Common.convertBase64ToFile(rutaPaths, item.getBase64())){
+            response = RespuestasDto.builder()
+                    .validate(false)
+                    .status(HttpStatus.BAD_REQUEST.value())
+                    .msg("No se pudo crear la ruta ")
+                    .build();
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST.value()).body(response);
+        }
+
+        var archivoSol = ArchivoSolicitud.builder()
+                                        .lineaNegocio(item.getLineaNegocio())
+                                        .numeroCredito(item.getNumeroSolicitud())
+                                        .archivoDigital(archivoDB.getId())
+                                        .extensionArchivo(item.getExtensionArchivo())
+                                        .rutaBase(rutaBase)
+                                        .rutaArchivo(rutaPaths)
+                                        .nombreDocumento(nameFile)
+                                        .fechaCreacion(LocalDateTime.now())
+                                        .estadoReg(Constants.EstadoReg.REG_ACTIVO)
+                                        .usuarioCreacion("PRUEBA").build();
+
+        response  =  RespuestasDto.builder()
+                                .validate(true)
+                                .status(HttpStatus.OK.value())
+                                .msg(Constants.Msg.SAVE)
+                                .data(repository.save(archivoSol))
+                                .build();
+        return ResponseEntity.ok(response);
+    }
+
+    @Override
+    public ResponseEntity<RespuestasDto> anularDocumento(AnularDocumentoDto item) {
+        RespuestasDto response;
+
+        var optional = repository.findByIdAndNumeroCreditoAndArchivoDigitalAndEstadoReg(
+                                                                    item.getArchivoSolicitud(),
+                                                                    item.getNumeroSolicitud(),
+                                                                    item.getArchivoDigital(),
+                                                                    Constants.EstadoReg.REG_ACTIVO);
+        if(optional.isEmpty()){
+            response = RespuestasDto.builder()
+                    .validate(false)
+                    .status(HttpStatus.NOT_FOUND.value())
+                    .msg(Constants.Msg.NOT_FOUND)
+                    .build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND.value()).body(response);
+        }
+        ArchivoSolicitud archivoSolicitudDB =  optional.get();
+        archivoSolicitudDB.setEstadoReg(Constants.EstadoReg.REG_INACTIVO);
+        archivoSolicitudDB.setFechaActualizacion(LocalDateTime.now());
+        archivoSolicitudDB.setUsuarioActualizacion("PRUEBA");
+
+        response = RespuestasDto.builder()
+                .validate(true)
+                .status(HttpStatus.OK.value())
+                .msg(Constants.Msg.UPDATE)
+                .data(repository.save(archivoSolicitudDB))
+                .build();
+        return ResponseEntity.ok(response);
+    }
+
+    @Override
+    public ResponseEntity<RespuestasDto> getBase64Documento(Long numeroCredito, Long archivoSolicitud) {
+        RespuestasDto response;
+        var optional = repository.findByNumeroCreditoAndIdAndEstadoReg(numeroCredito,
+                                                                archivoSolicitud,
+                                                                Constants.EstadoReg.REG_ACTIVO);
+        if(optional.isEmpty()){
+            response = RespuestasDto.builder()
+                    .validate(false)
+                    .status(HttpStatus.NOT_FOUND.value())
+                    .msg(Constants.Msg.NOT_FOUND)
+                    .build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND.value()).body(response);
+        }
+
+        ArchivoSolicitud fileDB = optional.get();
+
+        var info = InfoDocumentoBase64Dto.builder()
+                                       .numeroSolicitud(numeroCredito)
+                                       .archivoSolicitud(archivoSolicitud)
+                                       .nombreArchivo(fileDB.getNombreDocumento())
+                                       .extensionArchivo(fileDB.getExtensionArchivo())
+                                       .base64(Common.convertFileToBase64(fileDB.getRutaArchivo()))
+                                       .build();
+
+        response = RespuestasDto.builder()
+                .validate(true)
+                .status(HttpStatus.OK.value())
+                .msg(Constants.Msg.GET_INFO)
+                .data(info)
+                .build();
+        return ResponseEntity.ok(response);
+    }
+}

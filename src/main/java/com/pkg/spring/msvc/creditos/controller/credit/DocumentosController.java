@@ -1,0 +1,59 @@
+package com.pkg.spring.msvc.creditos.controller.credit;
+
+import com.pkg.spring.msvc.creditos.dto.credit.AnularDocumentoDto;
+import com.pkg.spring.msvc.creditos.dto.credit.StepDatosBasicoDto;
+import com.pkg.spring.msvc.creditos.dto.credit.StepDatosDocumentosDto;
+import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
+import com.pkg.spring.msvc.creditos.services.credit.ArchivoSolicitudService;
+import com.pkg.spring.msvc.creditos.services.credit.PlanPagoService;
+import com.pkg.spring.msvc.creditos.services.general.ArchivoDigitalService;
+import com.pkg.spring.msvc.creditos.util.Common;
+import com.pkg.spring.msvc.creditos.util.Constants;
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
+
+@CrossOrigin("*")
+@RestController
+@RequestMapping(path = "/documents")
+public class DocumentosController {
+
+    private final ArchivoSolicitudService service;
+    public DocumentosController(ArchivoSolicitudService service) {
+        this.service = service;
+    }
+    @GetMapping(Constants.App.VERSION + "/all-credito/{linea}/{nroCredito}")
+    private ResponseEntity<RespuestasDto> getAllDocumentoCredito(@PathVariable("linea") Long lineaNegocio,@PathVariable("nroCredito") Long numeroCredito){
+        return service.getAllNumeroCredito(lineaNegocio, numeroCredito);
+    }
+    @PostMapping(Constants.App.VERSION + "/subir-archivo")
+    private ResponseEntity<RespuestasDto> saveDocumento(@Valid @RequestBody StepDatosDocumentosDto doc, BindingResult result){
+        if (result.hasErrors()){
+            var validate = Common.jsonToValidate(result);
+            if(!validate.getValidate()) {
+                return ResponseEntity.badRequest().body(validate);
+            }
+        }
+        return service.subirArchivo(doc);
+    }
+
+    @PostMapping(Constants.App.VERSION + "/anular-archivo")
+    private ResponseEntity<RespuestasDto> anularDocumento(@Valid @RequestBody AnularDocumentoDto doc, BindingResult result){
+        if (result.hasErrors()){
+            var validate = Common.jsonToValidate(result);
+            if(!validate.getValidate()) {
+                return ResponseEntity.badRequest().body(validate);
+            }
+        }
+        return service.anularDocumento(doc);
+    }
+
+    @GetMapping(Constants.App.VERSION + "/descargar-archivo/{nroCredito}/{id}")
+    private ResponseEntity<RespuestasDto> getBase64DocumentoCredito(@PathVariable("nroCredito") Long numeroCredito,
+                                                                    @PathVariable("id") Long id){
+        return service.getBase64Documento(numeroCredito,id);
+    }
+
+
+}

@@ -24,4 +24,5 @@ public class Departamento {
     @NotNull
     @Column(name = "nombre", length = 60)
     private String nombre;
+
 }

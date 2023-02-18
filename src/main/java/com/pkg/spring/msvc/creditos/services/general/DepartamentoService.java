@@ -15,6 +15,7 @@ public class DepartamentoService implements DepartamentoInterfaz {
     @Override
     public ResponseEntity<RespuestasDto> getAll() {
         RespuestasDto resp= RespuestasDto.builder()
+                .validate(true)
                 .status(HttpStatus.OK.value())
                 .msg("OK")
                 .data(repository.findAll())

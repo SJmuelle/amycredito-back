@@ -5,6 +5,7 @@ import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
 import com.pkg.spring.msvc.creditos.entity.general.Cliente;
 import com.pkg.spring.msvc.creditos.interfaces.general.ClienteInterfaz;
 import com.pkg.spring.msvc.creditos.repository.general.ClienteRepository;
+import com.pkg.spring.msvc.creditos.util.Constants;
 import jakarta.transaction.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -66,12 +67,28 @@ public class ClienteService implements ClienteInterfaz {
         }
         Cliente result = repository.save(clienteBD);
         RespuestasDto resp = RespuestasDto.builder()
+                .validate(true)
                 .status(HttpStatus.CREATED.value())
                 .msg("OK")
                 .data(result)
                 .build();
 
         return ResponseEntity.ok(resp);
+    }
+
+    @Override
+    public ResponseEntity<RespuestasDto> getById(String identificacion) {
+        var optional = this.repository.findById(identificacion);
+        RespuestasDto resp = RespuestasDto.builder()
+                                            .validate(true)
+                                            .status(HttpStatus.CREATED.value())
+                                            .msg((optional.isPresent()?"OK": Constants.Msg.NOT_FOUND))
+                                            .data(optional.get())
+                                            .build();
+        if(optional.isPresent()){
+            return ResponseEntity.ok(resp);
+        }
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(resp);
     }
 }
 

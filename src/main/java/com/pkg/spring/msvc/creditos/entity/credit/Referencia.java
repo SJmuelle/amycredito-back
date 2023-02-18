@@ -2,7 +2,10 @@ package com.pkg.spring.msvc.creditos.entity.credit;
 
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
+
+import java.time.LocalDateTime;
 
 @Getter
 @Setter
@@ -51,4 +54,17 @@ public class Referencia {
 
     @Column(name = "estado", length = 5)
     private String estado;
+    @Column(name = "estado_registro", length = 2)
+    private String estadoReg = "A";
+
+    @Column(name = "usuario_creacion", length = 60,nullable = false)
+    private String usuarioCreacion ;
+
+    @Column(name = "fecha_creacion", nullable = false)
+    private LocalDateTime fechaCreacion = LocalDateTime.now();
+
+    @Column(name = "usuario_actualizacion", length = 60)
+    private String usuarioActualizacion ;
+    @Column(name = "fecha_actualizacion")
+    private LocalDateTime fechaActualizacion;
 }

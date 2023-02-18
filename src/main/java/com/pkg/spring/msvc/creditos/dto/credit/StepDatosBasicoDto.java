@@ -6,10 +6,12 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonPropertyOrder({
+        "lineNegocio",
         "primerNombre",
         "segundoNombre",
         "primerApellido",
@@ -26,6 +28,10 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 public class StepDatosBasicoDto {
+
+    @NotNull(message = "La linea de negocio no puede estar vacio")
+    @JsonProperty("lineaNegocio")
+    public Long lineaNegocio;
 
     @NotEmpty(message = "La idenfificación no puede estar vacio")
     @JsonProperty("identificacion")

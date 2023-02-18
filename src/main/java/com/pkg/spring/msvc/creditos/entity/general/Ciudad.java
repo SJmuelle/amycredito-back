@@ -8,6 +8,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDateTime;
+
 
 @Getter
 @Setter
@@ -28,13 +30,5 @@ public class Ciudad {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "departamento_id",  referencedColumnName = "departamento_id")
     private Departamento departamento;
-/*
-    @NotNull
-    @Column(name = "departamento_id", length = 20)
-    private String departamentoId;
-*/
-    /*
-    @ManyToOne(cascade = CascadeType.ALL)
-    @JoinColumn(foreignKey = @ForeignKey(name = "gen_departamentos_fk"), name="departamento_id", referencedColumnName = "id", columnDefinition = "string")
-    private Departamento departamento;*/
+
 }
