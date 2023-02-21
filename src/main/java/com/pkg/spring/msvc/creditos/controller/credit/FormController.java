@@ -137,15 +137,4 @@ public class FormController {
         return service.getAllByCreditosPendienteDeseembolso();
     }
 
-    @PostMapping(Constants.App.VERSION + "/simulacion")
-    private ResponseEntity<RespuestasDto> planPago(@Valid @RequestBody StepDatosReferenciaDto datosReferencia, @PathVariable Optional<Long> optionalId, BindingResult result){
-
-        if (result.hasErrors()){
-            var validate = Common.jsonToValidate(result);
-            if(!validate.getValidate()) {
-                return ResponseEntity.badRequest().body(validate);
-            }
-        }
-        return service.stepDatosReferencia(datosReferencia, optionalId);
-    }
 }

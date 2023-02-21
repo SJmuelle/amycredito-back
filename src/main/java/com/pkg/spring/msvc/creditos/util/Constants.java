@@ -4,11 +4,18 @@ public class Constants {
     public static class App{
 
         public static final  String VERSION = "/v1";
+        public static final  int N_MONTH = 1;
 
     }
     public static class EstadoReg{
         public static final  String REG_ACTIVO = "A";
         public static final  String REG_INACTIVO = "I";
+    }
+    public static class EstadoCuota{
+        public static final  String PENDIENTE_X_PAGAR = "PP";
+        public static final  String PAGO_PARCIAL = "PA";
+        public static final  String PAGO_TOTAL = "PT";
+        public static final  String MORA_PAGO = "MO";
     }
     public static class Name{
 
@@ -18,6 +25,11 @@ public class Constants {
         public static final String GRANT_TYPE_PASSWORD="password";
         public static final String USER_NAME ="username";
         public static final String PASSWORD ="password";
+    }
+    public static class FormatDate{
+        public static final String DATE_SHORT="yyyy-MM-dd";
+        public static final String DATE_LARGE="yyyy-MM-dd'T'HH:mm:ss'Z'";
+        public static final String DATE_YYYY_MM="yyyy-MM";
     }
     public static class Msg{
         public static final String NOT_FOUND = "No se encontro información.";

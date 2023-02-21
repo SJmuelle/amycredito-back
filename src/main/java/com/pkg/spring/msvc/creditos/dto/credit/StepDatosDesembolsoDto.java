@@ -15,7 +15,10 @@ import lombok.Setter;
         "tipoDesembolso",
         "tipoCuenta",
         "numeroCuneta",
-        "billeteraMovil"
+        "billeteraMovil",
+        "diaDePago",
+        "tipoFormula",
+        "simulacion"
 })
 @Getter @Setter
 @Builder
@@ -44,4 +47,13 @@ public class StepDatosDesembolsoDto {
     @NotNull(message = "Debe ingresar la billetera movil")
     @JsonProperty("billeteraMovil")
     private String billeteraMovil;
+    @NotNull(message = "Debe ingresar los dias de pago")
+    @JsonProperty("diaDePago")
+    private Integer diaDePago;
+    @NotEmpty(message = "El codigo de tipo de simulacion SC=CLiente /  SF=Fabrica")
+    @NotNull(message = "Debe ingresar el tipo simulacion")
+    @JsonProperty("simulacion")
+    private String simulacion;
+    @JsonProperty("tipoFormula")
+    private String tipoFormula;
 }

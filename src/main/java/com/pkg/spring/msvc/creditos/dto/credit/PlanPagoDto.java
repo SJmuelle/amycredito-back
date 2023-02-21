@@ -1,13 +1,14 @@
 package com.pkg.spring.msvc.creditos.dto.credit;
 
-import lombok.Builder;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
+@AllArgsConstructor
+@NoArgsConstructor
 @Builder
 @Getter @Setter
 public class PlanPagoDto {
     private int item;
+    private String fechaDePago;
     private Double saldoInicial;
     private Double valorInteres;
     private Double saldoCapital;

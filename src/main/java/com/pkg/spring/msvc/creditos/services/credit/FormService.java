@@ -30,19 +30,22 @@ public class FormService implements FormInterfaz {
     private final SolicitudRepository  repositorySolicitud;
     private final TerceroRepository repositoryTercero;
     private final ReferenciaRepository repositoryReferencia;
+    private final PlanPagoService planPagoService;
 
     public FormService(ClienteRepository repository,
                        SolicitudRepository  repositorySolicitud,
                        TerceroRepository repositoryTercero,
-                       ReferenciaRepository repositoryReferencia) {
+                       ReferenciaRepository repositoryReferencia, PlanPagoService planPagoService) {
         this.repositoryCliente = repository;
         this.repositorySolicitud = repositorySolicitud;
         this.repositoryTercero = repositoryTercero;
         this.repositoryReferencia = repositoryReferencia;
+        this.planPagoService = planPagoService;
     }
 
     @Override
     public ResponseEntity<RespuestasDto> stepDatosBasicos(StepDatosBasicoDto datoBasico) {
+
         Solicitud solicitud = new Solicitud();
         solicitud.setIdentificacion(datoBasico.getIdentificacion());
         solicitud.setLineaNegocio(LineaNegocio.builder().id(datoBasico.getLineaNegocio()).build());
@@ -272,7 +275,22 @@ public class FormService implements FormInterfaz {
     @Override
     public ResponseEntity<RespuestasDto> stepDatosDesembolso(StepDatosDesembolsoDto step) {
         RespuestasDto response;
-
+        if(step.getSimulacion().equals("SF")){
+            if(step.getTipoFormula()==null){
+                return  ResponseEntity.ok( RespuestasDto.builder()
+                        .validate(false)
+                        .status(HttpStatus.NOT_FOUND.value())
+                        .msg("tipo de formula no valido")
+                        .build());
+            }
+            if(step.getTipoFormula().isEmpty()){
+                return  ResponseEntity.ok( RespuestasDto.builder()
+                        .validate(false)
+                        .status(HttpStatus.NOT_FOUND.value())
+                        .msg("tipo de formula no debe estar vacio")
+                        .build());
+            }
+        }
         var optionalSolicitud = repositorySolicitud.findById(step.getNumeroSolicitud());
 
         if(optionalSolicitud.isEmpty()){
@@ -284,6 +302,7 @@ public class FormService implements FormInterfaz {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
         }
         Solicitud solicitudDB = optionalSolicitud.get();
+
         solicitudDB.setStepFormulario(6);
         solicitudDB.setUsuarioActualizacion("PRUEBA");
         solicitudDB.setFechaActualizacion(LocalDateTime.now());
@@ -313,14 +332,28 @@ public class FormService implements FormInterfaz {
         terceroDB.setBilleteraMovil(step.getBilleteraMovil());
         terceroDB.setUsuarioActualizacion("PRUEBA");
         terceroDB.setFechaActualizacion(LocalDateTime.now());
+        repositoryTercero.save(terceroDB);
 
+      /*  "simulacion": "SF",
+                "lineaNegocio": 1,
+                "monto": 1000000,
+                "plazo": 12,
+                "diaDePago":5,
+                "tipoFormula":"F2"
         RespuestasDto resp = RespuestasDto.builder()
                 .status(HttpStatus.OK.value())
                 .msg("OK")
-                .data(repositoryTercero.save(terceroDB))
-                .build();
+                .data()
+                .build();*/
 
-        return ResponseEntity.ok(resp);
+        return planPagoService.simulador(DatosPlanPagoDto.builder()
+                .lineaNegocio(solicitudDB.getLineaNegocio().getId())
+                .numeroSolicitud(step.getNumeroSolicitud())
+                .simulacion(step.getSimulacion())
+                .monto(solicitudDB.getMonto())
+                .plazo(solicitudDB.getPlazo())
+                .tipoFormula(step.getTipoFormula())
+                .diaDePago(step.getDiaDePago()).build());
     }
 
     @Override

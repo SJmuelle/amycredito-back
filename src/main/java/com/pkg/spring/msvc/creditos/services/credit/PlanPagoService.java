@@ -3,27 +3,50 @@ package com.pkg.spring.msvc.creditos.services.credit;
 import com.pkg.spring.msvc.creditos.dto.credit.DatosPlanPagoDto;
 import com.pkg.spring.msvc.creditos.dto.credit.PlanPagoDto;
 import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
+import com.pkg.spring.msvc.creditos.entity.credit.PlanPago;
+import com.pkg.spring.msvc.creditos.repository.credit.PlanPagoRepository;
 import com.pkg.spring.msvc.creditos.repository.general.LineaNegocioRepository;
+import com.pkg.spring.msvc.creditos.repository.general.TipoFormulaRepository;
+import com.pkg.spring.msvc.creditos.util.Common;
 import com.pkg.spring.msvc.creditos.util.Constants;
+import com.pkg.spring.msvc.creditos.util.DateUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
+import java.text.ParseException;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 @Service
 public class PlanPagoService {
 
     private final LineaNegocioRepository lineaNegocioRepository;
+    private final TipoFormulaRepository tipoFormulaRepository;
+    private final DateUtils dateUtils;
+    private final PlanPagoRepository planPagoRepository;
 
-    public PlanPagoService(LineaNegocioRepository lineaNegocioRepository) {
+    public PlanPagoService(LineaNegocioRepository lineaNegocioRepository,
+                           TipoFormulaRepository tipoFormulaRepository, DateUtils dateUtils, PlanPagoRepository planPagoRepository) {
         this.lineaNegocioRepository = lineaNegocioRepository;
+        this.tipoFormulaRepository = tipoFormulaRepository;
+        this.dateUtils = dateUtils;
+        this.planPagoRepository = planPagoRepository;
+    }
+    public ResponseEntity<RespuestasDto> simulador(DatosPlanPagoDto item){
+        return procesoPlanPago(item,false);
+    }
+    public ResponseEntity<RespuestasDto> generador(DatosPlanPagoDto item){
+        return procesoPlanPago(item,true);
     }
 
-    public ResponseEntity<RespuestasDto> simulador(DatosPlanPagoDto item){
+    public ResponseEntity<RespuestasDto> procesoPlanPago(DatosPlanPagoDto item, Boolean guardado){
         RespuestasDto response;
-        List<PlanPagoDto> lista = new ArrayList<>();
+        List<PlanPagoDto> lista;
 
         switch (item.getSimulacion()) {
             case "SC":
@@ -37,10 +60,22 @@ public class PlanPagoService {
                     return ResponseEntity.status(HttpStatus.NOT_FOUND.value()).body(response);
                 }
                 item.setTipoFormula(linea.get().getTipoFormula());
-                lista = generarPlanPago(item);
                 break;
             case "SF":
-                lista = this.metodo1(item);
+                if(item.getTipoFormula()==null){
+                    return  ResponseEntity.ok( RespuestasDto.builder()
+                            .validate(false)
+                            .status(HttpStatus.NOT_FOUND.value())
+                            .msg("tipo de formula no valido")
+                            .build());
+                }
+                if(item.getTipoFormula().isEmpty()){
+                    return  ResponseEntity.ok( RespuestasDto.builder()
+                            .validate(false)
+                            .status(HttpStatus.NOT_FOUND.value())
+                            .msg("tipo de formula no debe estar vacio")
+                            .build());
+                }
                 break;
             default:
                 return  ResponseEntity.ok( RespuestasDto.builder()
@@ -50,6 +85,46 @@ public class PlanPagoService {
                                                     .build());
 
         }
+
+        try {
+            lista = generarPlanPago(item);
+
+        } catch (IOException e) {
+            return  ResponseEntity.status(HttpStatus.NOT_FOUND).body( RespuestasDto.builder()
+                    .validate(false)
+                    .status(HttpStatus.NOT_FOUND.value())
+                    .msg(e.getMessage())
+                    .build());
+        } catch (ParseException e) {
+            return  ResponseEntity.status(HttpStatus.NOT_FOUND).body(RespuestasDto.builder()
+                    .validate(false)
+                    .status(HttpStatus.NOT_FOUND.value())
+                    .msg(e.getMessage())
+                    .build());
+        }
+
+        if(guardado){
+            lista.forEach((e)->{
+                PlanPago plan = new PlanPago();
+                plan.setLineaNegocio(item.getLineaNegocio());
+                plan.setNumeroCredito(item.getNumeroSolicitud());
+                try {
+                    plan.setFechaDePago(dateUtils.simpleDateFormat(Constants.FormatDate.DATE_SHORT).parse(e.getFechaDePago()));
+                } catch (ParseException ex) {
+                    Logger.getLogger(PlanPagoService.class.getName()).log(Level.SEVERE, null, ex);
+                }
+                plan.setItem(e.getItem());
+                plan.setSaldoInicial(e.getSaldoInicial());
+                plan.setValorInteres(e.getValorInteres());
+                plan.setSaldoCapital(e.getSaldoCapital());
+                plan.setCuotaManejo(e.getCuotaManejo());
+                plan.setValorSeguro(e.getValorSeguro());
+                plan.setValorCuota(e.getValorCuota());
+                plan.setSaldoFinal(e.getSaldoFinal());
+                planPagoRepository.save(plan);
+            });
+        }
+
         response = RespuestasDto.builder()
                 .validate(true)
                 .status(HttpStatus.OK.value())
@@ -58,8 +133,16 @@ public class PlanPagoService {
         return ResponseEntity.ok(response);
     }
 
-    public List<PlanPagoDto> generarPlanPago(DatosPlanPagoDto item){
-        List<PlanPagoDto> lista = new ArrayList<>();
+    public List<PlanPagoDto> generarPlanPago(DatosPlanPagoDto item) throws IOException, ParseException {
+        List<PlanPagoDto> lista;
+
+        var itemDB = tipoFormulaRepository.findById(item.getTipoFormula());
+
+        if(itemDB.isEmpty()){
+            throw new IOException("No se encontro tipo Formula");
+        }
+        var tipo = itemDB.get();
+        item.setTasaInteres(tipo.getPorcentajeInteres());
         switch (item.getTipoFormula()){
             case "F1":
                 lista = this.metodo1(item);
@@ -68,13 +151,12 @@ public class PlanPagoService {
                 lista = this.metodo2(item);
                 break;
             default:
-
-                break;
+                throw new IOException("No se encontro metodo configurado de tipo Formula");
         }
         return lista;
     }
 
-    private List<PlanPagoDto> metodo1(DatosPlanPagoDto item){
+    private List<PlanPagoDto> metodo1(DatosPlanPagoDto item) throws ParseException {
         List<PlanPagoDto> lista = new ArrayList<>();
 
         Double valorInteres     = 0.0;
@@ -88,9 +170,14 @@ public class PlanPagoService {
         Double saldoInicial     = item.getMonto();
         valorSeguro             = seguro/item.getPlazo();
 
+        String fechaInicial = dateUtils.simpleDateFormat(Constants.FormatDate.DATE_YYYY_MM).format(new Date());
+        fechaInicial += "-"+ item.getDiaDePago();
+
         for(int i = 1; i <= item.getPlazo(); i++){
             valorInteres = saldoInicial * tasaInteres;
             saldoFinal = saldoInicial - capital;
+
+            fechaInicial = dateUtils.getNextDate(fechaInicial, item.getDiaDePago());
 
             if (saldoFinal < 0){ saldoFinal = 0.0; }
 
@@ -98,6 +185,7 @@ public class PlanPagoService {
 
             var plan = PlanPagoDto.builder()
                                     .item(i)
+                                    .fechaDePago(fechaInicial)
                                     .saldoInicial(saldoInicial)
                                     .valorInteres(valorInteres)
                                     .saldoCapital(capital)
@@ -111,7 +199,7 @@ public class PlanPagoService {
         }
         return lista;
     }
-    public List<PlanPagoDto> metodo2(DatosPlanPagoDto item){
+    public List<PlanPagoDto> metodo2(DatosPlanPagoDto item) throws ParseException {
         List<PlanPagoDto> lista = new ArrayList<>();
 
         Double valorInteres     = 0.0;
@@ -126,14 +214,21 @@ public class PlanPagoService {
         valorSeguro             = seguro/item.getPlazo();
         valorInteres            = saldoInicial * tasaInteres;
 
+        String fechaInicial = dateUtils.simpleDateFormat(Constants.FormatDate.DATE_YYYY_MM).format(new Date());
+        fechaInicial += "-"+ item.getDiaDePago();
+
         for(int i = 1; i <= item.getPlazo(); i++){
             saldoFinal = saldoInicial - capital;
             if (saldoFinal<0){
                 saldoFinal = 0.0;
             }
+
+            fechaInicial = dateUtils.getNextDate(fechaInicial, item.getDiaDePago());
+
             valorCuota = valorInteres + capital + cuotaManejo + seguro;
             var plan = PlanPagoDto.builder()
                                     .item(i)
+                                    .fechaDePago(fechaInicial)
                                     .saldoInicial(saldoInicial)
                                     .valorInteres(valorInteres)
                                     .saldoCapital(capital)
