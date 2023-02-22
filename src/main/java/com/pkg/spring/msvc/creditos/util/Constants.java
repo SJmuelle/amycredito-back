@@ -39,4 +39,8 @@ public class Constants {
         public static final String SAVE = "Registro creado exitosamente.";
         public static final String UPDATE ="Registro actualizado exitosamente.";
     }
+    public static class TipoEgreso{
+        public static final String PLAN_PAGO = "PP";
+
+    }
 }

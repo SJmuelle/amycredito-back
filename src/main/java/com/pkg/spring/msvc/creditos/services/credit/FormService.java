@@ -334,19 +334,7 @@ public class FormService implements FormInterfaz {
         terceroDB.setFechaActualizacion(LocalDateTime.now());
         repositoryTercero.save(terceroDB);
 
-      /*  "simulacion": "SF",
-                "lineaNegocio": 1,
-                "monto": 1000000,
-                "plazo": 12,
-                "diaDePago":5,
-                "tipoFormula":"F2"
-        RespuestasDto resp = RespuestasDto.builder()
-                .status(HttpStatus.OK.value())
-                .msg("OK")
-                .data()
-                .build();*/
-
-        return planPagoService.simulador(DatosPlanPagoDto.builder()
+        return planPagoService.generador(DatosPlanPagoDto.builder()
                 .lineaNegocio(solicitudDB.getLineaNegocio().getId())
                 .numeroSolicitud(step.getNumeroSolicitud())
                 .simulacion(step.getSimulacion())

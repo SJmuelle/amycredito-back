@@ -19,7 +19,7 @@ public class PlanPago {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "plan_pago_id")
-    private Long id;
+    private Long planPagoId;
     @Column(name = "linea_negocio_id")
     private Long lineaNegocio;
     @Column(name = "nro_credito")

@@ -4,6 +4,7 @@ import com.pkg.spring.msvc.creditos.dto.credit.DatosPlanPagoDto;
 import com.pkg.spring.msvc.creditos.dto.credit.PlanPagoDto;
 import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
 import com.pkg.spring.msvc.creditos.entity.credit.PlanPago;
+import com.pkg.spring.msvc.creditos.interfaces.credit.PlanPagoInterfaz;
 import com.pkg.spring.msvc.creditos.repository.credit.PlanPagoRepository;
 import com.pkg.spring.msvc.creditos.repository.general.LineaNegocioRepository;
 import com.pkg.spring.msvc.creditos.repository.general.TipoFormulaRepository;
@@ -19,11 +20,12 @@ import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 @Service
-public class PlanPagoService {
+public class PlanPagoService  implements PlanPagoInterfaz {
 
     private final LineaNegocioRepository lineaNegocioRepository;
     private final TipoFormulaRepository tipoFormulaRepository;
@@ -37,13 +39,16 @@ public class PlanPagoService {
         this.dateUtils = dateUtils;
         this.planPagoRepository = planPagoRepository;
     }
+    @Override
     public ResponseEntity<RespuestasDto> simulador(DatosPlanPagoDto item){
         return procesoPlanPago(item,false);
     }
+    @Override
     public ResponseEntity<RespuestasDto> generador(DatosPlanPagoDto item){
         return procesoPlanPago(item,true);
     }
 
+    @Override
     public ResponseEntity<RespuestasDto> procesoPlanPago(DatosPlanPagoDto item, Boolean guardado){
         RespuestasDto response;
         List<PlanPagoDto> lista;
@@ -120,6 +125,8 @@ public class PlanPagoService {
                 plan.setCuotaManejo(e.getCuotaManejo());
                 plan.setValorSeguro(e.getValorSeguro());
                 plan.setValorCuota(e.getValorCuota());
+                plan.setValorAbonoCuota(0.0);
+                plan.setValorSaldoCuota(e.getValorCuota());
                 plan.setSaldoFinal(e.getSaldoFinal());
                 planPagoRepository.save(plan);
             });
@@ -133,6 +140,7 @@ public class PlanPagoService {
         return ResponseEntity.ok(response);
     }
 
+    @Override
     public List<PlanPagoDto> generarPlanPago(DatosPlanPagoDto item) throws IOException, ParseException {
         List<PlanPagoDto> lista;
 
@@ -155,7 +163,38 @@ public class PlanPagoService {
         }
         return lista;
     }
+    @Override
+    public ResponseEntity<RespuestasDto> getPlanPago(String tipo, Long id){
+        Optional<List<PlanPago>> optional;
+        switch (tipo.toUpperCase()){
+            case "NS":
+                optional = planPagoRepository.findByNumeroCreditoAndEstadoReg(id,Constants.EstadoReg.REG_ACTIVO);
+                break;
+            case "NC":
+                optional = planPagoRepository.findByPlanPagoIdAndEstadoReg(id,Constants.EstadoReg.REG_ACTIVO);
+                break;
+            default:
+              return ResponseEntity.status(HttpStatus.NOT_FOUND).body( RespuestasDto.builder()
+                        .validate(false)
+                        .status(HttpStatus.NOT_FOUND.value())
+                        .msg("Tipo de busqueda no configurado.")
+                        .build());
+        }
+        if (optional.isEmpty()){
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body( RespuestasDto.builder()
+                    .validate(false)
+                    .status(HttpStatus.NOT_FOUND.value())
+                    .msg(Constants.Msg.NOT_FOUND)
+                    .build());
 
+        }
+        RespuestasDto response = RespuestasDto.builder()
+                .validate(true)
+                .status(HttpStatus.OK.value())
+                .msg(Constants.Msg.GET_INFO)
+                .data(optional.get()).build();
+        return ResponseEntity.ok(response);
+    }
     private List<PlanPagoDto> metodo1(DatosPlanPagoDto item) throws ParseException {
         List<PlanPagoDto> lista = new ArrayList<>();
 
@@ -199,7 +238,7 @@ public class PlanPagoService {
         }
         return lista;
     }
-    public List<PlanPagoDto> metodo2(DatosPlanPagoDto item) throws ParseException {
+    private List<PlanPagoDto> metodo2(DatosPlanPagoDto item) throws ParseException {
         List<PlanPagoDto> lista = new ArrayList<>();
 
         Double valorInteres     = 0.0;

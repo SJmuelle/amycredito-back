@@ -14,8 +14,12 @@ import java.util.Date;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonPropertyOrder({
+        "lineaNegocio",
+        "numeroSolicitud",
+        "simulacion",
         "monto",
         "plazo",
+        "diaDePago",
         "FechaPago",
         "tasaInteres",
         "tipoFormula"

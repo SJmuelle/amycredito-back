@@ -32,4 +32,9 @@ public class PlanPagoController {
         return planPagoService.simulador(item);
     }
 
+    @PostMapping(Constants.App.VERSION + "/get-plan-pago/{tipo}/{id}")
+    private ResponseEntity<?> simulador(@Valid @PathVariable("tipo") String tipo, @PathVariable("id") Long id){
+        return planPagoService.getPlanPago(tipo,id);
+    }
+
 }
