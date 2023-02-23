@@ -2,7 +2,7 @@ package com.pkg.spring.msvc.creditos.controller.general;
 
 import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
 import com.pkg.spring.msvc.creditos.services.general.TipoFormulaService;
-import com.pkg.spring.msvc.creditos.util.Constants;
+import com.pkg.spring.msvc.creditos.util.general.Constants;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 

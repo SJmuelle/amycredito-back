@@ -1,14 +1,11 @@
 package com.pkg.spring.msvc.creditos.controller.credit;
 
 import com.pkg.spring.msvc.creditos.dto.credit.AnularDocumentoDto;
-import com.pkg.spring.msvc.creditos.dto.credit.StepDatosBasicoDto;
 import com.pkg.spring.msvc.creditos.dto.credit.StepDatosDocumentosDto;
 import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
 import com.pkg.spring.msvc.creditos.services.credit.ArchivoSolicitudService;
-import com.pkg.spring.msvc.creditos.services.credit.PlanPagoService;
-import com.pkg.spring.msvc.creditos.services.general.ArchivoDigitalService;
-import com.pkg.spring.msvc.creditos.util.Common;
-import com.pkg.spring.msvc.creditos.util.Constants;
+import com.pkg.spring.msvc.creditos.util.general.Common;
+import com.pkg.spring.msvc.creditos.util.general.Constants;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;

@@ -3,7 +3,7 @@ package com.pkg.spring.msvc.creditos.controller.general;
 import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
 import com.pkg.spring.msvc.creditos.entity.general.EstadoCredito;
 import com.pkg.spring.msvc.creditos.services.general.EstadoCreditoService;
-import com.pkg.spring.msvc.creditos.util.Common;
+import com.pkg.spring.msvc.creditos.util.general.Common;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;

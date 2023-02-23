@@ -13,11 +13,11 @@ jwt:
   issuer: "Skrum.com"
   token:
     auth:
-      path: "/api/token"
+      path: "/wikode/auth/v1/token"
     secret: "EL5EJ9imiaT2UnMAZ1XrIbNGepe3GNUAIHljJSOhKLNR"
     expire-in: 60 #minutos
   excluded:
-    path: "/firma/api/token" #path a excluir de la seguridad
+    path: "/wikode/auth/v1/token" #path a excluir de la seguridad
 
 user:
   username: "ADO"

@@ -5,17 +5,14 @@ import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
 import com.pkg.spring.msvc.creditos.entity.general.Cliente;
 import com.pkg.spring.msvc.creditos.interfaces.general.ClienteInterfaz;
 import com.pkg.spring.msvc.creditos.repository.general.ClienteRepository;
-import com.pkg.spring.msvc.creditos.util.Constants;
+import com.pkg.spring.msvc.creditos.util.general.Constants;
 import jakarta.transaction.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
-import java.sql.Date;
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.Optional;
 
 @Service

@@ -1,6 +1,5 @@
 package com.pkg.spring.msvc.creditos.services.finanza;
 
-import com.pkg.spring.msvc.creditos.dto.credit.DatosPlanPagoDto;
 import com.pkg.spring.msvc.creditos.dto.finanza.DatosDetallePagosCuotaDto;
 import com.pkg.spring.msvc.creditos.dto.finanza.DatosPagoCuotaDto;
 import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
@@ -13,7 +12,7 @@ import com.pkg.spring.msvc.creditos.repository.credit.PlanPagoRepository;
 import com.pkg.spring.msvc.creditos.repository.credit.SolicitudRepository;
 import com.pkg.spring.msvc.creditos.repository.finanza.DetalleEgresoRepository;
 import com.pkg.spring.msvc.creditos.repository.finanza.EgresoRepository;
-import com.pkg.spring.msvc.creditos.util.Constants;
+import com.pkg.spring.msvc.creditos.util.general.Constants;
 import jakarta.transaction.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

@@ -1,0 +1,114 @@
+package com.pkg.spring.msvc.creditos.util.general;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
+import lombok.Getter;
+import lombok.Setter;
+import org.springframework.http.HttpStatus;
+import org.springframework.validation.BindingResult;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.Base64;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+@Getter @Setter
+public class Common {
+    public static String toJsonString(Object obj) {
+        ObjectMapper objectMapper = new ObjectMapper();
+        String jsonString = null;
+        try {
+            jsonString = objectMapper.writeValueAsString(obj);
+        } catch (JsonProcessingException e) {
+            e.printStackTrace();
+        }
+        return jsonString;
+    }
+
+    public static RespuestasDto jsonToValidate(BindingResult result){
+        RespuestasDto resp;
+        Map<String, String> erros =  new HashMap<>();
+        result.getFieldErrors().forEach(e -> erros.put(e.getField(),  e.getDefaultMessage()));
+
+        if(!erros.isEmpty()) {
+            resp = RespuestasDto.builder()
+                    .data(erros)
+                    .validate(false)
+                    .status(HttpStatus.BAD_REQUEST.value())
+                    .msg("Validaciones")
+                    .build();
+
+            return resp;
+        }
+
+        resp = RespuestasDto.builder()
+                .data(erros)
+                .validate(true)
+                .status(HttpStatus.BAD_REQUEST.value())
+                .msg("OK")
+                .build();
+        return resp;
+    }
+
+    public static boolean createMkdir(String paths){
+        try {
+            File f = new File(paths);
+            if (!f.exists()) {
+                if (paths.indexOf(".") > 0) {
+                    f.getParentFile().mkdirs();
+                } else {
+                    f.mkdir();
+                }
+            }
+            return true;
+        } catch (Exception e) {
+            Logger.getLogger(Common.class.getName()).log(Level.SEVERE, null, e);
+        }
+        return false;
+    }
+
+    public static boolean convertBase64ToFile(String ruta, String base64) {
+        try (FileOutputStream fop = new FileOutputStream(new File(ruta))) {
+            byte[] decodedBytes = Base64.getDecoder().decode(base64);
+            fop.write(decodedBytes);
+            fop.flush();
+            return true;
+        } catch (IOException ex) {
+            Logger.getLogger(Common.class.getName()).log(Level.SEVERE, null, ex);
+        } catch (Exception ex) {
+            Logger.getLogger(Common.class.getName()).log(Level.SEVERE, null, ex);
+        }
+        return false;
+    }
+
+    public static String convertFileToBase64(String ruta) {
+        try {
+            byte fileData[] = Base64.getEncoder().encode(Files.readAllBytes(Paths.get(ruta)));
+            return new String(fileData);
+
+        } catch (IOException ex) {
+            Logger.getLogger(Common.class.getName()).log(Level.SEVERE, null, ex);
+        }
+        return "";
+    }
+
+    public static Boolean validateExtToFile(String fileType) {
+        Map<String, String> mimeTypeMap = new HashMap<>();
+        mimeTypeMap.put("pdf", "data:application/pdf");
+        mimeTypeMap.put("doc", "data:application/msword");
+        mimeTypeMap.put("docx", "data:application/octet-stream");
+        mimeTypeMap.put("xlsx", "data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        mimeTypeMap.put("xls", "data:application/vnd.ms-excel");
+        mimeTypeMap.put("jpg", "data:image/jpeg");
+        mimeTypeMap.put("png", "data:image/png");
+        mimeTypeMap.put("pgp", "data:application/octet-stream");
+        return mimeTypeMap.containsKey(fileType);
+    }
+}

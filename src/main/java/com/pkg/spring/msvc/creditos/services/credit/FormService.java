@@ -13,7 +13,7 @@ import com.pkg.spring.msvc.creditos.repository.credit.ReferenciaRepository;
 import com.pkg.spring.msvc.creditos.repository.credit.SolicitudRepository;
 import com.pkg.spring.msvc.creditos.repository.credit.TerceroRepository;
 import com.pkg.spring.msvc.creditos.repository.general.ClienteRepository;
-import com.pkg.spring.msvc.creditos.util.Constants;
+import com.pkg.spring.msvc.creditos.util.general.Constants;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;

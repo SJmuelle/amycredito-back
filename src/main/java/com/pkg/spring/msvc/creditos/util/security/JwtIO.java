@@ -1,0 +1,87 @@
+package com.pkg.spring.msvc.creditos.util.security;
+
+import com.pkg.spring.msvc.creditos.dto.security.JwtResponse;
+import com.pkg.spring.msvc.creditos.util.general.Constants;
+import com.pkg.spring.msvc.creditos.util.general.DateUtils;
+import com.pkg.spring.msvc.creditos.util.general.GsonUtils;
+import io.fusionauth.jwt.Signer;
+import io.fusionauth.jwt.Verifier;
+import io.fusionauth.jwt.domain.JWT;
+import io.fusionauth.jwt.hmac.HMACSigner;
+import io.fusionauth.jwt.hmac.HMACVerifier;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.TimeZone;
+
+
+@Component
+public class JwtIO {
+
+    @Autowired
+    private DateUtils dateUtils;
+
+    @Value("${jwt.token.secret}")
+    private String secret;
+    @Value("${jwt.time-zone}")
+    private String timeZone;
+    @Value("${jwt.token.expire-in}")
+    private int expiresIn;
+    @Value("${jwt.issuer}")
+    private String issuer;
+
+    public JwtResponse getGenerateToken(Object src) {
+        String subject = GsonUtils.serializae(src);
+
+        Signer signer= HMACSigner.newSHA256Signer(secret);
+
+        TimeZone tz = TimeZone.getTimeZone(timeZone);
+
+        ZonedDateTime now = ZonedDateTime.now(tz.toZoneId());
+        ZonedDateTime zdt =now.plusMinutes(expiresIn);
+
+        JWT jwt =new JWT()
+                .setIssuer(issuer)
+                .setIssuedAt(ZonedDateTime.now(tz.toZoneId()))
+                .setSubject(subject)
+                .setExpiration(zdt);
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        return JwtResponse
+                .builder()
+                .accessToken(JWT.getEncoder().encode(jwt,signer))
+                .tokenType(Constants.Name.BEARER.trim())
+                .expiresIn(expiresIn)
+                .issued(now.format(formatter))
+                .expires(zdt.format(formatter))
+                .build();
+    }
+
+    public boolean validateToken(String encodedJWT){
+
+        boolean result = false;
+        try{
+            JWT jwt =jwt(encodedJWT);
+            result= jwt.isExpired();
+        }catch(Exception e){
+            result=true;
+        }
+
+    return result;
+    }
+
+    public String getPayload(String encodedJWT){
+
+        JWT jwt =jwt(encodedJWT);
+        return jwt.subject;
+
+    }
+
+    private JWT jwt(String encodedJWT){
+        Verifier verifier = HMACVerifier.newVerifier(secret);
+        return JWT.getDecoder().decode(encodedJWT,verifier);
+    }
+}

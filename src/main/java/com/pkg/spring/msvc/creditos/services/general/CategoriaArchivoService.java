@@ -2,11 +2,9 @@ package com.pkg.spring.msvc.creditos.services.general;
 
 import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
 import com.pkg.spring.msvc.creditos.entity.general.CategoriaArchivo;
-import com.pkg.spring.msvc.creditos.entity.general.LineaNegocio;
 import com.pkg.spring.msvc.creditos.interfaces.general.CategoriaArchivoInterfaz;
 import com.pkg.spring.msvc.creditos.repository.general.CategoriaArchivoRepository;
-import com.pkg.spring.msvc.creditos.repository.general.LineaNegocioRepository;
-import com.pkg.spring.msvc.creditos.util.Constants;
+import com.pkg.spring.msvc.creditos.util.general.Constants;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;

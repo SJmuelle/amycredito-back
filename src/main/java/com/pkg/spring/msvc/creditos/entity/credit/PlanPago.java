@@ -1,6 +1,6 @@
 package com.pkg.spring.msvc.creditos.entity.credit;
 
-import com.pkg.spring.msvc.creditos.util.Constants;
+import com.pkg.spring.msvc.creditos.util.general.Constants;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;

@@ -11,15 +11,14 @@ import com.pkg.spring.msvc.creditos.interfaces.credit.ArchivoSolicitudInterfaz;
 import com.pkg.spring.msvc.creditos.repository.credit.ArchivoSolicitudRepository;
 import com.pkg.spring.msvc.creditos.repository.credit.SolicitudRepository;
 import com.pkg.spring.msvc.creditos.repository.general.ArchivoDigitalRepository;
-import com.pkg.spring.msvc.creditos.util.Common;
-import com.pkg.spring.msvc.creditos.util.Constants;
+import com.pkg.spring.msvc.creditos.util.general.Common;
+import com.pkg.spring.msvc.creditos.util.general.Constants;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Formatter;
 import java.util.List;
 
 @Repository

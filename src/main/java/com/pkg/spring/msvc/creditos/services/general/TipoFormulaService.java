@@ -3,7 +3,7 @@ package com.pkg.spring.msvc.creditos.services.general;
 import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
 import com.pkg.spring.msvc.creditos.interfaces.general.TipoFormulaInterfaz;
 import com.pkg.spring.msvc.creditos.repository.general.TipoFormulaRepository;
-import com.pkg.spring.msvc.creditos.util.Constants;
+import com.pkg.spring.msvc.creditos.util.general.Constants;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
