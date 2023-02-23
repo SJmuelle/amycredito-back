@@ -90,7 +90,7 @@ public class PagosCuotasService implements PagosCuotasInterfaz {
             detalleDB.setNumeroEgreso(egresoDB.getNumeroEgreso());
             detalleDB.setIdentificacion(egresoDB.getIdentificacion());
             detalleDB.setTipo(Constants.TipoEgreso.PLAN_PAGO);
-            detalleDB.setReferencia(detalle.getNumeroItemPlanPago());
+            detalleDB.setReferencia(String.valueOf(detalle.getNumeroItemPlanPago()));
             detalleDB.setValorDetalleEgreso(detalle.getValorPago());
             detalleDB.setUsuarioCreacion(egresoDB.getUsuarioCreacion());
             detalleEgresoRepository.save(detalleDB);
@@ -98,7 +98,12 @@ public class PagosCuotasService implements PagosCuotasInterfaz {
 
         }
 
-        return null;
+        response = RespuestasDto.builder()
+                .validate(true)
+                .status(HttpStatus.OK.value())
+                .msg(Constants.Msg.SAVE)
+                .data(egresoDB).build();
+        return ResponseEntity.ok(response);
     }
 }
 

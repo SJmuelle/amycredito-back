@@ -167,10 +167,10 @@ public class PlanPagoService  implements PlanPagoInterfaz {
     public ResponseEntity<RespuestasDto> getPlanPago(String tipo, Long id){
         Optional<List<PlanPago>> optional;
         switch (tipo.toUpperCase()){
-            case "NS":
+                case "NS":
                 optional = planPagoRepository.findByNumeroCreditoAndEstadoReg(id,Constants.EstadoReg.REG_ACTIVO);
                 break;
-            case "NC":
+            case "NP":
                 optional = planPagoRepository.findByPlanPagoIdAndEstadoReg(id,Constants.EstadoReg.REG_ACTIVO);
                 break;
             default:

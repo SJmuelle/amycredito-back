@@ -26,7 +26,7 @@ public class DetalleEgreso {
     @Column(name = "nro_item")
     private int item;
     @Column(name = "documento_referencia")
-    private int referencia;
+    private String referencia;
     @Column(name = "tipo_detalle_egreso")
     private String tipo;
     @Column(name = "fecha_egreso")

@@ -12,6 +12,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 
+@CrossOrigin("*")
 @RestController
 @RequestMapping("/linea-negocio")
 public class LineaNegocioController {

@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.pkg.spring.msvc.creditos.MsvcCreditosApplicationTests
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 33.333 s - in com.pkg.spring.msvc.creditos.MsvcCreditosApplicationTests
