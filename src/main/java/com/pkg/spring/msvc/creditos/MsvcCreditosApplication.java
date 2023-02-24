@@ -22,7 +22,7 @@ public class MsvcCreditosApplication {
 	@Bean
 	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 		http.cors().and().csrf().disable()
-				.securityMatcher("/wikode/**")
+				//.securityMatcher("/wikode/**")
 				.authorizeHttpRequests(authorize -> authorize
 						.requestMatchers("/generic/v1/**").permitAll()
 						.requestMatchers(HttpMethod.GET,"/generic/v1/**").permitAll()
