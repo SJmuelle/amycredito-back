@@ -2,7 +2,14 @@ package com.pkg.spring.msvc.creditos;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.bind.annotation.CrossOrigin;
+
+import static org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher;
 
 
 @SpringBootApplication
@@ -12,7 +19,22 @@ public class MsvcCreditosApplication {
 		SpringApplication.run(MsvcCreditosApplication.class, args);
 	}
 
+	@Bean
+	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+		http.cors().and().csrf().disable()
+				.authorizeHttpRequests(authorize -> authorize
+						.requestMatchers(antMatcher(HttpMethod.POST,"/wikode/**")).permitAll()
+						.requestMatchers(antMatcher(HttpMethod.POST,"/generic/v1/**")).permitAll()
+						.requestMatchers(antMatcher(HttpMethod.POST,"/generic/***")).permitAll()
+						.requestMatchers(antMatcher(HttpMethod.GET,"/wikode/**")).permitAll()
+						.requestMatchers(antMatcher(HttpMethod.GET,"/generic/v1/**")).permitAll()
+						.requestMatchers(antMatcher(HttpMethod.GET,"/generic/***")).permitAll()
+						.anyRequest().authenticated()
+				)
+				.formLogin(Customizer.withDefaults());
 
+		return http.build();
+	}
 /*	@Bean
 	public WebMvcConfigurer corsConfigurer() {
 		return new WebMvcConfigurer() {
