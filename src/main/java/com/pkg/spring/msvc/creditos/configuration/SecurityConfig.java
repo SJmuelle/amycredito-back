@@ -17,9 +17,10 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .securityMatcher(antMatcher("/wikode/**"))
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(antMatcher("/wikode/**")).permitAll()
+                        .requestMatchers(antMatcher("/generic/v1/**")).permitAll()
+                        .requestMatchers(antMatcher("/generic/***")).permitAll()
                         .anyRequest().authenticated()
                 )
                 .formLogin(Customizer.withDefaults());
