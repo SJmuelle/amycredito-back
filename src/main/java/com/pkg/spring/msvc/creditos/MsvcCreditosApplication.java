@@ -23,11 +23,11 @@ public class MsvcCreditosApplication {
 	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 		http.cors().and().csrf().disable()
 				.authorizeHttpRequests(authorize -> authorize
-						.requestMatchers(antMatcher(HttpMethod.POST,"/wikode/**")).permitAll()
+						.requestMatchers(antMatcher(HttpMethod.POST,"/wikode/***")).permitAll()
 						//.requestMatchers(antMatcher(HttpMethod.POST,"/generic/v1/**")).permitAll()
 						//.requestMatchers(antMatcher(HttpMethod.POST,"/generic/***")).permitAll()
-						.requestMatchers(antMatcher(HttpMethod.GET,"/wikode/**")).permitAll()
-						.requestMatchers(antMatcher(HttpMethod.PUT,"/wikode/**")).permitAll()
+						.requestMatchers(antMatcher(HttpMethod.GET,"/wikode/***")).permitAll()
+						.requestMatchers(antMatcher(HttpMethod.PUT,"/wikode/***")).permitAll()
 						//.requestMatchers(antMatcher(HttpMethod.GET,"/generic/v1/**")).permitAll()
 						//.requestMatchers(antMatcher(HttpMethod.GET,"/generic/***")).permitAll()
 						.anyRequest().authenticated()
