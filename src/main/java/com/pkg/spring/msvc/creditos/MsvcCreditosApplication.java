@@ -21,11 +21,14 @@ public class MsvcCreditosApplication {
 
 	@Bean
 	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-		http
+		http.cors().and().csrf().disable()
 				.securityMatcher("/wikode/**")
 				.authorizeHttpRequests(authorize -> authorize
-					//	.requestMatchers("/generic/v1/**").permitAll()
+						.requestMatchers("/generic/v1/**").permitAll()
 						.requestMatchers(HttpMethod.GET,"/generic/v1/**").permitAll()
+						.requestMatchers(antMatcher(HttpMethod.GET,"/wikode/**")).permitAll()
+						.requestMatchers(antMatcher(HttpMethod.GET,"/generic/v1/**")).permitAll()
+						.requestMatchers(antMatcher(HttpMethod.GET,"/generic/***")).permitAll()
 						.anyRequest().authenticated()
 				)
 				.formLogin(Customizer.withDefaults());
