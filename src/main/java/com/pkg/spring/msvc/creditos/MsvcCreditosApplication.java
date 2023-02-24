@@ -21,20 +21,28 @@ public class MsvcCreditosApplication {
 
 	@Bean
 	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-		http.cors().and().csrf().disable()
+		http
+				.securityMatcher("/wikode/**")
 				.authorizeHttpRequests(authorize -> authorize
-						.requestMatchers(antMatcher(HttpMethod.POST,"/wikode/***")).permitAll()
-						//.requestMatchers(antMatcher(HttpMethod.POST,"/generic/v1/**")).permitAll()
-						//.requestMatchers(antMatcher(HttpMethod.POST,"/generic/***")).permitAll()
-						.requestMatchers(antMatcher(HttpMethod.GET,"/wikode/***")).permitAll()
-						.requestMatchers(antMatcher(HttpMethod.PUT,"/wikode/***")).permitAll()
-						//.requestMatchers(antMatcher(HttpMethod.GET,"/generic/v1/**")).permitAll()
-						//.requestMatchers(antMatcher(HttpMethod.GET,"/generic/***")).permitAll()
+					//	.requestMatchers("/generic/v1/**").permitAll()
+						.requestMatchers(HttpMethod.GET,"/generic/v1/**").permitAll()
 						.anyRequest().authenticated()
 				)
 				.formLogin(Customizer.withDefaults());
-
 		return http.build();
+
+		/*http.cors().and().csrf().disable()
+				.authorizeHttpRequests(authorize -> authorize
+					//	.requestMatchers(antMatcher(HttpMethod.POST,"/wikode/**")).permitAll()
+					//	.requestMatchers(antMatcher(HttpMethod.POST,"/generic/v1/**")).permitAll()
+					//	.requestMatchers(antMatcher(HttpMethod.POST,"/generic/***")).permitAll()
+						.requestMatchers(antMatcher(HttpMethod.GET,"/wikode/**")).permitAll()
+						.requestMatchers(antMatcher(HttpMethod.GET,"/generic/v1/**")).permitAll()
+						.requestMatchers(antMatcher(HttpMethod.GET,"/generic/***")).permitAll()
+						.anyRequest().authenticated()
+				).formLogin();
+				//.formLogin(Customizer.withDefaults());*/
+
 	}
 /*	@Bean
 	public WebMvcConfigurer corsConfigurer() {
