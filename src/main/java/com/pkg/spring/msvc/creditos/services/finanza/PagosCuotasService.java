@@ -9,7 +9,7 @@ import com.pkg.spring.msvc.creditos.entity.credit.Solicitud;
 import com.pkg.spring.msvc.creditos.entity.finanza.DetalleEgreso;
 import com.pkg.spring.msvc.creditos.entity.finanza.Egreso;
 import com.pkg.spring.msvc.creditos.interfaces.finanza.PagosCuotasInterfaz;
-import com.pkg.spring.msvc.creditos.repository.credit.PlanPagoRepository;
+import com.pkg.spring.msvc.creditos.repository.credit.DetallePlanPagoRepository;
 import com.pkg.spring.msvc.creditos.repository.credit.SolicitudRepository;
 import com.pkg.spring.msvc.creditos.repository.finanza.DetalleEgresoRepository;
 import com.pkg.spring.msvc.creditos.repository.finanza.EgresoRepository;
@@ -26,10 +26,10 @@ public class PagosCuotasService implements PagosCuotasInterfaz {
     private final EgresoRepository egresoRepository;
     private final DetalleEgresoRepository detalleEgresoRepository;
     private final SolicitudRepository solicitudRepository;
-    private final PlanPagoRepository planPagoRepository;
+    private final DetallePlanPagoRepository planPagoRepository;
 
     public PagosCuotasService(EgresoRepository egresoRepository, DetalleEgresoRepository detalleEgresoRepository, SolicitudRepository solicitudRepository,
-                              PlanPagoRepository planPagoRepository) {
+                              DetallePlanPagoRepository planPagoRepository) {
         this.egresoRepository = egresoRepository;
         this.detalleEgresoRepository = detalleEgresoRepository;
         this.solicitudRepository = solicitudRepository;

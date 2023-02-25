@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface PlanPagoRepository extends JpaRepository<DetallePlanPago,Long> {
+public interface DetallePlanPagoRepository extends JpaRepository<DetallePlanPago,Long> {
 
     Optional<List<DetallePlanPago>> findByNumeroCreditoAndEstadoReg(Long numeroCredito,
                                                                     String estadoReg);

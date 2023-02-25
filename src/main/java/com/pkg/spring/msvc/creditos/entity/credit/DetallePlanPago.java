@@ -14,10 +14,12 @@ import java.util.Date;
 @Builder
 
 @Entity
-@Table(name = "sol_plan_pagos")
+@Table(name = "sol_detalle_plan_pagos")
 public class DetallePlanPago {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "detalle_plan_pago_id")
+    private Long detallePlanPagoId;
     @Column(name = "plan_pago_id")
     private Long planPagoId;
     @Column(name = "linea_negocio_id")

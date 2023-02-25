@@ -6,7 +6,7 @@ import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
 import com.pkg.spring.msvc.creditos.dto.security.JwtUsuario;
 import com.pkg.spring.msvc.creditos.entity.credit.DetallePlanPago;
 import com.pkg.spring.msvc.creditos.interfaces.credit.PlanPagoInterfaz;
-import com.pkg.spring.msvc.creditos.repository.credit.PlanPagoRepository;
+import com.pkg.spring.msvc.creditos.repository.credit.DetallePlanPagoRepository;
 import com.pkg.spring.msvc.creditos.repository.general.LineaNegocioRepository;
 import com.pkg.spring.msvc.creditos.repository.general.TipoFormulaRepository;
 import com.pkg.spring.msvc.creditos.util.general.Constants;
@@ -31,10 +31,10 @@ public class PlanPagoService  implements PlanPagoInterfaz {
     private final LineaNegocioRepository lineaNegocioRepository;
     private final TipoFormulaRepository tipoFormulaRepository;
     private final DateUtils dateUtils;
-    private final PlanPagoRepository planPagoRepository;
+    private final DetallePlanPagoRepository planPagoRepository;
 
     public PlanPagoService(LineaNegocioRepository lineaNegocioRepository,
-                           TipoFormulaRepository tipoFormulaRepository, DateUtils dateUtils, PlanPagoRepository planPagoRepository) {
+                           TipoFormulaRepository tipoFormulaRepository, DateUtils dateUtils, DetallePlanPagoRepository planPagoRepository) {
         this.lineaNegocioRepository = lineaNegocioRepository;
         this.tipoFormulaRepository = tipoFormulaRepository;
         this.dateUtils = dateUtils;
