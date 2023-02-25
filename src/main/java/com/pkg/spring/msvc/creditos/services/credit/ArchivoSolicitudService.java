@@ -5,6 +5,7 @@ import com.pkg.spring.msvc.creditos.dto.credit.InfoDocumentoBase64Dto;
 import com.pkg.spring.msvc.creditos.dto.credit.InfoDocumentosSolicitudDto;
 import com.pkg.spring.msvc.creditos.dto.credit.StepDatosDocumentosDto;
 import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
+import com.pkg.spring.msvc.creditos.dto.security.JwtUsuario;
 import com.pkg.spring.msvc.creditos.entity.credit.ArchivoSolicitud;
 import com.pkg.spring.msvc.creditos.entity.general.ArchivoDigital;
 import com.pkg.spring.msvc.creditos.interfaces.credit.ArchivoSolicitudInterfaz;
@@ -82,7 +83,7 @@ public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
     }
 
     @Override
-    public ResponseEntity<RespuestasDto> subirArchivo(StepDatosDocumentosDto item) {
+    public ResponseEntity<RespuestasDto> subirArchivo(StepDatosDocumentosDto item, JwtUsuario user) {
         RespuestasDto response;
         if(!solicitudRepository.existsById(item.getNumeroSolicitud())){
             response = RespuestasDto.builder()
@@ -160,7 +161,7 @@ public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
                                         .nombreDocumento(nameFile)
                                         .fechaCreacion(LocalDateTime.now())
                                         .estadoReg(Constants.EstadoReg.REG_ACTIVO)
-                                        .usuarioCreacion("PRUEBA").build();
+                                        .usuarioCreacion(user.getId()).build();
 
         response  =  RespuestasDto.builder()
                                 .validate(true)
@@ -172,7 +173,7 @@ public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
     }
 
     @Override
-    public ResponseEntity<RespuestasDto> anularDocumento(AnularDocumentoDto item) {
+    public ResponseEntity<RespuestasDto> anularDocumento(AnularDocumentoDto item, JwtUsuario user) {
         RespuestasDto response;
 
         var optional = repository.findByIdAndNumeroCreditoAndArchivoDigitalAndEstadoReg(
@@ -191,7 +192,7 @@ public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
         ArchivoSolicitud archivoSolicitudDB =  optional.get();
         archivoSolicitudDB.setEstadoReg(Constants.EstadoReg.REG_INACTIVO);
         archivoSolicitudDB.setFechaActualizacion(LocalDateTime.now());
-        archivoSolicitudDB.setUsuarioActualizacion("PRUEBA");
+        archivoSolicitudDB.setUsuarioActualizacion(user.getId());
 
         response = RespuestasDto.builder()
                 .validate(true)

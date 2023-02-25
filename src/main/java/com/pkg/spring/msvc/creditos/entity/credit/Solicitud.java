@@ -2,6 +2,7 @@ package com.pkg.spring.msvc.creditos.entity.credit;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.pkg.spring.msvc.creditos.entity.general.LineaNegocio;
+import com.pkg.spring.msvc.creditos.util.general.Constants;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.beans.factory.annotation.Value;
@@ -42,9 +43,9 @@ public class Solicitud {
     @Column(name = "step_formulario")
     private int stepFormulario = 1;
 
-    @Value("EP")
+
     @Column(name = "estado_credito")
-    private String estadoCredito;
+    private String estadoCredito = Constants.EstadoCredito.EN_PROCESO;
 
     @Column(name = "comentario_solcitud")
     private String comentario;

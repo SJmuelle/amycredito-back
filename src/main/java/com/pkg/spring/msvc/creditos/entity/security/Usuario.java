@@ -3,14 +3,13 @@ package com.pkg.spring.msvc.creditos.entity.security;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
+@Getter @Setter
 
 @Entity(name = "usr_usuario")
 public class Usuario {
@@ -30,5 +29,11 @@ public class Usuario {
     private String userName;
     @Column(name = "tipo_usuario",length = 50)
     private String tipoUsuario;
+
+    @Column(name = "avatar_usuario",length = 20)
+    private String avatarUsuario;
+
+    @Column(name = "access_token", length = 500)
+    private String accessToken;
 
 }

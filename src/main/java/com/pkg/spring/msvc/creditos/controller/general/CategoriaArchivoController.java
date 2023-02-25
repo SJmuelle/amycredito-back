@@ -1,9 +1,12 @@
 package com.pkg.spring.msvc.creditos.controller.general;
 
+import com.pkg.spring.msvc.creditos.dto.general.CategoriaAchivoDto;
 import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
+import com.pkg.spring.msvc.creditos.dto.security.JwtUsuario;
 import com.pkg.spring.msvc.creditos.entity.general.CategoriaArchivo;
 import com.pkg.spring.msvc.creditos.services.general.CategoriaArchivoService;
 import com.pkg.spring.msvc.creditos.util.general.Common;
+import com.pkg.spring.msvc.creditos.util.general.Constants;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -14,37 +17,45 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/categoria-archivo")
 public class CategoriaArchivoController {
-    @Autowired
-    private CategoriaArchivoService service;
 
+    private final CategoriaArchivoService service;
 
-    @GetMapping
+    public CategoriaArchivoController(CategoriaArchivoService service) {
+        this.service = service;
+    }
+
+    @GetMapping(Constants.App.VERSION + "/all")
     private ResponseEntity<RespuestasDto> getAll(){
         return service.getAll();
     }
 
-    @GetMapping("/{id}")
+    @GetMapping(Constants.App.VERSION + "/get-id/{id}")
     private ResponseEntity<RespuestasDto> getAll(@PathVariable("id") Long id){
         return service.getById(id);
     }
-    @PostMapping("/save")
-    private ResponseEntity<RespuestasDto> save(@Valid @RequestBody CategoriaArchivo item, BindingResult result){
+    @PostMapping(Constants.App.VERSION + "/save")
+    private ResponseEntity<RespuestasDto> save(@Valid @RequestBody CategoriaAchivoDto item,
+                                               @RequestAttribute("usuario") JwtUsuario user,
+                                               BindingResult result){
         if (result.hasErrors()){
             var validate = Common.jsonToValidate(result);
             if(!validate.getValidate()) {
                 return ResponseEntity.badRequest().body(validate);
             }
         }
-        return service.save(item);
+        return service.save(item,user);
     }
-    @PutMapping("/update/{id}")
-    private ResponseEntity<RespuestasDto> update(@Valid @RequestBody CategoriaArchivo item, @PathVariable("id") Long id, BindingResult result){
+    @PutMapping(Constants.App.VERSION + "/update/{id}")
+    private ResponseEntity<RespuestasDto> update(@Valid @RequestBody CategoriaAchivoDto item,
+                                                 @PathVariable("id") Long id,
+                                                 @RequestAttribute("usuario") JwtUsuario user,
+                                                 BindingResult result){
         if (result.hasErrors()){
             var validate = Common.jsonToValidate(result);
             if(!validate.getValidate()) {
                 return ResponseEntity.badRequest().body(validate);
             }
         }
-        return service.update(item,id);
+        return service.update(item,id,user);
     }
 }

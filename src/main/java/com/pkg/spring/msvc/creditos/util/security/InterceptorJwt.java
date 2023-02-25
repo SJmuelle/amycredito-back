@@ -39,13 +39,12 @@ public class InterceptorJwt implements HandlerInterceptor {
 
             String token =request.getHeader(Constants.Name.AUTHORIZATION).replaceAll("(?i)"+Constants.Name.BEARER,"").trim();
 
-            validate=!jwtIO.validateToken(token);
+            validate=!jwtIO.validateToken(token, request);
         }
 
         if (!validate){
             response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
         }
-
         return validate;
     }
 

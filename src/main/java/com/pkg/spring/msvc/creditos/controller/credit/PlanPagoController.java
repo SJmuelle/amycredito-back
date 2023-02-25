@@ -1,6 +1,7 @@
 package com.pkg.spring.msvc.creditos.controller.credit;
 
 import com.pkg.spring.msvc.creditos.dto.credit.DatosPlanPagoDto;
+import com.pkg.spring.msvc.creditos.dto.security.JwtUsuario;
 import com.pkg.spring.msvc.creditos.services.credit.PlanPagoService;
 import com.pkg.spring.msvc.creditos.util.general.Common;
 import com.pkg.spring.msvc.creditos.util.general.Constants;
@@ -21,14 +22,16 @@ public class PlanPagoController {
     }
 
     @PostMapping(Constants.App.VERSION + "/simulador")
-    private ResponseEntity<?> simulador(@Valid @RequestBody DatosPlanPagoDto item, BindingResult result){
+    private ResponseEntity<?> simulador(@Valid @RequestBody DatosPlanPagoDto item,
+                                        @RequestAttribute("usuario") JwtUsuario user,
+                                        BindingResult result){
         if (result.hasErrors()){
             var validate = Common.jsonToValidate(result);
             if(!validate.getValidate()) {
                 return ResponseEntity.badRequest().body(validate);
             }
         }
-        return planPagoService.simulador(item);
+        return planPagoService.simulador(item,user);
     }
 
     @PostMapping(Constants.App.VERSION + "/get-plan-pago/{tipo}/{id}")

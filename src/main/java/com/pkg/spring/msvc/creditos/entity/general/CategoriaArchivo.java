@@ -1,9 +1,16 @@
 package com.pkg.spring.msvc.creditos.entity.general;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import lombok.*;
 
 import java.time.LocalDateTime;
+
+@AllArgsConstructor
+@NoArgsConstructor
+@Getter @Setter
+@Builder
 
 @Entity
 @Table(name = "gen_categoria_archivo")
@@ -13,6 +20,7 @@ public class CategoriaArchivo {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotNull
     @Column(name = "categoria_archivo",length = 60)
     private String nombre;
     @Column(name = "linea_negocio_id", nullable = false)

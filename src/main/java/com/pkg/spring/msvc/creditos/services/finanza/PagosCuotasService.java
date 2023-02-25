@@ -3,6 +3,7 @@ package com.pkg.spring.msvc.creditos.services.finanza;
 import com.pkg.spring.msvc.creditos.dto.finanza.DatosDetallePagosCuotaDto;
 import com.pkg.spring.msvc.creditos.dto.finanza.DatosPagoCuotaDto;
 import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
+import com.pkg.spring.msvc.creditos.dto.security.JwtUsuario;
 import com.pkg.spring.msvc.creditos.entity.credit.PlanPago;
 import com.pkg.spring.msvc.creditos.entity.credit.Solicitud;
 import com.pkg.spring.msvc.creditos.entity.finanza.DetalleEgreso;
@@ -38,7 +39,7 @@ public class PagosCuotasService implements PagosCuotasInterfaz {
 
     @Transactional
     @Override
-    public ResponseEntity<RespuestasDto> generarPago(DatosPagoCuotaDto item) {
+    public ResponseEntity<RespuestasDto> generarPago(DatosPagoCuotaDto item, JwtUsuario user) {
         RespuestasDto response;
 
         var optionalSolicitud = solicitudRepository.findById(item.getNumeroSolicitud());
@@ -56,7 +57,7 @@ public class PagosCuotasService implements PagosCuotasInterfaz {
         egresoDB.setNumeroCredito(solicitudDB.getNumeroCredito());
         egresoDB.setIdentificacion(solicitudDB.getIdentificacion());
         egresoDB.setValorEgreso(item.getValorTotalPago());
-        egresoDB.setUsuarioCreacion("prueba");
+        egresoDB.setUsuarioCreacion(user.getId());
         egresoDB = egresoRepository.save(egresoDB);
 
         for(Integer index = 0; index <= item.getDetalle().size(); index++){
@@ -91,7 +92,7 @@ public class PagosCuotasService implements PagosCuotasInterfaz {
             detalleDB.setTipo(Constants.TipoEgreso.PLAN_PAGO);
             detalleDB.setReferencia(String.valueOf(detalle.getNumeroItemPlanPago()));
             detalleDB.setValorDetalleEgreso(detalle.getValorPago());
-            detalleDB.setUsuarioCreacion(egresoDB.getUsuarioCreacion());
+            detalleDB.setUsuarioCreacion(user.getId());
             detalleEgresoRepository.save(detalleDB);
 
 

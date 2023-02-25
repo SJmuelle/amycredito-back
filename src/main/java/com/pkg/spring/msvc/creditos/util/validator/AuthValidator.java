@@ -6,6 +6,7 @@ import com.pkg.spring.msvc.creditos.entity.security.Usuario;
 import com.pkg.spring.msvc.creditos.repository.security.UsuarioRepository;
 import com.pkg.spring.msvc.creditos.util.exceptions.ApiAuthorized;
 import com.pkg.spring.msvc.creditos.util.general.Common;
+import com.pkg.spring.msvc.creditos.util.general.Constants;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -34,7 +35,7 @@ public class AuthValidator {
         return RespuestasDto.builder()
                                 .validate(userDB.isPresent())
                                 .status(HttpStatus.OK.value())
-                                .msg("OK")
+                                .msg(Constants.Msg.GET_INFO)
                                 .data(userDB.get()).build();
     }
 

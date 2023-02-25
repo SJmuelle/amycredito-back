@@ -16,12 +16,12 @@ public class TipoFormulaController {
         this.service = service;
     }
 
-    @GetMapping(Constants.App.VERSION + "/")
+    @GetMapping(Constants.App.VERSION + "/all")
     private ResponseEntity<RespuestasDto> getAll(){
         return service.getAll();
     }
 
-    @GetMapping(Constants.App.VERSION + "/{id}")
+    @GetMapping(Constants.App.VERSION + "/get-id/{id}")
     private ResponseEntity<RespuestasDto> getAll(@PathVariable("id") String id){
         return service.getById(id);
     }

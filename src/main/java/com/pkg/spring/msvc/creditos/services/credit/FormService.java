@@ -2,6 +2,7 @@ package com.pkg.spring.msvc.creditos.services.credit;
 
 import com.pkg.spring.msvc.creditos.dto.credit.*;
 import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
+import com.pkg.spring.msvc.creditos.dto.security.JwtUsuario;
 import com.pkg.spring.msvc.creditos.entity.credit.IdClass.TerceroId;
 import com.pkg.spring.msvc.creditos.entity.credit.Referencia;
 import com.pkg.spring.msvc.creditos.entity.credit.Solicitud;
@@ -44,12 +45,12 @@ public class FormService implements FormInterfaz {
     }
 
     @Override
-    public ResponseEntity<RespuestasDto> stepDatosBasicos(StepDatosBasicoDto datoBasico) {
+    public ResponseEntity<RespuestasDto> stepDatosBasicos(StepDatosBasicoDto datoBasico, JwtUsuario user) {
 
         Solicitud solicitud = new Solicitud();
         solicitud.setIdentificacion(datoBasico.getIdentificacion());
         solicitud.setLineaNegocio(LineaNegocio.builder().id(datoBasico.getLineaNegocio()).build());
-        solicitud.setUsuarioCreacion("PRUEBA");
+        solicitud.setUsuarioCreacion(user.getId());
 
         var solicitudDb = repositorySolicitud.save(solicitud);
 
@@ -67,7 +68,7 @@ public class FormService implements FormInterfaz {
             clienteBD.setFechaExpedicion(Timestamp.valueOf(datoBasico.getFechaExpedicion()));
             clienteBD.setDepartamentoExpedicion(datoBasico.getDepartamentoExpedicion());
             clienteBD.setCiudadExpedicion(datoBasico.getCiudadExpedicion());
-            clienteBD.setUsuarioActualizacion("pruee");
+            clienteBD.setUsuarioActualizacion(user.getId());
             clienteBD.setFechaActualizacion(LocalDateTime.now());
         }else{
             clienteBD = Cliente.builder()
@@ -88,7 +89,7 @@ public class FormService implements FormInterfaz {
                     .departamentoExpedicion(datoBasico.getDepartamentoExpedicion())
                     .ciudadExpedicion(datoBasico.getCiudadExpedicion())
                     .fechaCreacion(LocalDateTime.now())
-                    .usuarioCreacion("pruena")
+                    .usuarioCreacion(user.getId())
                     .build();
         }
 
@@ -99,7 +100,7 @@ public class FormService implements FormInterfaz {
                         .numerCredito(solicitudDb.getNumeroCredito())
                         .identificacion(datoBasico.getIdentificacion())
                         .tipo("T")
-                        .usuarioCreacion("prueba")
+                        .usuarioCreacion(user.getId())
                         .fechaCreacion(LocalDateTime.now())
                         .build());
 
@@ -114,7 +115,7 @@ public class FormService implements FormInterfaz {
 
     @Override
     @Transactional
-    public ResponseEntity<RespuestasDto> stepDatosContato(StepDatosContactoDto step) {
+    public ResponseEntity<RespuestasDto> stepDatosContato(StepDatosContactoDto step, JwtUsuario user) {
         RespuestasDto response;
 
         var optionalSolicitud = repositorySolicitud.findById(step.getNumeroSolicitud());
@@ -130,7 +131,7 @@ public class FormService implements FormInterfaz {
 
         Solicitud solicitudDB = optionalSolicitud.get();
         solicitudDB.setStepFormulario(2);
-        solicitudDB.setUsuarioActualizacion("PRUEBA");
+        solicitudDB.setUsuarioActualizacion(user.getId());
         solicitudDB.setFechaActualizacion(LocalDateTime.now());
         repositorySolicitud.save(solicitudDB);
 
@@ -159,7 +160,7 @@ public class FormService implements FormInterfaz {
         terceroDB.setCiudadContacto(step.getCiudadResidenciaContacto());
         terceroDB.setBarrioContacto(step.getBarrioResidenciaContacto());
         terceroDB.setDireccionContacto(step.getDptoResidenciaContacto());
-        terceroDB.setUsuarioActualizacion("PRUEBA");
+        terceroDB.setUsuarioActualizacion(user.getId());
         terceroDB.setFechaActualizacion(LocalDateTime.now());
 
         RespuestasDto resp = RespuestasDto.builder()
@@ -174,7 +175,7 @@ public class FormService implements FormInterfaz {
 
     @Override
     @Transactional
-    public ResponseEntity<RespuestasDto> stepDatosLaboral(StepDatosLaboralDto step) {
+    public ResponseEntity<RespuestasDto> stepDatosLaboral(StepDatosLaboralDto step, JwtUsuario user) {
         RespuestasDto response;
 
         var optionalSolicitud = repositorySolicitud.findById(step.getNumeroSolicitud());
@@ -190,7 +191,7 @@ public class FormService implements FormInterfaz {
 
         Solicitud solicitudDB = optionalSolicitud.get();
         solicitudDB.setStepFormulario(3);
-        solicitudDB.setUsuarioActualizacion("PRUEBA");
+        solicitudDB.setUsuarioActualizacion(user.getId());
         solicitudDB.setFechaActualizacion(LocalDateTime.now());
         repositorySolicitud.save(solicitudDB);
 
@@ -226,7 +227,7 @@ public class FormService implements FormInterfaz {
         terceroDB.setMotivoPension(step.getMotivoPensionado());
         terceroDB.setValorActividad(Double.valueOf(step.getValorActividad()));
         terceroDB.setDescripcionActividadEconomica(step.getDescipcionActividadEconomica());
-        terceroDB.setUsuarioActualizacion("PRUEBA");
+        terceroDB.setUsuarioActualizacion(user.getId());
         terceroDB.setFechaActualizacion(LocalDateTime.now());
 
         RespuestasDto resp = RespuestasDto.builder()
@@ -240,7 +241,7 @@ public class FormService implements FormInterfaz {
     }
 
     @Override
-    public ResponseEntity<RespuestasDto> stepDatosCredito(StepDatosCreditoDto step) {
+    public ResponseEntity<RespuestasDto> stepDatosCredito(StepDatosCreditoDto step, JwtUsuario user) {
         RespuestasDto response;
 
         var optionalSolicitud = repositorySolicitud.findById(step.getNumeroSolicitud());
@@ -259,7 +260,7 @@ public class FormService implements FormInterfaz {
         solicitudDB.setPlazo(step.getPlazo());
         solicitudDB.setValorSolicitado(Double.valueOf(step.getMonto()));
         solicitudDB.setValorCuota(Double.valueOf(step.getCuotaMensual()));
-        solicitudDB.setUsuarioActualizacion("PRUEBA");
+        solicitudDB.setUsuarioActualizacion(user.getId());
         solicitudDB.setFechaActualizacion(LocalDateTime.now());
 
         RespuestasDto resp = RespuestasDto.builder()
@@ -273,7 +274,7 @@ public class FormService implements FormInterfaz {
     }
 
     @Override
-    public ResponseEntity<RespuestasDto> stepDatosDesembolso(StepDatosDesembolsoDto step) {
+    public ResponseEntity<RespuestasDto> stepDatosDesembolso(StepDatosDesembolsoDto step, JwtUsuario user) {
         RespuestasDto response;
         if(step.getSimulacion().equals("SF")){
             if(step.getTipoFormula()==null){
@@ -304,7 +305,7 @@ public class FormService implements FormInterfaz {
         Solicitud solicitudDB = optionalSolicitud.get();
 
         solicitudDB.setStepFormulario(6);
-        solicitudDB.setUsuarioActualizacion("PRUEBA");
+        solicitudDB.setUsuarioActualizacion(user.getId());
         solicitudDB.setFechaActualizacion(LocalDateTime.now());
         repositorySolicitud.save(solicitudDB);
 
@@ -330,7 +331,7 @@ public class FormService implements FormInterfaz {
         terceroDB.setTipoCuenta(step.getTipoCuenta());
         terceroDB.setNumeroCuenta(step.getNumeroCuenta());
         terceroDB.setBilleteraMovil(step.getBilleteraMovil());
-        terceroDB.setUsuarioActualizacion("PRUEBA");
+        terceroDB.setUsuarioActualizacion(user.getId());
         terceroDB.setFechaActualizacion(LocalDateTime.now());
         repositoryTercero.save(terceroDB);
 
@@ -341,11 +342,11 @@ public class FormService implements FormInterfaz {
                 .monto(solicitudDB.getMonto())
                 .plazo(solicitudDB.getPlazo())
                 .tipoFormula(step.getTipoFormula())
-                .diaDePago(step.getDiaDePago()).build());
+                .diaDePago(step.getDiaDePago()).build(),user);
     }
 
     @Override
-    public ResponseEntity<RespuestasDto> stepDatosFormaDePago(StepDatosFormaDePagoDto step) {
+    public ResponseEntity<RespuestasDto> stepDatosFormaDePago(StepDatosFormaDePagoDto step, JwtUsuario user) {
         RespuestasDto response;
 
         var optionalSolicitud = repositorySolicitud.findById(step.getNumeroSolicitud());
@@ -361,7 +362,8 @@ public class FormService implements FormInterfaz {
 
         Solicitud solicitudDB = optionalSolicitud.get();
         solicitudDB.setStepFormulario(7);
-        solicitudDB.setUsuarioActualizacion("PRUEBA");
+        solicitudDB.setEstadoCredito("PD");//pendiente desembolso
+        solicitudDB.setUsuarioActualizacion(user.getId());
         solicitudDB.setFechaActualizacion(LocalDateTime.now());
         repositorySolicitud.save(solicitudDB);
 
@@ -386,7 +388,7 @@ public class FormService implements FormInterfaz {
         terceroDB.setTipoCuota(step.getTipoCuota());
         terceroDB.setTarjetaEmbargada(step.getTarjetaEmbargada());
         terceroDB.setClaveTarjeta(step.getClaveTarjeta());
-        terceroDB.setUsuarioActualizacion("PRUEBA");
+        terceroDB.setUsuarioActualizacion(user.getId());
         terceroDB.setFechaActualizacion(LocalDateTime.now());
 
         RespuestasDto resp = RespuestasDto.builder()
@@ -399,7 +401,7 @@ public class FormService implements FormInterfaz {
     }
 
     @Override
-    public ResponseEntity<RespuestasDto> stepDatosReferencia(StepDatosReferenciaDto step, Optional<Long> optionalId) {
+    public ResponseEntity<RespuestasDto> stepDatosReferencia(StepDatosReferenciaDto step, Optional<Long> optionalId, JwtUsuario user) {
         RespuestasDto response;
 
         var optionalSolicitud = repositorySolicitud.findById(step.getNumeroSolicitud());
@@ -414,7 +416,7 @@ public class FormService implements FormInterfaz {
         }
         Solicitud solicitudDB = optionalSolicitud.get();
         solicitudDB.setStepFormulario(4);
-        solicitudDB.setUsuarioActualizacion("PRUEBA");
+        solicitudDB.setUsuarioActualizacion(user.getId());
         solicitudDB.setFechaActualizacion(LocalDateTime.now());
         repositorySolicitud.save(solicitudDB);
 
@@ -432,7 +434,7 @@ public class FormService implements FormInterfaz {
                     .parentesco(step.getParentesco())
                     .email(step.getCorreoReferencia())
                     .estado(Constants.EstadoReg.REG_ACTIVO)
-                    .usuarioCreacion("PRUEBA")
+                    .usuarioCreacion(user.getId())
                     .fechaCreacion(LocalDateTime.now())
                     .build();
         }else{
@@ -457,7 +459,7 @@ public class FormService implements FormInterfaz {
             referenciaDB.setTipoReferencia(step.getTipoReferencia());
             referenciaDB.setParentesco(step.getParentesco());
             referenciaDB.setEmail(step.getCorreoReferencia());
-            referenciaDB.setUsuarioActualizacion("PRUEBA");
+            referenciaDB.setUsuarioActualizacion(user.getId());
             referenciaDB.setFechaActualizacion(LocalDateTime.now());
 
         }
@@ -486,7 +488,7 @@ public class FormService implements FormInterfaz {
     }
 
     @Override
-    public ResponseEntity<RespuestasDto> anularReferencia(Long numeroCredito, Long idReferencia) {
+    public ResponseEntity<RespuestasDto> anularReferencia(Long numeroCredito, Long idReferencia, JwtUsuario user) {
         RespuestasDto response;
         var optional = repositoryReferencia.findByNumeroSolicitudAndIdRerefencia(numeroCredito,idReferencia);
 
@@ -500,7 +502,7 @@ public class FormService implements FormInterfaz {
         }
         Referencia referenciaDB = optional.get();
         referenciaDB.setEstado(Constants.EstadoReg.REG_INACTIVO);
-        referenciaDB.setUsuarioActualizacion("PRUEBA");
+        referenciaDB.setUsuarioActualizacion(user.getId());
         referenciaDB.setFechaActualizacion(LocalDateTime.now());
         repositoryReferencia.save(referenciaDB);
 
@@ -747,10 +749,5 @@ public class FormService implements FormInterfaz {
         return ResponseEntity.ok(resp);
     }
 
-    @Override
-    public ResponseEntity<RespuestasDto> simuladorCliente(int plazo, Double monto) {
-
-        return null;
-    }
 
 }

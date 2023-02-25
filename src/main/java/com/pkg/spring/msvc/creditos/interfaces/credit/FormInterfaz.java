@@ -2,24 +2,24 @@ package com.pkg.spring.msvc.creditos.interfaces.credit;
 
 import com.pkg.spring.msvc.creditos.dto.credit.*;
 import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
+import com.pkg.spring.msvc.creditos.dto.security.JwtUsuario;
 import org.springframework.http.ResponseEntity;
 
 import java.util.Optional;
 
 public interface FormInterfaz {
-    ResponseEntity<RespuestasDto>  stepDatosBasicos (StepDatosBasicoDto step);
-    ResponseEntity<RespuestasDto>  stepDatosContato (StepDatosContactoDto step);
-    ResponseEntity<RespuestasDto>  stepDatosLaboral (StepDatosLaboralDto step);
-    ResponseEntity<RespuestasDto>  stepDatosCredito (StepDatosCreditoDto step);
-    ResponseEntity<RespuestasDto>  stepDatosDesembolso (StepDatosDesembolsoDto step);
-    ResponseEntity<RespuestasDto>  stepDatosFormaDePago (StepDatosFormaDePagoDto step);
-    ResponseEntity<RespuestasDto>  stepDatosReferencia (StepDatosReferenciaDto step, Optional<Long> optionalId);
+    ResponseEntity<RespuestasDto>  stepDatosBasicos (StepDatosBasicoDto step, JwtUsuario user);
+    ResponseEntity<RespuestasDto>  stepDatosContato (StepDatosContactoDto step, JwtUsuario user);
+    ResponseEntity<RespuestasDto>  stepDatosLaboral (StepDatosLaboralDto step, JwtUsuario user);
+    ResponseEntity<RespuestasDto>  stepDatosCredito (StepDatosCreditoDto step, JwtUsuario user);
+    ResponseEntity<RespuestasDto>  stepDatosDesembolso (StepDatosDesembolsoDto step, JwtUsuario user);
+    ResponseEntity<RespuestasDto>  stepDatosFormaDePago (StepDatosFormaDePagoDto step, JwtUsuario user);
+    ResponseEntity<RespuestasDto>  stepDatosReferencia (StepDatosReferenciaDto step, Optional<Long> optionalId, JwtUsuario user);
     ResponseEntity<RespuestasDto> getReferencia(Long numeroCredito);
-    ResponseEntity<RespuestasDto> anularReferencia(Long numeroCredito,Long idReferencia);
+    ResponseEntity<RespuestasDto> anularReferencia(Long numeroCredito,Long idReferencia, JwtUsuario user);
     ResponseEntity<RespuestasDto> getInfoStepsForm(Long numeroCredito);
     ResponseEntity<RespuestasDto> getAllByCreditos();
     ResponseEntity<RespuestasDto> getAllByCreditosPendienteDeseembolso();
-    ResponseEntity<RespuestasDto> simuladorCliente(int plazo, Double monto);
 
 
 }

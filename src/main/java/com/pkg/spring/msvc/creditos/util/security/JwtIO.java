@@ -1,6 +1,8 @@
 package com.pkg.spring.msvc.creditos.util.security;
 
 import com.pkg.spring.msvc.creditos.dto.security.JwtResponse;
+import com.pkg.spring.msvc.creditos.dto.security.JwtUsuario;
+import com.pkg.spring.msvc.creditos.entity.security.Usuario;
 import com.pkg.spring.msvc.creditos.util.general.Constants;
 import com.pkg.spring.msvc.creditos.util.general.DateUtils;
 import com.pkg.spring.msvc.creditos.util.general.GsonUtils;
@@ -9,6 +11,7 @@ import io.fusionauth.jwt.Verifier;
 import io.fusionauth.jwt.domain.JWT;
 import io.fusionauth.jwt.hmac.HMACSigner;
 import io.fusionauth.jwt.hmac.HMACVerifier;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -33,8 +36,16 @@ public class JwtIO {
     @Value("${jwt.issuer}")
     private String issuer;
 
-    public JwtResponse getGenerateToken(Object src) {
-        String subject = GsonUtils.serializae(src);
+    public JwtResponse getGenerateToken(Usuario src) {
+        var user = JwtUsuario.builder()
+                            .id(src.getUserName())
+                            .email(src.getEmail())
+                            .name(src.getNombre())
+                            .type(src.getTipoUsuario())
+                            .avatar(src.getAvatarUsuario())
+                            .status("A")
+                            .build();
+        String subject = GsonUtils.serializae(user);
 
         Signer signer= HMACSigner.newSHA256Signer(secret);
 
@@ -52,6 +63,7 @@ public class JwtIO {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         return JwtResponse
                 .builder()
+                .user(user)
                 .accessToken(JWT.getEncoder().encode(jwt,signer))
                 .tokenType(Constants.Name.BEARER.trim())
                 .expiresIn(expiresIn)
@@ -60,12 +72,16 @@ public class JwtIO {
                 .build();
     }
 
-    public boolean validateToken(String encodedJWT){
+    public boolean validateToken(String encodedJWT, HttpServletRequest request){
 
         boolean result = false;
         try{
             JWT jwt =jwt(encodedJWT);
             result= jwt.isExpired();
+            if(!result){
+                var user = GsonUtils.toObject(jwt.subject,JwtUsuario.class);
+                request.setAttribute("usuario",user);
+            }
         }catch(Exception e){
             result=true;
         }

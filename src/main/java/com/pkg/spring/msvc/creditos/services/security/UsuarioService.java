@@ -1,6 +1,7 @@
 package com.pkg.spring.msvc.creditos.services.security;
 
 import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
+import com.pkg.spring.msvc.creditos.dto.security.JwtUsuario;
 import com.pkg.spring.msvc.creditos.entity.security.Usuario;
 import com.pkg.spring.msvc.creditos.interfaces.security.UsuarioInterfaz;
 import com.pkg.spring.msvc.creditos.repository.security.UsuarioRepository;
@@ -68,7 +69,7 @@ public class UsuarioService implements UsuarioInterfaz {
     }
 
     @Override
-    public ResponseEntity<RespuestasDto> save(Usuario usuario) {
+    public ResponseEntity<RespuestasDto> save(Usuario usuario, JwtUsuario user) {
 
         Usuario userBD = repository.save(usuario);
 
@@ -80,7 +81,7 @@ public class UsuarioService implements UsuarioInterfaz {
     }
 
     @Override
-    public ResponseEntity<RespuestasDto> update(Usuario usuario, String identificacion) {
+    public ResponseEntity<RespuestasDto> update(Usuario usuario, String identificacion, JwtUsuario user) {
         RespuestasDto response;
         Optional<Usuario> userBD = repository.findById(identificacion);
         if (!userBD.isPresent()){

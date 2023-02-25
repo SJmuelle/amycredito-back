@@ -2,6 +2,7 @@ package com.pkg.spring.msvc.creditos.controller.credit;
 
 import com.pkg.spring.msvc.creditos.dto.credit.*;
 import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
+import com.pkg.spring.msvc.creditos.dto.security.JwtUsuario;
 import com.pkg.spring.msvc.creditos.services.credit.FormService;
 import com.pkg.spring.msvc.creditos.util.general.Common;
 import com.pkg.spring.msvc.creditos.util.general.Constants;
@@ -23,73 +24,88 @@ public class FormController {
     }
 
     @PostMapping(Constants.App.VERSION + "/datos-basicos")
-    private ResponseEntity<RespuestasDto> datosBasico(@Valid @RequestBody StepDatosBasicoDto datosBasico, BindingResult result){
+    private ResponseEntity<RespuestasDto> datosBasico(@Valid @RequestBody StepDatosBasicoDto datosBasico,
+                                                      @RequestAttribute("usuario") JwtUsuario user,
+                                                      BindingResult result){
         if (result.hasErrors()){
             var validate = Common.jsonToValidate(result);
             if(!validate.getValidate()) {
                 return ResponseEntity.badRequest().body(validate);
             }
         }
-        return service.stepDatosBasicos(datosBasico);
+        return service.stepDatosBasicos(datosBasico,user);
     }
 
     @PostMapping(Constants.App.VERSION +  "/datos-contacto")
-    private ResponseEntity<RespuestasDto> datosContato(@Valid @RequestBody StepDatosContactoDto datosContacto, BindingResult result){
+    private ResponseEntity<RespuestasDto> datosContato(@Valid @RequestBody StepDatosContactoDto datosContacto,
+                                                       @RequestAttribute("usuario") JwtUsuario user,
+                                                       BindingResult result){
         if (result.hasErrors()){
             var validate = Common.jsonToValidate(result);
             if(!validate.getValidate()) {
                 return ResponseEntity.badRequest().body(validate);
             }
         }
-        return service.stepDatosContato(datosContacto);
+        return service.stepDatosContato(datosContacto,user);
     }
 
     @PostMapping(Constants.App.VERSION + "/datos-laboral")
-    private ResponseEntity<RespuestasDto> datosLaboral(@Valid @RequestBody StepDatosLaboralDto datosLaboral, BindingResult result){
+    private ResponseEntity<RespuestasDto> datosLaboral(@Valid @RequestBody StepDatosLaboralDto datosLaboral,
+                                                       @RequestAttribute("usuario") JwtUsuario user,
+                                                       BindingResult result){
         if (result.hasErrors()){
             var validate = Common.jsonToValidate(result);
             if(!validate.getValidate()) {
                 return ResponseEntity.badRequest().body(validate);
             }
         }
-        return service.stepDatosLaboral(datosLaboral);
+        return service.stepDatosLaboral(datosLaboral,user);
     }
 
     @PostMapping(Constants.App.VERSION + "/datos-credito")
-    private ResponseEntity<RespuestasDto> datosCredito(@Valid @RequestBody StepDatosCreditoDto datosCredito, BindingResult result){
+    private ResponseEntity<RespuestasDto> datosCredito(@Valid @RequestBody StepDatosCreditoDto datosCredito,
+                                                       @RequestAttribute("usuario") JwtUsuario user,
+                                                       BindingResult result){
         if (result.hasErrors()){
             var validate = Common.jsonToValidate(result);
             if(!validate.getValidate()) {
                 return ResponseEntity.badRequest().body(validate);
             }
         }
-        return service.stepDatosCredito(datosCredito);
+        return service.stepDatosCredito(datosCredito,user);
     }
 
     @PostMapping(Constants.App.VERSION + "/datos-desembolso")
-    private ResponseEntity<RespuestasDto> datosDesembolso(@Valid @RequestBody StepDatosDesembolsoDto datosDesembolso, BindingResult result){
+    private ResponseEntity<RespuestasDto> datosDesembolso(@Valid @RequestBody StepDatosDesembolsoDto datosDesembolso,
+                                                          @RequestAttribute("usuario") JwtUsuario user,
+                                                          BindingResult result){
         if (result.hasErrors()){
             var validate = Common.jsonToValidate(result);
             if(!validate.getValidate()) {
                 return ResponseEntity.badRequest().body(validate);
             }
         }
-        return service.stepDatosDesembolso(datosDesembolso);
+        return service.stepDatosDesembolso(datosDesembolso,user);
     }
 
     @PostMapping(Constants.App.VERSION + "/datos-forma-pago")
-    private ResponseEntity<RespuestasDto> datosFormaPago(@Valid @RequestBody StepDatosFormaDePagoDto datosFormaDePago, BindingResult result){
+    private ResponseEntity<RespuestasDto> datosFormaPago(@Valid @RequestBody StepDatosFormaDePagoDto datosFormaDePago,
+                                                         @RequestAttribute("usuario") JwtUsuario user,
+                                                         BindingResult result){
         if (result.hasErrors()){
             var validate = Common.jsonToValidate(result);
             if(!validate.getValidate()) {
                 return ResponseEntity.badRequest().body(validate);
             }
         }
-        return service.stepDatosFormaDePago(datosFormaDePago);
+        return service.stepDatosFormaDePago(datosFormaDePago,user);
     }
 
     @PostMapping(Constants.App.VERSION + "/datos-referencia")
-    private ResponseEntity<RespuestasDto> datosReferencia(@Valid @RequestBody StepDatosReferenciaDto datosReferencia, @PathVariable Optional<Long> optionalId, BindingResult result){
+    private ResponseEntity<RespuestasDto> datosReferencia(@Valid @RequestBody StepDatosReferenciaDto datosReferencia,
+                                                          @PathVariable Optional<Long> optionalId,
+                                                          @RequestAttribute("usuario") JwtUsuario user,
+                                                          BindingResult result){
 
         if (result.hasErrors()){
             var validate = Common.jsonToValidate(result);
@@ -97,11 +113,14 @@ public class FormController {
                 return ResponseEntity.badRequest().body(validate);
             }
         }
-        return service.stepDatosReferencia(datosReferencia, optionalId);
+        return service.stepDatosReferencia(datosReferencia, optionalId,user);
     }
 
     @PutMapping(Constants.App.VERSION + "/datos-referencia/{id}")
-    private ResponseEntity<RespuestasDto> updateReferencia(@Valid @RequestBody StepDatosReferenciaDto datosReferencia, @PathVariable("id") Optional<Long> optionalId, BindingResult result){
+    private ResponseEntity<RespuestasDto> updateReferencia(@Valid @RequestBody StepDatosReferenciaDto datosReferencia,
+                                                           @PathVariable("id") Optional<Long> optionalId,
+                                                           @RequestAttribute("usuario") JwtUsuario user,
+                                                           BindingResult result){
 
         if (result.hasErrors()){
             var validate = Common.jsonToValidate(result);
@@ -109,7 +128,7 @@ public class FormController {
                 return ResponseEntity.badRequest().body(validate);
             }
         }
-        return service.stepDatosReferencia(datosReferencia, optionalId);
+        return service.stepDatosReferencia(datosReferencia, optionalId,user);
     }
 
     @GetMapping(Constants.App.VERSION + "/get-referencia/{id}")
@@ -118,8 +137,10 @@ public class FormController {
     }
 
     @GetMapping(Constants.App.VERSION + "/aunlar-referencia/{id}/{refe}")
-    private ResponseEntity<RespuestasDto> getReferencia(@Valid @PathVariable("id") Long numeroCredito, @PathVariable("refe") Long idReferencia){
-        return service.anularReferencia(numeroCredito,idReferencia);
+    private ResponseEntity<RespuestasDto> aunlarReferencia(@Valid @PathVariable("id") Long numeroCredito,
+                                                        @PathVariable("refe") Long idReferencia,
+                                                        @RequestAttribute("usuario") JwtUsuario user){
+        return service.anularReferencia(numeroCredito,idReferencia,user);
     }
 
     @GetMapping(Constants.App.VERSION + "/get-steps-info/{id}")

@@ -3,6 +3,7 @@ package com.pkg.spring.msvc.creditos.services.credit;
 import com.pkg.spring.msvc.creditos.dto.credit.DatosPlanPagoDto;
 import com.pkg.spring.msvc.creditos.dto.credit.PlanPagoDto;
 import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
+import com.pkg.spring.msvc.creditos.dto.security.JwtUsuario;
 import com.pkg.spring.msvc.creditos.entity.credit.PlanPago;
 import com.pkg.spring.msvc.creditos.interfaces.credit.PlanPagoInterfaz;
 import com.pkg.spring.msvc.creditos.repository.credit.PlanPagoRepository;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Service;
 
 import java.io.IOException;
 import java.text.ParseException;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -39,16 +41,16 @@ public class PlanPagoService  implements PlanPagoInterfaz {
         this.planPagoRepository = planPagoRepository;
     }
     @Override
-    public ResponseEntity<RespuestasDto> simulador(DatosPlanPagoDto item){
-        return procesoPlanPago(item,false);
+    public ResponseEntity<RespuestasDto> simulador(DatosPlanPagoDto item, JwtUsuario user){
+        return procesoPlanPago(item,false,user);
     }
     @Override
-    public ResponseEntity<RespuestasDto> generador(DatosPlanPagoDto item){
-        return procesoPlanPago(item,true);
+    public ResponseEntity<RespuestasDto> generador(DatosPlanPagoDto item, JwtUsuario user){
+        return procesoPlanPago(item,true,user);
     }
 
     @Override
-    public ResponseEntity<RespuestasDto> procesoPlanPago(DatosPlanPagoDto item, Boolean guardado){
+    public ResponseEntity<RespuestasDto> procesoPlanPago(DatosPlanPagoDto item, Boolean guardado, JwtUsuario user){
         RespuestasDto response;
         List<PlanPagoDto> lista;
 
@@ -91,7 +93,7 @@ public class PlanPagoService  implements PlanPagoInterfaz {
         }
 
         try {
-            lista = generarPlanPago(item);
+            lista = generarPlanPago(item,user);
 
         } catch (IOException e) {
             return  ResponseEntity.status(HttpStatus.NOT_FOUND).body( RespuestasDto.builder()
@@ -127,6 +129,8 @@ public class PlanPagoService  implements PlanPagoInterfaz {
                 plan.setValorAbonoCuota(0.0);
                 plan.setValorSaldoCuota(e.getValorCuota());
                 plan.setSaldoFinal(e.getSaldoFinal());
+                plan.setUsuarioCreacion(user.getId());
+                plan.setFechaCreacion(LocalDateTime.now());
                 planPagoRepository.save(plan);
             });
         }
@@ -140,7 +144,7 @@ public class PlanPagoService  implements PlanPagoInterfaz {
     }
 
     @Override
-    public List<PlanPagoDto> generarPlanPago(DatosPlanPagoDto item) throws IOException, ParseException {
+    public List<PlanPagoDto> generarPlanPago(DatosPlanPagoDto item, JwtUsuario user) throws IOException, ParseException {
         List<PlanPagoDto> lista;
 
         var itemDB = tipoFormulaRepository.findById(item.getTipoFormula());

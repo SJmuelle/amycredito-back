@@ -1,6 +1,7 @@
 package com.pkg.spring.msvc.creditos.controller.security;
 
 import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
+import com.pkg.spring.msvc.creditos.dto.security.JwtUsuario;
 import com.pkg.spring.msvc.creditos.dto.security.UsuarioDto;
 import com.pkg.spring.msvc.creditos.entity.security.Usuario;
 import com.pkg.spring.msvc.creditos.services.security.UsuarioService;
@@ -21,17 +22,19 @@ public class UsuarioController {
     private final UsuarioService service;
     private final UsuarioValidator validator;
 
-    public UsuarioController(UsuarioService service, UsuarioValidator validator) {
-        this.service = service;
-        this.validator = validator;
-    }
-
     @PostMapping(path = Constants.App.VERSION+"/save")
-    private ResponseEntity<RespuestasDto> save(@Valid @RequestBody UsuarioDto dto, BindingResult result){
+    private ResponseEntity<RespuestasDto> save(@Valid @RequestBody UsuarioDto dto,
+                                               @RequestAttribute("usuario") JwtUsuario user,
+                                               BindingResult result){
         RespuestasDto valid = validator.validate(dto,result);
         if (!valid.getValidate()) {
             return ResponseEntity.status(valid.getStatus()).body(valid);
         }
-        return service.save((Usuario) valid.getData());
+        return service.save((Usuario) valid.getData(),user);
+    }
+
+    public UsuarioController(UsuarioService service, UsuarioValidator validator) {
+        this.service = service;
+        this.validator = validator;
     }
 }

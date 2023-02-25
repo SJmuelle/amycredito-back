@@ -1,13 +1,13 @@
 package com.pkg.spring.msvc.creditos.interfaces.general;
 
+import com.pkg.spring.msvc.creditos.dto.general.CategoriaAchivoDto;
 import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
-import com.pkg.spring.msvc.creditos.entity.general.CategoriaArchivo;
-import com.pkg.spring.msvc.creditos.entity.general.EstadoCredito;
+import com.pkg.spring.msvc.creditos.dto.security.JwtUsuario;
 import org.springframework.http.ResponseEntity;
 
 public interface CategoriaArchivoInterfaz {
     ResponseEntity<RespuestasDto> getAll();
     ResponseEntity<RespuestasDto> getById(Long id);
-    ResponseEntity<RespuestasDto> save(CategoriaArchivo item);
-    ResponseEntity<RespuestasDto> update(CategoriaArchivo item, Long id);
+    ResponseEntity<RespuestasDto> save(CategoriaAchivoDto item, JwtUsuario user);
+    ResponseEntity<RespuestasDto> update(CategoriaAchivoDto item, Long id, JwtUsuario user);
 }

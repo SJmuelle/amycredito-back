@@ -2,6 +2,7 @@ package com.pkg.spring.msvc.creditos.services.general;
 
 import com.pkg.spring.msvc.creditos.dto.credit.StepDatosBasicoDto;
 import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
+import com.pkg.spring.msvc.creditos.dto.security.JwtUsuario;
 import com.pkg.spring.msvc.creditos.entity.general.Cliente;
 import com.pkg.spring.msvc.creditos.interfaces.general.ClienteInterfaz;
 import com.pkg.spring.msvc.creditos.repository.general.ClienteRepository;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Service;
 
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 @Service
@@ -25,7 +27,7 @@ public class ClienteService implements ClienteInterfaz {
 
     @Override
     @Transactional
-    public ResponseEntity<RespuestasDto> saveCliente(StepDatosBasicoDto datoBasico) {
+    public ResponseEntity<RespuestasDto> saveCliente(StepDatosBasicoDto datoBasico, JwtUsuario user) {
         Cliente clienteBD;
         Optional<Cliente> optional = repository.findById(datoBasico.getIdentificacion());
         SimpleDateFormat dateParser = new SimpleDateFormat ("dd/MM/yyyy");
@@ -41,11 +43,13 @@ public class ClienteService implements ClienteInterfaz {
             clienteBD.setFechaExpedicion(Timestamp.valueOf(datoBasico.getFechaExpedicion()));
             clienteBD.setDepartamentoExpedicion(datoBasico.getDepartamentoExpedicion());
             clienteBD.setCiudadExpedicion(datoBasico.getCiudadExpedicion());
+            clienteBD.setUsuarioActualizacion(user.getId());
+            clienteBD.setFechaActualizacion(LocalDateTime.now());
 
         }else{
             clienteBD = Cliente.builder()
                     .identificacion(datoBasico.getIdentificacion())
-                    .tipoDocumento("CC")
+                    .tipoDocumento(Constants.TipoDoc.CEDULA_CIUDADANIA)
                     .primerNombre(datoBasico.getPrimerNombre())
                     .segundoNombre(datoBasico.getSegundoNombre())
                     .primerApellido(datoBasico.getPrimerApellido())
@@ -60,6 +64,8 @@ public class ClienteService implements ClienteInterfaz {
                     .fechaExpedicion(Timestamp.valueOf(datoBasico.getFechaExpedicion()))
                     .departamentoExpedicion(datoBasico.getDepartamentoExpedicion())
                     .ciudadExpedicion(datoBasico.getCiudadExpedicion())
+                    .usuarioCreacion(user.getId())
+                    .fechaCreacion(LocalDateTime.now())
                     .build();
         }
         Cliente result = repository.save(clienteBD);
@@ -75,17 +81,23 @@ public class ClienteService implements ClienteInterfaz {
 
     @Override
     public ResponseEntity<RespuestasDto> getById(String identificacion) {
+        RespuestasDto response;
         var optional = this.repository.findById(identificacion);
-        RespuestasDto resp = RespuestasDto.builder()
-                                            .validate(true)
-                                            .status(HttpStatus.CREATED.value())
-                                            .msg((optional.isPresent()?"OK": Constants.Msg.NOT_FOUND))
-                                            .data(optional.get())
+        if(optional.isEmpty()){
+            response = RespuestasDto.builder()
+                                            .validate(false)
+                                            .status(HttpStatus.NOT_FOUND.value())
+                                            .msg(Constants.Msg.NOT_FOUND)
                                             .build();
-        if(optional.isPresent()){
-            return ResponseEntity.ok(resp);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         }
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(resp);
+        response = RespuestasDto.builder()
+                .validate(true)
+                .status(HttpStatus.OK.value())
+                .msg(Constants.Msg.GET_INFO)
+                .data(optional.get())
+                .build();
+        return ResponseEntity.ok(response);
     }
 }
 

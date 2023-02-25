@@ -11,6 +11,11 @@ public class Constants {
         public static final  String REG_ACTIVO = "A";
         public static final  String REG_INACTIVO = "I";
     }
+    public static class EstadoCredito {
+        public static final String EN_PROCESO = "EP";
+        public static final String PENDIENTE_DESEMBOLSO = "PD";
+        public static final String DESEMBOLSADO = "DE";
+    }
     public static class EstadoCuota{
         public static final  String PENDIENTE_X_PAGAR = "PP";
         public static final  String PAGO_PARCIAL = "PA";
@@ -43,6 +48,10 @@ public class Constants {
     }
     public static class TipoEgreso{
         public static final String PLAN_PAGO = "PP";
+
+    }
+    public static class TipoDoc{
+        public static final  String CEDULA_CIUDADANIA = "CC";
 
     }
 }

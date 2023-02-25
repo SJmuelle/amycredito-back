@@ -10,6 +10,8 @@ public class JwtResponse {
 
     @JsonProperty(value = "access_token")
     private String accessToken;
+    @JsonProperty(value = "user")
+    private JwtUsuario user;
 
     @JsonProperty(value = "token_type")
     private String tokenType;

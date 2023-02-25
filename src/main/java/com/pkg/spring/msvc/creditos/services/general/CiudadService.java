@@ -5,6 +5,7 @@ import com.pkg.spring.msvc.creditos.entity.general.Departamento;
 import com.pkg.spring.msvc.creditos.interfaces.general.CiudadInterfaz;
 import com.pkg.spring.msvc.creditos.repository.general.CiudadRepository;
 import com.pkg.spring.msvc.creditos.repository.general.DepartamentoRepository;
+import com.pkg.spring.msvc.creditos.util.general.Constants;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,13 +21,23 @@ public class CiudadService implements CiudadInterfaz {
     private DepartamentoRepository repositoryDpto;
     @Override
     public ResponseEntity<RespuestasDto> getAllByDepartamento(String departamento) {
+        RespuestasDto response;
+
         Optional<Departamento> dpto = repositoryDpto.findById(departamento);
-        RespuestasDto resp= RespuestasDto.builder()
+        if (dpto.isEmpty()){
+            response= RespuestasDto.builder()
+                    .validate(false)
+                    .status(HttpStatus.NOT_FOUND.value())
+                    .msg(Constants.Msg.NOT_FOUND)
+                    .build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        }
+        response = RespuestasDto.builder()
                 .validate(true)
                 .status(HttpStatus.OK.value())
-                .msg("OK")
-                .data(repository.findByDepartamento(dpto.get()))
+                .msg(Constants.Msg.GET_INFO)
+                .data(dpto.get())
                 .build();
-        return ResponseEntity.ok(resp);
+        return ResponseEntity.ok(response);
     }
 }

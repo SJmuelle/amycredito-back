@@ -1,6 +1,8 @@
 package com.pkg.spring.msvc.creditos.services.general;
 
+import com.pkg.spring.msvc.creditos.dto.general.LineaNegocioDto;
 import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
+import com.pkg.spring.msvc.creditos.dto.security.JwtUsuario;
 import com.pkg.spring.msvc.creditos.entity.general.LineaNegocio;
 import com.pkg.spring.msvc.creditos.interfaces.general.LineaNegocioInterfaz;
 import com.pkg.spring.msvc.creditos.repository.general.LineaNegocioRepository;
@@ -8,6 +10,8 @@ import com.pkg.spring.msvc.creditos.util.general.Constants;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
 
 @Service
 public class LineaNegocioService implements LineaNegocioInterfaz {
@@ -61,27 +65,36 @@ public class LineaNegocioService implements LineaNegocioInterfaz {
     }
 
     @Override
-    public ResponseEntity<RespuestasDto> save(LineaNegocio item) {
+    public ResponseEntity<RespuestasDto> save(LineaNegocioDto item, JwtUsuario user) {
+        LineaNegocio lineaDB = new LineaNegocio();
+        lineaDB.setNombre(item.getNombre());
+        lineaDB.setTipoFormula(item.getTipoFormula());
+        lineaDB.setUsuarioCreacion(user.getId());
         RespuestasDto response  =  RespuestasDto.builder()
                 .validate(true)
                 .status(HttpStatus.OK.value())
                 .msg(Constants.Msg.SAVE)
-                .data(repository.save(item))
+                .data(repository.save(lineaDB))
                 .build();
         return ResponseEntity.ok(response);
     }
 
     @Override
-    public ResponseEntity<RespuestasDto> update(LineaNegocio item, Long id) {
+    public ResponseEntity<RespuestasDto> update(LineaNegocioDto item, Long id, JwtUsuario user) {
         RespuestasDto response;
         var optional = repository.findById(id);
 
         if(optional.isPresent()){
+            var lineaDB = optional.get();
+            lineaDB.setNombre(item.getNombre());
+            lineaDB.setTipoFormula(item.getTipoFormula());
+            lineaDB.setUsuarioActualizacion(user.getId());
+            lineaDB.setFechaActualizacion(LocalDateTime.now());
             response =  RespuestasDto.builder()
                     .validate(true)
                     .status(HttpStatus.OK.value())
                     .msg(Constants.Msg.UPDATE)
-                    .data(repository.save(item))
+                    .data(repository.save(lineaDB))
                     .build();
             return ResponseEntity.ok(response);
         }

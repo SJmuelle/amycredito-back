@@ -11,8 +11,12 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/ciudad")
 public class CiudadController {
-    @Autowired
-    private CiudadService service;
+
+    private final CiudadService service;
+
+    public CiudadController(CiudadService service) {
+        this.service = service;
+    }
 
     @GetMapping(Constants.App.VERSION + "/departamento/{id}")
     public ResponseEntity<RespuestasDto> getAllByDepartamento(@PathVariable(name="id") String departamento){

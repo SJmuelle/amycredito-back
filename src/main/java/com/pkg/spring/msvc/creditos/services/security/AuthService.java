@@ -20,6 +20,9 @@ public class AuthService {
     }
 
     public JwtResponse login(Usuario user) {
-        return jwtIO.getGenerateToken(user);
+        JwtResponse response =jwtIO.getGenerateToken(user);
+        user.setAccessToken(response.getAccessToken());
+        repository.save(user);
+        return response;
     }
 }
