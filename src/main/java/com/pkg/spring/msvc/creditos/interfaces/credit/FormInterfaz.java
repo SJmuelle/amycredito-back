@@ -20,6 +20,7 @@ public interface FormInterfaz {
     ResponseEntity<RespuestasDto> getInfoStepsForm(Long numeroCredito);
     ResponseEntity<RespuestasDto> getAllByCreditos();
     ResponseEntity<RespuestasDto> getAllByCreditosPendienteDeseembolso();
+    ResponseEntity<RespuestasDto> terminarProcesoForm(Long numeroCredito, JwtUsuario user);
 
 
 }

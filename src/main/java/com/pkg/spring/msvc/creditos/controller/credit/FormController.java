@@ -157,5 +157,10 @@ public class FormController {
     private ResponseEntity<RespuestasDto> getAllByCreditosPendienteDesembolso(){
         return service.getAllByCreditosPendienteDeseembolso();
     }
+    @GetMapping(Constants.App.VERSION + "/terminar-proceso-form/{id}")
+    private ResponseEntity<RespuestasDto> terminarProcesoForm(@Valid @PathVariable("id") Long numeroCredito,
+                                                              @RequestAttribute("usuario") JwtUsuario user){
+        return service.terminarProcesoForm(numeroCredito,user);
+    }
 
 }

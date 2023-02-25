@@ -34,7 +34,7 @@ public class PlanPagoController {
         return planPagoService.simulador(item,user);
     }
 
-    @PostMapping(Constants.App.VERSION + "/get-plan-pago/{tipo}/{id}")
+    @GetMapping(Constants.App.VERSION + "/get-plan-pago/{tipo}/{id}")
     private ResponseEntity<?> planPago(@Valid @PathVariable("tipo") String tipo, @PathVariable("id") Long id){
         return planPagoService.getPlanPago(tipo,id);
     }

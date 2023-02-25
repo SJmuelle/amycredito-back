@@ -4,7 +4,7 @@ import com.pkg.spring.msvc.creditos.dto.finanza.DatosDetallePagosCuotaDto;
 import com.pkg.spring.msvc.creditos.dto.finanza.DatosPagoCuotaDto;
 import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
 import com.pkg.spring.msvc.creditos.dto.security.JwtUsuario;
-import com.pkg.spring.msvc.creditos.entity.credit.PlanPago;
+import com.pkg.spring.msvc.creditos.entity.credit.DetallePlanPago;
 import com.pkg.spring.msvc.creditos.entity.credit.Solicitud;
 import com.pkg.spring.msvc.creditos.entity.finanza.DetalleEgreso;
 import com.pkg.spring.msvc.creditos.entity.finanza.Egreso;
@@ -62,8 +62,7 @@ public class PagosCuotasService implements PagosCuotasInterfaz {
 
         for(Integer index = 0; index <= item.getDetalle().size(); index++){
             DatosDetallePagosCuotaDto detalle = item.getDetalle().get(index);
-            var optional = planPagoRepository.findByPlanPagoIdAndNumeroCreditoAndItemAndEstadoReg(
-                                                                    item.getNumeroPlanPago(),
+            var optional = planPagoRepository.findByNumeroCreditoAndItemAndEstadoReg(
                                                                     item.getNumeroSolicitud(),
                                                                     detalle.getNumeroItemPlanPago(),
                                                                     Constants.EstadoReg.REG_ACTIVO);
@@ -77,7 +76,7 @@ public class PagosCuotasService implements PagosCuotasInterfaz {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
             }
 
-            PlanPago planPagoDB = optional.get();
+            DetallePlanPago planPagoDB = optional.get();
 
             planPagoDB.setValorAbonoCuota(detalle.getValorPago());
             planPagoDB.setValorSaldoCuota(planPagoDB.getValorSaldoCuota() - detalle.getValorPago());

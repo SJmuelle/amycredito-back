@@ -15,7 +15,7 @@ import java.util.Date;
 
 @Entity
 @Table(name = "sol_plan_pagos")
-public class PlanPago {
+public class DetallePlanPago {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "plan_pago_id")

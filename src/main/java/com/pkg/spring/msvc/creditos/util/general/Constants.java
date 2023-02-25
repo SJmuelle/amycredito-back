@@ -14,6 +14,7 @@ public class Constants {
     public static class EstadoCredito {
         public static final String EN_PROCESO = "EP";
         public static final String PENDIENTE_DESEMBOLSO = "PD";
+        public static final String DOCUMENTOS_REQUERIDOS = "DR";
         public static final String DESEMBOLSADO = "DE";
     }
     public static class EstadoCuota{
@@ -45,6 +46,7 @@ public class Constants {
         public static final String UPDATE ="Registro actualizado exitosamente.";
         public static final String TK_NOT_BLANK = "El token no debe estar en blanco";
         public static final String TK_NOT_NULL = "El token no debe estar nulo";
+        public static final String PROCESS_FINISHED  = "Proceso Termindado";
     }
     public static class TipoEgreso{
         public static final String PLAN_PAGO = "PP";

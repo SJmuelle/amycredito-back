@@ -4,7 +4,7 @@ import com.pkg.spring.msvc.creditos.dto.credit.DatosPlanPagoDto;
 import com.pkg.spring.msvc.creditos.dto.credit.PlanPagoDto;
 import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
 import com.pkg.spring.msvc.creditos.dto.security.JwtUsuario;
-import com.pkg.spring.msvc.creditos.entity.credit.PlanPago;
+import com.pkg.spring.msvc.creditos.entity.credit.DetallePlanPago;
 import com.pkg.spring.msvc.creditos.interfaces.credit.PlanPagoInterfaz;
 import com.pkg.spring.msvc.creditos.repository.credit.PlanPagoRepository;
 import com.pkg.spring.msvc.creditos.repository.general.LineaNegocioRepository;
@@ -111,7 +111,7 @@ public class PlanPagoService  implements PlanPagoInterfaz {
 
         if(guardado){
             lista.forEach((e)->{
-                PlanPago plan = new PlanPago();
+                DetallePlanPago plan = new DetallePlanPago();
                 plan.setLineaNegocio(item.getLineaNegocio());
                 plan.setNumeroCredito(item.getNumeroSolicitud());
                 try {
@@ -168,7 +168,7 @@ public class PlanPagoService  implements PlanPagoInterfaz {
     }
     @Override
     public ResponseEntity<RespuestasDto> getPlanPago(String tipo, Long id){
-        Optional<List<PlanPago>> optional;
+        Optional<List<DetallePlanPago>> optional;
         switch (tipo.toUpperCase()){
                 case "NS":
                 optional = planPagoRepository.findByNumeroCreditoAndEstadoReg(id,Constants.EstadoReg.REG_ACTIVO);

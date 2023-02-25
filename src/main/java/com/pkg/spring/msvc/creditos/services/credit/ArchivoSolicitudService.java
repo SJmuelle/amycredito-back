@@ -105,7 +105,7 @@ public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
             return ResponseEntity.status(HttpStatus.NOT_FOUND.value()).body(response);
         }
 
-        if(Common.validateExtToFile(item.getExtensionArchivo())){
+        if(!Common.validateExtToFile(item.getExtensionArchivo())){
             response = RespuestasDto.builder()
                     .validate(false)
                     .status(HttpStatus.BAD_REQUEST.value())

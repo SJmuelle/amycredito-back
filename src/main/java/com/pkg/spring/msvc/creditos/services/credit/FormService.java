@@ -15,6 +15,7 @@ import com.pkg.spring.msvc.creditos.repository.credit.SolicitudRepository;
 import com.pkg.spring.msvc.creditos.repository.credit.TerceroRepository;
 import com.pkg.spring.msvc.creditos.repository.general.ClienteRepository;
 import com.pkg.spring.msvc.creditos.util.general.Constants;
+import org.apache.tomcat.util.bcel.Const;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -259,6 +260,7 @@ public class FormService implements FormInterfaz {
         solicitudDB.setStepFormulario(5);
         solicitudDB.setPlazo(step.getPlazo());
         solicitudDB.setValorSolicitado(Double.valueOf(step.getMonto()));
+        solicitudDB.setMonto(Double.valueOf(step.getMonto()));
         solicitudDB.setValorCuota(Double.valueOf(step.getCuotaMensual()));
         solicitudDB.setUsuarioActualizacion(user.getId());
         solicitudDB.setFechaActualizacion(LocalDateTime.now());
@@ -362,7 +364,7 @@ public class FormService implements FormInterfaz {
 
         Solicitud solicitudDB = optionalSolicitud.get();
         solicitudDB.setStepFormulario(7);
-        solicitudDB.setEstadoCredito("PD");//pendiente desembolso
+        solicitudDB.setEstadoCredito(Constants.EstadoCredito.PENDIENTE_DESEMBOLSO);//Documento Requeridos
         solicitudDB.setUsuarioActualizacion(user.getId());
         solicitudDB.setFechaActualizacion(LocalDateTime.now());
         repositorySolicitud.save(solicitudDB);
@@ -747,6 +749,35 @@ public class FormService implements FormInterfaz {
                 .build();
 
         return ResponseEntity.ok(resp);
+    }
+
+    @Override
+    public ResponseEntity<RespuestasDto> terminarProcesoForm(Long numeroCredito, JwtUsuario user) {
+        RespuestasDto response;
+        var optionalSolicitud = repositorySolicitud.findById(numeroCredito);
+
+        if(optionalSolicitud.isEmpty()){
+            response = RespuestasDto.builder()
+                    .validate(false)
+                    .status(HttpStatus.BAD_REQUEST.value())
+                    .msg("No se encontro la solicitud ingresada")
+                    .build();
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+        }
+
+        Solicitud solicitudDB = optionalSolicitud.get();
+        solicitudDB.setStepFormulario(7);
+        solicitudDB.setEstadoCredito(Constants.EstadoCredito.PENDIENTE_DESEMBOLSO);//pendiente desembolso
+        solicitudDB.setUsuarioActualizacion(user.getId());
+        solicitudDB.setFechaActualizacion(LocalDateTime.now());
+        solicitudDB = repositorySolicitud.save(solicitudDB);
+
+        response = RespuestasDto.builder()
+                                .status(HttpStatus.OK.value())
+                                .msg(Constants.Msg.PROCESS_FINISHED)
+                                .data(solicitudDB)
+                                .build();
+        return ResponseEntity.ok(response);
     }
 
 
