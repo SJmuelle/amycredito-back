@@ -16,5 +16,8 @@ public interface PlanPagoInterfaz {
     public ResponseEntity<RespuestasDto> procesoPlanPago(DatosPlanPagoDto item, Boolean guardado, JwtUsuario user);
     public List<PlanPagoDto> generarPlanPago(DatosPlanPagoDto item, JwtUsuario user) throws IOException, ParseException;
     public ResponseEntity<RespuestasDto> getPlanPago(String tipo, Long id);
+    public ResponseEntity<RespuestasDto> anularPlanDePago(Long numeroCredito, JwtUsuario user);
+    public ResponseEntity<RespuestasDto> getCuotaPorPagar(String tipo, Long id);
+    public ResponseEntity<RespuestasDto> procesoCuotasEnMora(JwtUsuario user);
 
 }

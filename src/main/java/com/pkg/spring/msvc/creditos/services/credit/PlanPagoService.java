@@ -1,12 +1,16 @@
 package com.pkg.spring.msvc.creditos.services.credit;
 
+import com.pkg.spring.msvc.creditos.dto.credit.DatosPagoCuotaDto;
 import com.pkg.spring.msvc.creditos.dto.credit.DatosPlanPagoDto;
 import com.pkg.spring.msvc.creditos.dto.credit.PlanPagoDto;
 import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
 import com.pkg.spring.msvc.creditos.dto.security.JwtUsuario;
 import com.pkg.spring.msvc.creditos.entity.credit.DetallePlanPago;
+import com.pkg.spring.msvc.creditos.entity.credit.PlanPago;
 import com.pkg.spring.msvc.creditos.interfaces.credit.PlanPagoInterfaz;
 import com.pkg.spring.msvc.creditos.repository.credit.DetallePlanPagoRepository;
+import com.pkg.spring.msvc.creditos.repository.credit.PlanPagoRepository;
+import com.pkg.spring.msvc.creditos.repository.finanza.DetalleEgresoRepository;
 import com.pkg.spring.msvc.creditos.repository.general.LineaNegocioRepository;
 import com.pkg.spring.msvc.creditos.repository.general.TipoFormulaRepository;
 import com.pkg.spring.msvc.creditos.util.general.Constants;
@@ -31,14 +35,19 @@ public class PlanPagoService  implements PlanPagoInterfaz {
     private final LineaNegocioRepository lineaNegocioRepository;
     private final TipoFormulaRepository tipoFormulaRepository;
     private final DateUtils dateUtils;
-    private final DetallePlanPagoRepository planPagoRepository;
+    private final DetallePlanPagoRepository detallePlanPagoRepository;
+    private final PlanPagoRepository planPagoRepository;
+    private final DetalleEgresoRepository detalleEgresoRepository;
 
     public PlanPagoService(LineaNegocioRepository lineaNegocioRepository,
-                           TipoFormulaRepository tipoFormulaRepository, DateUtils dateUtils, DetallePlanPagoRepository planPagoRepository) {
+                           TipoFormulaRepository tipoFormulaRepository, DateUtils dateUtils, DetallePlanPagoRepository detallePlanPagoRepository, PlanPagoRepository planPagoRepository,
+                           DetalleEgresoRepository detalleEgresoRepository) {
         this.lineaNegocioRepository = lineaNegocioRepository;
         this.tipoFormulaRepository = tipoFormulaRepository;
         this.dateUtils = dateUtils;
+        this.detallePlanPagoRepository = detallePlanPagoRepository;
         this.planPagoRepository = planPagoRepository;
+        this.detalleEgresoRepository = detalleEgresoRepository;
     }
     @Override
     public ResponseEntity<RespuestasDto> simulador(DatosPlanPagoDto item, JwtUsuario user){
@@ -110,10 +119,19 @@ public class PlanPagoService  implements PlanPagoInterfaz {
         }
 
         if(guardado){
+            PlanPago planPagoDB = new PlanPago();
+            planPagoDB.setNumeroCredito(item.getNumeroSolicitud());
+            planPagoDB.setLineaNegocio(item.getLineaNegocio());
+            planPagoDB.setNumeroCuotas(lista.size());
+            planPagoDB.setUsuarioCreacion(user.getId());
+            planPagoDB = planPagoRepository.save(planPagoDB);
+
+            PlanPago finalPlanPagoDB = planPagoDB;
             lista.forEach((e)->{
                 DetallePlanPago plan = new DetallePlanPago();
                 plan.setLineaNegocio(item.getLineaNegocio());
                 plan.setNumeroCredito(item.getNumeroSolicitud());
+                plan.setPlanPagoId(finalPlanPagoDB.getPlanPagoId());
                 try {
                     plan.setFechaDePago(dateUtils.simpleDateFormat(Constants.FormatDate.DATE_SHORT).parse(e.getFechaDePago()));
                 } catch (ParseException ex) {
@@ -131,7 +149,7 @@ public class PlanPagoService  implements PlanPagoInterfaz {
                 plan.setSaldoFinal(e.getSaldoFinal());
                 plan.setUsuarioCreacion(user.getId());
                 plan.setFechaCreacion(LocalDateTime.now());
-                planPagoRepository.save(plan);
+                detallePlanPagoRepository.save(plan);
             });
         }
 
@@ -171,10 +189,10 @@ public class PlanPagoService  implements PlanPagoInterfaz {
         Optional<List<DetallePlanPago>> optional;
         switch (tipo.toUpperCase()){
                 case "NS":
-                optional = planPagoRepository.findByNumeroCreditoAndEstadoReg(id,Constants.EstadoReg.REG_ACTIVO);
+                optional = detallePlanPagoRepository.findByNumeroCreditoAndEstadoReg(id,Constants.EstadoReg.REG_ACTIVO);
                 break;
             case "NP":
-                optional = planPagoRepository.findByPlanPagoIdAndEstadoReg(id,Constants.EstadoReg.REG_ACTIVO);
+                optional = detallePlanPagoRepository.findByPlanPagoIdAndEstadoReg(id,Constants.EstadoReg.REG_ACTIVO);
                 break;
             default:
               return ResponseEntity.status(HttpStatus.NOT_FOUND).body( RespuestasDto.builder()
@@ -198,6 +216,136 @@ public class PlanPagoService  implements PlanPagoInterfaz {
                 .data(optional.get()).build();
         return ResponseEntity.ok(response);
     }
+    @Override
+    public ResponseEntity<RespuestasDto> anularPlanDePago(Long numeroCredito, JwtUsuario user){
+        var optionalPlanPago = planPagoRepository.findByNumeroCreditoAndEstadoReg(numeroCredito,
+                                                                        Constants.EstadoReg.REG_ACTIVO);
+        if (optionalPlanPago.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body( RespuestasDto.builder()
+                    .validate(false)
+                    .status(HttpStatus.NOT_FOUND.value())
+                    .msg(Constants.Msg.NOT_FOUND)
+                    .build());
+        }
+        PlanPago planPagoDB = optionalPlanPago.get();
+
+        var optionalDetalle = detallePlanPagoRepository.findByPlanPagoIdAndEstadoReg(planPagoDB.getPlanPagoId(),
+                                                               Constants.EstadoReg.REG_ACTIVO);
+        if (optionalDetalle.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body( RespuestasDto.builder()
+                    .validate(false)
+                    .status(HttpStatus.NOT_FOUND.value())
+                    .msg(Constants.Msg.NOT_FOUND)
+                    .build());
+        }
+
+        optionalDetalle.get().forEach(e->{
+            e.setEstadoReg(Constants.EstadoReg.REG_INACTIVO);
+            e.setUsuarioActualizacion(user.getId());
+            e.setFechaActualizacion(LocalDateTime.now());
+            detallePlanPagoRepository.save(e);
+
+        });
+
+        planPagoDB.setEstadoReg(Constants.EstadoReg.REG_INACTIVO);
+        planPagoDB.setUsuarioActualizacion(user.getId());
+        planPagoDB.setFechaActualizacion(LocalDateTime.now());
+
+        RespuestasDto response = RespuestasDto.builder()
+                                                .validate(true)
+                                                .status(HttpStatus.OK.value())
+                                                .msg(Constants.Msg.GET_INFO)
+                                                .data(planPagoDB).build();
+        return ResponseEntity.ok(response);
+    }
+    @Override
+    public ResponseEntity<RespuestasDto> getCuotaPorPagar(String tipo, Long id){
+        Optional<List<DetallePlanPago>> optional;
+        switch (tipo.toUpperCase()){
+            case "NS":
+                optional = detallePlanPagoRepository.findByDetallePlandePago(id);
+                break;
+            case "NP":
+                optional = detallePlanPagoRepository.findByDetallePlandePagoId(id);
+                break;
+            default:
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body( RespuestasDto.builder()
+                        .validate(false)
+                        .status(HttpStatus.NOT_FOUND.value())
+                        .msg("Tipo de busqueda no configurado.")
+                        .build());
+        }
+        if (optional.isEmpty()){
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body( RespuestasDto.builder()
+                    .validate(false)
+                    .status(HttpStatus.NOT_FOUND.value())
+                    .msg(Constants.Msg.NOT_FOUND)
+                    .build());
+
+        }
+
+        List<DatosPagoCuotaDto> listaCuotas = new ArrayList<>();
+        optional.get().forEach(e->{
+            listaCuotas.add(DatosPagoCuotaDto.builder()
+                    .planPagoId(e.getPlanPagoId())
+                    .detallePlanPagoId(e.getDetallePlanPagoId())
+                    .itemPlanPago(e.getItem())
+                    .FechaPago(e.getFechaDePago())
+                    .numeroSolicitud(e.getNumeroCredito())
+                    .lineaNegocio(e.getLineaNegocio())
+                    .valorCuota(e.getValorCuota())
+                    .valorAbonoCuota(e.getValorAbonoCuota())
+                    .valorSaldoCuota(e.getValorSaldoCuota())
+                    .build());
+        });
+        RespuestasDto response = RespuestasDto.builder()
+                .validate(true)
+                .status(HttpStatus.OK.value())
+                .msg(Constants.Msg.GET_INFO)
+                .data(listaCuotas).build();
+        return ResponseEntity.ok(response);
+    }
+
+    @Override
+    public ResponseEntity<RespuestasDto> procesoCuotasEnMora(JwtUsuario user) {
+        Optional<List<DetallePlanPago>> optional = detallePlanPagoRepository.findByCoutaMora();
+
+        if (optional.isEmpty()){
+            return ResponseEntity.status(HttpStatus.OK).body( RespuestasDto.builder()
+                    .validate(true)
+                    .status(HttpStatus.NOT_FOUND.value())
+                    .msg(Constants.Msg.NOT_FOUND)
+                    .build());
+
+        }
+
+        List<DatosPagoCuotaDto> listaCuotas = new ArrayList<>();
+        optional.get().forEach(e->{
+            e.setEstadoCuota(Constants.EstadoCuota.MORA_PAGO);
+            e.setUsuarioCreacion(user.getId());
+            e.setFechaActualizacion(LocalDateTime.now());
+            detallePlanPagoRepository.save(e);
+
+            listaCuotas.add(DatosPagoCuotaDto.builder()
+                    .planPagoId(e.getPlanPagoId())
+                    .detallePlanPagoId(e.getDetallePlanPagoId())
+                    .itemPlanPago(e.getItem())
+                    .FechaPago(e.getFechaDePago())
+                    .numeroSolicitud(e.getNumeroCredito())
+                    .lineaNegocio(e.getLineaNegocio())
+                    .valorCuota(e.getValorCuota())
+                    .valorAbonoCuota(e.getValorAbonoCuota())
+                    .valorSaldoCuota(e.getValorSaldoCuota())
+                    .build());
+        });
+        RespuestasDto response = RespuestasDto.builder()
+                .validate(true)
+                .status(HttpStatus.OK.value())
+                .msg(Constants.Msg.GET_INFO)
+                .data(listaCuotas).build();
+        return ResponseEntity.ok(response);
+    }
+
     private List<PlanPagoDto> metodo1(DatosPlanPagoDto item) throws ParseException {
         List<PlanPagoDto> lista = new ArrayList<>();
 

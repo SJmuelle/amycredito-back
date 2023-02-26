@@ -14,7 +14,7 @@ import lombok.Setter;
         "numeroSolicitud",
         "tipoDesembolso",
         "tipoCuenta",
-        "numeroCuneta",
+        "numeroCuenta",
         "billeteraMovil",
         "diaDePago",
         "tipoFormula",

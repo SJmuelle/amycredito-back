@@ -309,6 +309,9 @@ public class FormService implements FormInterfaz {
         solicitudDB.setStepFormulario(6);
         solicitudDB.setUsuarioActualizacion(user.getId());
         solicitudDB.setFechaActualizacion(LocalDateTime.now());
+        solicitudDB.setDiaDePago(step.getDiaDePago());
+        solicitudDB.setTipoSimulacion(step.getSimulacion());
+        solicitudDB.setTipoFormula(step.getTipoFormula());
         repositorySolicitud.save(solicitudDB);
 
         var optionalTercero =  repositoryTercero.findById(TerceroId.builder()
@@ -729,16 +732,32 @@ public class FormService implements FormInterfaz {
             Optional<Cliente> optional = repositoryCliente.findById(e.getIdentificacion());
             clienteBD = optional.orElseGet(Cliente::new);
 
-            listaCredito.add(InfoCreditos.builder()
-                                            .numeroSolicitud(e.getNumeroCredito())
-                                            .identificacion(e.getIdentificacion())
-                                            .nombreCompleto(clienteBD.getNombreCompleto())
-                                            .estadoCredito(e.getEstadoCredito())
-                                            .plazo(e.getPlazo())
-                                            .valorSolicitado(e.getValorSolicitado().intValue())
-                                            .valorCuota(e.getValorCuota().intValue())
-                                            .montoAprobado(e.getMonto().intValue())
-                                            .build());
+            var optionalTercero =  repositoryTercero.findById(TerceroId.builder()
+                    .numerCredito(e.getNumeroCredito())
+                    .identificacion(e.getIdentificacion())
+                    .tipo("T")
+                    .build());
+
+            Tercero terceroDB  = optionalTercero.orElseGet(Tercero::new);
+
+            InfoCreditos info = InfoCreditos.builder()
+                    .numeroSolicitud(e.getNumeroCredito())
+                    .identificacion(e.getIdentificacion())
+                    .nombreCompleto(clienteBD.getNombreCompleto())
+                    .estadoCredito(e.getEstadoCredito())
+                    .plazo(e.getPlazo())
+                    .valorSolicitado(e.getValorSolicitado().intValue())
+                    .valorCuota(e.getValorCuota().intValue())
+                    .montoAprobado(e.getMonto().intValue())
+                    .tipoDesembolso(terceroDB.getTipoDesembolso())
+                    .tipoCuenta(terceroDB.getTipoCuenta())
+                    .tipoFormula(e.getTipoFormula())
+                    .numeroCuenta(terceroDB.getNumeroCuenta())
+                    .diaDePago(Integer.valueOf(e.getDiaDePago()))
+                    .billeteraMovil(terceroDB.getBilleteraMovil())
+                    .simulacion(e.getTipoSimulacion())
+                    .build();
+            listaCredito.add(info);
 
         }));
 
@@ -780,5 +799,85 @@ public class FormService implements FormInterfaz {
         return ResponseEntity.ok(response);
     }
 
+    @Override
+    @Transactional
+    public ResponseEntity<RespuestasDto> desembolso(InfoCreditos creditos, JwtUsuario user) {
+        RespuestasDto response;
 
+        var optionalSolicitud = repositorySolicitud.findById(creditos.getNumeroSolicitud());
+
+        if(optionalSolicitud.isEmpty()){
+            response = RespuestasDto.builder()
+                    .validate(false)
+                    .status(HttpStatus.BAD_REQUEST.value())
+                    .msg("No se encontro la solicitud ingresada")
+                    .build();
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+        }
+
+        var optionalTercero =  repositoryTercero.findById(TerceroId.builder()
+                                                    .numerCredito(creditos.getNumeroSolicitud())
+                                                    .identificacion(creditos.getIdentificacion())
+                                                    .tipo("T")
+                                                    .build());
+
+        if(optionalTercero.isEmpty()){
+            response = RespuestasDto.builder()
+                    .validate(false)
+                    .status(HttpStatus.BAD_REQUEST.value())
+                    .msg("No se encontro la solicitud ingresada")
+                    .build();
+
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+        }
+        Solicitud solicitudDB = optionalSolicitud.get();
+        Tercero terceroDB = optionalTercero.get();
+
+        if(validarModificacion(solicitudDB,terceroDB,creditos)){
+            solicitudDB.setDiaDePago(creditos.getDiaDePago());
+            solicitudDB.setMonto(Double.valueOf(creditos.getMontoAprobado()));
+            solicitudDB.setPlazo(creditos.getPlazo());
+            solicitudDB.setTipoFormula(creditos.getTipoFormula());
+
+            planPagoService.anularPlanDePago(solicitudDB.getNumeroCredito(),user);
+
+            planPagoService.generador(DatosPlanPagoDto.builder()
+                    .lineaNegocio(solicitudDB.getLineaNegocio().getId())
+                    .numeroSolicitud(solicitudDB.getNumeroCredito())
+                    .simulacion(solicitudDB.getTipoSimulacion())
+                    .monto(solicitudDB.getMonto())
+                    .plazo(solicitudDB.getPlazo())
+                    .tipoFormula(solicitudDB.getTipoFormula())
+                    .diaDePago(Integer.valueOf(solicitudDB.getDiaDePago())).build(),user);
+        }
+
+        solicitudDB.setUsuarioActualizacion(user.getId());
+        solicitudDB.setFechaActualizacion(LocalDateTime.now());
+        solicitudDB.setEstadoCredito(Constants.EstadoCredito.DESEMBOLSADO);
+
+        repositorySolicitud.save(solicitudDB);
+
+        response = RespuestasDto.builder()
+                .validate(true)
+                .status(HttpStatus.OK.value())
+                .msg("Credido desembolsado")
+                .build();
+        return ResponseEntity.ok(response);
+    }
+
+    private Boolean validarModificacion(Solicitud sol, Tercero ter, InfoCreditos info){
+        if(!info.getMontoAprobado().equals(sol.getMonto().intValue())){
+            return true;
+        }
+        if(!info.getPlazo().equals(sol.getPlazo())){
+            return true;
+        }
+        if(!info.getTipoFormula().equals(sol.getTipoFormula())){
+            return true;
+        }
+        if(!info.getDiaDePago().equals(sol.getDiaDePago())){
+            return true;
+        }
+        return false;
+    }
 }

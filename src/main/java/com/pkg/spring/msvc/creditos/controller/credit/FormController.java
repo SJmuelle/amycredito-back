@@ -162,5 +162,10 @@ public class FormController {
                                                               @RequestAttribute("usuario") JwtUsuario user){
         return service.terminarProcesoForm(numeroCredito,user);
     }
+    @PostMapping(Constants.App.VERSION + "/desembolso")
+    private ResponseEntity<RespuestasDto> desembolso(@Valid @RequestBody InfoCreditos creditos,
+                                                     @RequestAttribute("usuario") JwtUsuario user){
+        return service.desembolso(creditos,user);
+    }
 
 }

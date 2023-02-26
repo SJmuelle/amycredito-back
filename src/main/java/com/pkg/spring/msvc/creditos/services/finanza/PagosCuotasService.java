@@ -60,7 +60,7 @@ public class PagosCuotasService implements PagosCuotasInterfaz {
         egresoDB.setUsuarioCreacion(user.getId());
         egresoDB = egresoRepository.save(egresoDB);
 
-        for(Integer index = 0; index <= item.getDetalle().size(); index++){
+        for(Integer index = 0; index < item.getDetalle().size(); index++){
             DatosDetallePagosCuotaDto detalle = item.getDetalle().get(index);
             var optional = planPagoRepository.findByNumeroCreditoAndItemAndEstadoReg(
                                                                     item.getNumeroSolicitud(),
@@ -77,7 +77,12 @@ public class PagosCuotasService implements PagosCuotasInterfaz {
             }
 
             DetallePlanPago planPagoDB = optional.get();
-
+            Double saldo = planPagoDB.getValorSaldoCuota() - detalle.getValorPago();
+            if(saldo> 0){
+                planPagoDB.setEstadoCuota(Constants.EstadoCuota.PAGO_PARCIAL);
+            }else{
+                planPagoDB.setEstadoCuota(Constants.EstadoCuota.PAGO_TOTAL);
+            }
             planPagoDB.setValorAbonoCuota(detalle.getValorPago());
             planPagoDB.setValorSaldoCuota(planPagoDB.getValorSaldoCuota() - detalle.getValorPago());
             planPagoDB.setFechaPagoCuota(new Date());

@@ -69,5 +69,9 @@ public class Solicitud {
     private String usuarioActualizacion ;
     @Column(name = "fecha_actualizacion")
     private LocalDateTime fechaActualizacion;
+    @Column(name = "dia_de_pago")
+    private Integer diaDePago;
+    @Column(name = "tipo_simulacion")
+    private String tipoSimulacion;
 
 }
