@@ -15,10 +15,14 @@ import java.util.Optional;
 
 @Service
 public class CiudadService implements CiudadInterfaz {
-    @Autowired
-    private CiudadRepository repository;
-    @Autowired
-    private DepartamentoRepository repositoryDpto;
+    private final CiudadRepository repository;
+    private final DepartamentoRepository repositoryDpto;
+
+    public CiudadService(CiudadRepository repository, DepartamentoRepository repositoryDpto) {
+        this.repository = repository;
+        this.repositoryDpto = repositoryDpto;
+    }
+
     @Override
     public ResponseEntity<RespuestasDto> getAllByDepartamento(String departamento) {
         RespuestasDto response;
@@ -28,15 +32,26 @@ public class CiudadService implements CiudadInterfaz {
             response= RespuestasDto.builder()
                     .validate(false)
                     .status(HttpStatus.NOT_FOUND.value())
-                    .msg(Constants.Msg.NOT_FOUND)
+                    .msg(Constants.Msg.NOT_FOUND + " Departamento")
                     .build();
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         }
+
+        var optional = repository.findByDepartamento(dpto.get());
+        if (optional.isEmpty()){
+            response= RespuestasDto.builder()
+                    .validate(false)
+                    .status(HttpStatus.NOT_FOUND.value())
+                    .msg(Constants.Msg.NOT_FOUND+" ciudades")
+                    .build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        }
+
         response = RespuestasDto.builder()
                 .validate(true)
                 .status(HttpStatus.OK.value())
                 .msg(Constants.Msg.GET_INFO)
-                .data(dpto.get())
+                .data(optional.get())
                 .build();
         return ResponseEntity.ok(response);
     }
