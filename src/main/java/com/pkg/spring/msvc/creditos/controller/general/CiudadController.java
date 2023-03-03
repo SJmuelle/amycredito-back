@@ -4,12 +4,13 @@ import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
 import com.pkg.spring.msvc.creditos.services.general.CiudadService;
 import com.pkg.spring.msvc.creditos.util.general.Constants;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @CrossOrigin("*")
 @RestController
-@RequestMapping("/ciudad")
+@RequestMapping(value = "/ciudad")
 public class CiudadController {
 
     private final CiudadService service;
@@ -18,7 +19,7 @@ public class CiudadController {
         this.service = service;
     }
 
-    @GetMapping(Constants.App.VERSION + "/departamento/{id}")
+    @GetMapping(value = Constants.App.VERSION + "/departamento/{id}", produces = {MediaType.APPLICATION_JSON_VALUE})
     public ResponseEntity<RespuestasDto> getAllByDepartamento(@PathVariable(name="id") String departamento){
         return service.getAllByDepartamento(departamento);
     }
