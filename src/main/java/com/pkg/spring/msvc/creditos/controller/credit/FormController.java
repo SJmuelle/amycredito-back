@@ -7,6 +7,7 @@ import com.pkg.spring.msvc.creditos.services.credit.FormService;
 import com.pkg.spring.msvc.creditos.util.general.Common;
 import com.pkg.spring.msvc.creditos.util.general.Constants;
 import jakarta.validation.Valid;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
@@ -14,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Optional;
 @CrossOrigin("*")
 @RestController
-@RequestMapping(path = "/form")
+@RequestMapping(value = "/form")
 public class FormController {
 
     private final FormService service;
@@ -23,7 +24,8 @@ public class FormController {
         this.service = service;
     }
 
-    @PostMapping(Constants.App.VERSION + "/datos-basicos")
+    @PostMapping(value = Constants.App.VERSION + "/datos-basicos", consumes = {MediaType.APPLICATION_JSON_VALUE},
+            produces = {MediaType.APPLICATION_JSON_VALUE})
     private ResponseEntity<RespuestasDto> datosBasico(@Valid @RequestBody StepDatosBasicoDto datosBasico,
                                                       @RequestAttribute("usuario") JwtUsuario user,
                                                       BindingResult result){
