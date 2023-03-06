@@ -25,6 +25,7 @@ public class MsvcCreditosApplication {
 				.authorizeHttpRequests(authorize -> authorize
 						.requestMatchers(HttpMethod.POST,"/auth/v1/**").permitAll()
 						.requestMatchers(HttpMethod.GET,"/generic/v1/**").permitAll()
+						.requestMatchers(HttpMethod.GET,"/cliente/v1/**").permitAll()
 					//	.requestMatchers(antMatcher(HttpMethod.GET,"/wikode/**")).permitAll()
 						/*.requestMatchers(HttpMethod.POST,"/cliente/v1/**").permitAll()
 						.requestMatchers(HttpMethod.GET,"/cliente/v1/**").permitAll()
