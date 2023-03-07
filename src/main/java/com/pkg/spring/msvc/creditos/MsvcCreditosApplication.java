@@ -28,6 +28,7 @@ public class MsvcCreditosApplication {
 						.requestMatchers(HttpMethod.GET,"/cliente/v1/**").permitAll()
 						.requestMatchers(HttpMethod.GET,"/ciudad/v1/**").permitAll()
 						.requestMatchers(HttpMethod.POST,"/form/v1/**").permitAll()
+						.requestMatchers(HttpMethod.GET,"/barrio/v1/**").permitAll()
 					//	.requestMatchers(antMatcher(HttpMethod.GET,"/wikode/**")).permitAll()
 						/*.requestMatchers(HttpMethod.POST,"/cliente/v1/**").permitAll()
 						.requestMatchers(HttpMethod.GET,"/cliente/v1/**").permitAll()

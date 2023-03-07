@@ -38,7 +38,8 @@ public class FormController {
         return service.stepDatosBasicos(datosBasico,user);
     }
 
-    @PostMapping(Constants.App.VERSION +  "/datos-contacto")
+    @PostMapping(value = Constants.App.VERSION +  "/datos-contacto", consumes = {MediaType.APPLICATION_JSON_VALUE},
+            produces = {MediaType.APPLICATION_JSON_VALUE})
     private ResponseEntity<RespuestasDto> datosContato(@Valid @RequestBody StepDatosContactoDto datosContacto,
                                                        @RequestAttribute("usuario") JwtUsuario user,
                                                        BindingResult result){
@@ -51,7 +52,8 @@ public class FormController {
         return service.stepDatosContato(datosContacto,user);
     }
 
-    @PostMapping(Constants.App.VERSION + "/datos-laboral")
+    @PostMapping(value=Constants.App.VERSION + "/datos-laboral", consumes = {MediaType.APPLICATION_JSON_VALUE},
+            produces = {MediaType.APPLICATION_JSON_VALUE})
     private ResponseEntity<RespuestasDto> datosLaboral(@Valid @RequestBody StepDatosLaboralDto datosLaboral,
                                                        @RequestAttribute("usuario") JwtUsuario user,
                                                        BindingResult result){
@@ -64,7 +66,8 @@ public class FormController {
         return service.stepDatosLaboral(datosLaboral,user);
     }
 
-    @PostMapping(Constants.App.VERSION + "/datos-credito")
+    @PostMapping(value=Constants.App.VERSION + "/datos-credito", consumes = {MediaType.APPLICATION_JSON_VALUE},
+            produces = {MediaType.APPLICATION_JSON_VALUE})
     private ResponseEntity<RespuestasDto> datosCredito(@Valid @RequestBody StepDatosCreditoDto datosCredito,
                                                        @RequestAttribute("usuario") JwtUsuario user,
                                                        BindingResult result){
@@ -77,7 +80,8 @@ public class FormController {
         return service.stepDatosCredito(datosCredito,user);
     }
 
-    @PostMapping(Constants.App.VERSION + "/datos-desembolso")
+    @PostMapping(value = Constants.App.VERSION + "/datos-desembolso", consumes = {MediaType.APPLICATION_JSON_VALUE},
+            produces = {MediaType.APPLICATION_JSON_VALUE})
     private ResponseEntity<RespuestasDto> datosDesembolso(@Valid @RequestBody StepDatosDesembolsoDto datosDesembolso,
                                                           @RequestAttribute("usuario") JwtUsuario user,
                                                           BindingResult result){
@@ -90,7 +94,8 @@ public class FormController {
         return service.stepDatosDesembolso(datosDesembolso,user);
     }
 
-    @PostMapping(Constants.App.VERSION + "/datos-forma-pago")
+    @PostMapping(value=Constants.App.VERSION + "/datos-forma-pago", consumes = {MediaType.APPLICATION_JSON_VALUE},
+            produces = {MediaType.APPLICATION_JSON_VALUE})
     private ResponseEntity<RespuestasDto> datosFormaPago(@Valid @RequestBody StepDatosFormaDePagoDto datosFormaDePago,
                                                          @RequestAttribute("usuario") JwtUsuario user,
                                                          BindingResult result){
@@ -103,7 +108,8 @@ public class FormController {
         return service.stepDatosFormaDePago(datosFormaDePago,user);
     }
 
-    @PostMapping(Constants.App.VERSION + "/datos-referencia")
+    @PostMapping(value=Constants.App.VERSION + "/datos-referencia", consumes = {MediaType.APPLICATION_JSON_VALUE},
+            produces = {MediaType.APPLICATION_JSON_VALUE})
     private ResponseEntity<RespuestasDto> datosReferencia(@Valid @RequestBody StepDatosReferenciaDto datosReferencia,
                                                           @PathVariable Optional<Long> optionalId,
                                                           @RequestAttribute("usuario") JwtUsuario user,
@@ -118,7 +124,8 @@ public class FormController {
         return service.stepDatosReferencia(datosReferencia, optionalId,user);
     }
 
-    @PutMapping(Constants.App.VERSION + "/datos-referencia/{id}")
+    @PutMapping(value=Constants.App.VERSION + "/datos-referencia/{id}", consumes = {MediaType.APPLICATION_JSON_VALUE},
+            produces = {MediaType.APPLICATION_JSON_VALUE})
     private ResponseEntity<RespuestasDto> updateReferencia(@Valid @RequestBody StepDatosReferenciaDto datosReferencia,
                                                            @PathVariable("id") Optional<Long> optionalId,
                                                            @RequestAttribute("usuario") JwtUsuario user,
