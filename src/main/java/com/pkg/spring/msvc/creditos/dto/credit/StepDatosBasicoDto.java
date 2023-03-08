@@ -11,6 +11,7 @@ import lombok.*;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonPropertyOrder({
+        "numeroSolicitud",
         "lineNegocio",
         "primerNombre",
         "segundoNombre",
@@ -28,6 +29,9 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 public class StepDatosBasicoDto {
+
+    @JsonProperty("numeroSolicitud")
+    public Long numeroSolicitud;
 
     @NotNull(message = "La linea de negocio no puede estar vacio")
     @JsonProperty("lineaNegocio")

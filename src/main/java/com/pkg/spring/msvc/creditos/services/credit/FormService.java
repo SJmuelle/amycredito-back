@@ -47,14 +47,27 @@ public class FormService implements FormInterfaz {
 
     @Override
     public ResponseEntity<RespuestasDto> stepDatosBasicos(StepDatosBasicoDto datoBasico, JwtUsuario user) {
+        Solicitud solicitudDb;
+        RespuestasDto response;
+        if (datoBasico.getNumeroSolicitud()== null) {
+            solicitudDb = new Solicitud();
+            solicitudDb.setIdentificacion(datoBasico.getIdentificacion());
+            solicitudDb.setLineaNegocio(LineaNegocio.builder().id(datoBasico.getLineaNegocio()).build());
+            solicitudDb.setUsuarioCreacion(user.getId());
 
-        Solicitud solicitud = new Solicitud();
-        solicitud.setIdentificacion(datoBasico.getIdentificacion());
-        solicitud.setLineaNegocio(LineaNegocio.builder().id(datoBasico.getLineaNegocio()).build());
-        solicitud.setUsuarioCreacion(user.getId());
-
-        var solicitudDb = repositorySolicitud.save(solicitud);
-
+            solicitudDb = repositorySolicitud.save(solicitudDb);
+        }else{
+            var optional = repositorySolicitud.findById(datoBasico.getNumeroSolicitud());
+            if(optional.isEmpty()){
+                response = RespuestasDto.builder()
+                        .validate(false)
+                        .status(HttpStatus.BAD_REQUEST.value())
+                        .msg("No se encontro la solicitud ingresada")
+                        .build();
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+            }
+            solicitudDb = optional.get();
+        }
         Cliente clienteBD;
         Optional<Cliente> optional = repositoryCliente.findById(datoBasico.getIdentificacion());
         if (optional.isPresent()){
@@ -105,13 +118,13 @@ public class FormService implements FormInterfaz {
                         .fechaCreacion(LocalDateTime.now())
                         .build());
 
-        RespuestasDto resp = RespuestasDto.builder()
+        response = RespuestasDto.builder()
                 .status(HttpStatus.OK.value())
                 .msg("OK")
                 .data(solicitudDb)
                 .build();
 
-        return ResponseEntity.ok(resp);
+        return ResponseEntity.ok(response);
     }
 
     @Override
