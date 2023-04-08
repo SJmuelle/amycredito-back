@@ -32,22 +32,18 @@ public class StepDatosLaboralDto {
     @JsonProperty("numeroSolicitud")
     private Long numeroSolicitud;
 
-    @NotEmpty(message = "El actividad economica no pueder estar vacio")
     @NotNull(message = "Debe ingresar el actividad economica")
     @JsonProperty("actividadEconomica")
     private String actividadEconomica;
 
-    @NotEmpty(message = "El barrio del contacto no pueder estar vacio")
     @NotNull(message = "Debe ingresar el barrio del contacto")
     @JsonProperty("empresa")
     private String empresa;
 
-    @NotEmpty(message = "El tipo de contrato no pueder estar vacio")
     @NotNull(message = "Debe ingresar el tipo de contrato")
     @JsonProperty("tipoContrato")
     private String tipoContrato;
 
-    @NotEmpty(message = "El cargo no pueder estar vacio")
     @NotNull(message = "Debe ingresar el cargo")
     @JsonProperty("cargo")
     private String cargo;
@@ -60,7 +56,6 @@ public class StepDatosLaboralDto {
     @JsonProperty("valorPension")
     private Integer valorPension;
 
-    @NotEmpty(message = "El motivo de pension no pueder estar vacio")
     @NotNull(message = "Debe ingresar el motivo de pension")
     @JsonProperty("motivoPensionado")
     private String motivoPensionado;
@@ -70,14 +65,13 @@ public class StepDatosLaboralDto {
     private Integer  valorActividad;
 
     @NotNull(message = "Debe ingresar el valor del ingresos")
-    @JsonProperty("ingresos")
+    @JsonProperty("ingreso")
     private Integer  ingreso;
 
     @NotNull(message = "Debe ingresar el valor del egreso")
-    @JsonProperty("egresos")
+    @JsonProperty("egreso")
     private Integer  egreso;
 
-    @NotEmpty(message = "El valor del egreso no pueder estar vacio")
     @NotNull(message = "Debe ingresar el valor del egreso")
     @JsonProperty("descipcionActividadEconomica")
     private String  descipcionActividadEconomica;

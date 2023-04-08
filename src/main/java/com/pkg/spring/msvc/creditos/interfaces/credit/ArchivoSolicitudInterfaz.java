@@ -13,5 +13,6 @@ public interface ArchivoSolicitudInterfaz {
     ResponseEntity<RespuestasDto> subirArchivo(StepDatosDocumentosDto item, JwtUsuario user);
     ResponseEntity<RespuestasDto> anularDocumento(AnularDocumentoDto item, JwtUsuario user);
     ResponseEntity<RespuestasDto> getBase64Documento(Long numeroCredito, Long archivoSolicitud);
+    ResponseEntity<RespuestasDto> getHistorialDocumentoBase64(Long numeroCredito,  Long archivoSolicitudId, Long archivoSolicitud);
 
 }

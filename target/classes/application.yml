@@ -1,5 +1,5 @@
 server:
-  port: 8090
+  port: 8080
   servlet:
     context-path: /wikode
   error:
@@ -27,7 +27,7 @@ user:
 
 spring:
   dataSource:
-    url: "jdbc:postgresql://db.qjbkcvrckkrzjpfztbfa.supabase.co:5432/postgres"
+    url: "jdbc:postgresql://18.213.58.38:5432/wikode"
     username: "postgres"
     password: "amycredito.123"
     driver-class-name: org.postgresql.Driver

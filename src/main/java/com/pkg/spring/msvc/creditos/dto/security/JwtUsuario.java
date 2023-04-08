@@ -19,5 +19,7 @@ public class JwtUsuario {
     private String status;
     @JsonProperty(value = "type")
     private String type;
+    @JsonProperty(value = "userName")
+    private String userName;
 
 }

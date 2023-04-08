@@ -11,4 +11,5 @@ import java.util.Optional;
 @Repository
 public interface GenericaRepository extends JpaRepository<Generica, GenericId> {
     Optional<List<Generica>> findByTable(String table);
+    Optional<Generica> findByTableAndCode(String table,String code);
 }

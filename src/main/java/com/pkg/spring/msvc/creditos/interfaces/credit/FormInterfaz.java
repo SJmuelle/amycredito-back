@@ -17,8 +17,10 @@ public interface FormInterfaz {
     ResponseEntity<RespuestasDto>  stepDatosReferencia (StepDatosReferenciaDto step, Optional<Long> optionalId, JwtUsuario user);
     ResponseEntity<RespuestasDto> getReferencia(Long numeroCredito);
     ResponseEntity<RespuestasDto> anularReferencia(Long numeroCredito,Long idReferencia, JwtUsuario user);
+    ResponseEntity<RespuestasDto> eliminarReferencia(Long numeroCredito,Long idReferencia, JwtUsuario user);
     ResponseEntity<RespuestasDto> getInfoStepsForm(Long numeroCredito);
     ResponseEntity<RespuestasDto> getAllByCreditos();
+    ResponseEntity<RespuestasDto> getAllByCreditosCliente(String identificacion);
     ResponseEntity<RespuestasDto> getAllByCreditosPendienteDeseembolso();
     ResponseEntity<RespuestasDto> terminarProcesoForm(Long numeroCredito, JwtUsuario user);
     ResponseEntity<RespuestasDto> desembolso(InfoCreditos creditos, JwtUsuario user);

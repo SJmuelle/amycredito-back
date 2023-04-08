@@ -38,7 +38,8 @@ public class JwtIO {
 
     public JwtResponse getGenerateToken(Usuario src) {
         var user = JwtUsuario.builder()
-                            .id(src.getUserName())
+                            .id(src.getIdentificacion())
+                            .userName(src.getUserName())
                             .email(src.getEmail())
                             .name(src.getNombre())
                             .type(src.getTipoUsuario())

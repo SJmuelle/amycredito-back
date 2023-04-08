@@ -1,13 +1,11 @@
 package com.pkg.spring.msvc.creditos.services.credit;
 
-import com.pkg.spring.msvc.creditos.dto.credit.AnularDocumentoDto;
-import com.pkg.spring.msvc.creditos.dto.credit.InfoDocumentoBase64Dto;
-import com.pkg.spring.msvc.creditos.dto.credit.InfoDocumentosSolicitudDto;
-import com.pkg.spring.msvc.creditos.dto.credit.StepDatosDocumentosDto;
+import com.pkg.spring.msvc.creditos.dto.credit.*;
 import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
 import com.pkg.spring.msvc.creditos.dto.security.JwtUsuario;
 import com.pkg.spring.msvc.creditos.entity.credit.ArchivoSolicitud;
 import com.pkg.spring.msvc.creditos.entity.general.ArchivoDigital;
+import com.pkg.spring.msvc.creditos.entity.general.Generica;
 import com.pkg.spring.msvc.creditos.interfaces.credit.ArchivoSolicitudInterfaz;
 import com.pkg.spring.msvc.creditos.repository.credit.ArchivoSolicitudRepository;
 import com.pkg.spring.msvc.creditos.repository.credit.SolicitudRepository;
@@ -21,6 +19,7 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
@@ -41,8 +40,8 @@ public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
     public ResponseEntity<RespuestasDto> getAllNumeroCredito(Long lineaCredito, Long numeroCredito) {
         RespuestasDto response;
 
-      List<ArchivoDigital> optional = archivoDigitalRepository.findByLineaNegocio(lineaCredito);
-        if (optional.size()==0){
+        List<ArchivoDigital> optional = archivoDigitalRepository.findByLineaNegocio(lineaCredito);
+        if (optional.size() == 0) {
             response = RespuestasDto.builder()
                     .validate(false)
                     .status(HttpStatus.NOT_FOUND.value())
@@ -51,7 +50,7 @@ public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
             return ResponseEntity.status(HttpStatus.NOT_FOUND.value()).body(response);
         }
         List<InfoDocumentosSolicitudDto> listaDocumento = new ArrayList<>();
-        optional.stream().forEach((val)->{
+        optional.stream().forEach((val) -> {
             var item = InfoDocumentosSolicitudDto.builder()
                     .numeroSolicitud(numeroCredito)
                     .nombreArchivo(val.getDescripcion())
@@ -62,12 +61,12 @@ public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
                     .requeridoFabrica(val.getRequeridoFabrica())
                     .build();
             var sol = repository.findByNumeroCreditoAndArchivoDigitalAndEstadoReg(numeroCredito,
-                                                                    val.getId(),
-                                                                    Constants.EstadoReg.REG_ACTIVO) ;
-            if (sol.isPresent()){
+                    val.getId(),
+                    Constants.EstadoReg.REG_ACTIVO);
+            if (sol.isPresent()) {
                 item.setArchivoCargado("S");
                 item.setArchivoSolicitud(sol.get().getId());
-            }else{
+            } else {
                 item.setArchivoCargado("N");
             }
             listaDocumento.add(item);
@@ -85,7 +84,7 @@ public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
     @Override
     public ResponseEntity<RespuestasDto> subirArchivo(StepDatosDocumentosDto item, JwtUsuario user) {
         RespuestasDto response;
-        if(!solicitudRepository.existsById(item.getNumeroSolicitud())){
+        if (!solicitudRepository.existsById(item.getNumeroSolicitud())) {
             response = RespuestasDto.builder()
                     .validate(false)
                     .status(HttpStatus.NOT_FOUND.value())
@@ -96,7 +95,7 @@ public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
 
         var optArchivo = archivoDigitalRepository.findById(item.getArchivoDigital());
 
-        if(optArchivo.isEmpty()){
+        if (optArchivo.isEmpty()) {
             response = RespuestasDto.builder()
                     .validate(false)
                     .status(HttpStatus.NOT_FOUND.value())
@@ -105,7 +104,7 @@ public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
             return ResponseEntity.status(HttpStatus.NOT_FOUND.value()).body(response);
         }
 
-        if(!Common.validateExtToFile(item.getExtensionArchivo())){
+        if (!Common.validateExtToFile(item.getExtensionArchivo())) {
             response = RespuestasDto.builder()
                     .validate(false)
                     .status(HttpStatus.BAD_REQUEST.value())
@@ -117,10 +116,10 @@ public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
         var archivoDB = optArchivo.get();
 
         var optArchivoSol = repository.findByNumeroCreditoAndArchivoDigitalAndEstadoReg(
-                                                                    item.getNumeroSolicitud(),
-                                                                    archivoDB.getId(),
-                                                                    Constants.EstadoReg.REG_ACTIVO);
-        if(optArchivoSol.isPresent()){
+                item.getNumeroSolicitud(),
+                archivoDB.getId(),
+                Constants.EstadoReg.REG_ACTIVO);
+        if (optArchivoSol.isPresent()) {
             response = RespuestasDto.builder()
                     .validate(false)
                     .status(HttpStatus.CONFLICT.value())
@@ -129,9 +128,9 @@ public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
             return ResponseEntity.status(HttpStatus.CONFLICT.value()).body(response);
         }
 
-        String rutaBase = archivoDB.getRutaArchivo() +"/"+ item.getNumeroSolicitud();
+        String rutaBase = archivoDB.getRutaArchivo() + "/" + item.getNumeroSolicitud();
 
-        if(!Common.createMkdir(rutaBase)){
+        if (!Common.createMkdir(rutaBase)) {
             response = RespuestasDto.builder()
                     .validate(false)
                     .status(HttpStatus.BAD_REQUEST.value())
@@ -139,10 +138,10 @@ public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
                     .build();
             return ResponseEntity.status(HttpStatus.BAD_REQUEST.value()).body(response);
         }
-        String rutaPaths, nameFile = item.getNumeroSolicitud()+"_"+ archivoDB.getNombreFile();
+        String rutaPaths, nameFile = item.getNumeroSolicitud() + "_" + archivoDB.getNombreFile() + "_" + System.currentTimeMillis();
 
-        rutaPaths = rutaBase+"/"+ nameFile+"."+ item.getExtensionArchivo();
-        if(!Common.convertBase64ToFile(rutaPaths, item.getBase64())){
+        rutaPaths = rutaBase + "/" + nameFile + "." + item.getExtensionArchivo();
+        if (!Common.convertBase64ToFile(rutaPaths, item.getBase64())) {
             response = RespuestasDto.builder()
                     .validate(false)
                     .status(HttpStatus.BAD_REQUEST.value())
@@ -152,23 +151,23 @@ public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
         }
 
         var archivoSol = ArchivoSolicitud.builder()
-                                        .lineaNegocio(item.getLineaNegocio())
-                                        .numeroCredito(item.getNumeroSolicitud())
-                                        .archivoDigital(archivoDB.getId())
-                                        .extensionArchivo(item.getExtensionArchivo())
-                                        .rutaBase(rutaBase)
-                                        .rutaArchivo(rutaPaths)
-                                        .nombreDocumento(nameFile)
-                                        .fechaCreacion(LocalDateTime.now())
-                                        .estadoReg(Constants.EstadoReg.REG_ACTIVO)
-                                        .usuarioCreacion(user.getId()).build();
+                .lineaNegocio(item.getLineaNegocio())
+                .numeroCredito(item.getNumeroSolicitud())
+                .archivoDigital(archivoDB.getId())
+                .extensionArchivo(item.getExtensionArchivo())
+                .rutaBase(rutaBase)
+                .rutaArchivo(rutaPaths)
+                .nombreDocumento(nameFile)
+                .fechaCreacion(LocalDateTime.now())
+                .estadoReg(Constants.EstadoReg.REG_ACTIVO)
+                .usuarioCreacion(user.getId()).build();
 
-        response  =  RespuestasDto.builder()
-                                .validate(true)
-                                .status(HttpStatus.OK.value())
-                                .msg(Constants.Msg.SAVE)
-                                .data(repository.save(archivoSol))
-                                .build();
+        response = RespuestasDto.builder()
+                .validate(true)
+                .status(HttpStatus.OK.value())
+                .msg(Constants.Msg.SAVE)
+                .data(repository.save(archivoSol))
+                .build();
         return ResponseEntity.ok(response);
     }
 
@@ -177,11 +176,11 @@ public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
         RespuestasDto response;
 
         var optional = repository.findByIdAndNumeroCreditoAndArchivoDigitalAndEstadoReg(
-                                                                    item.getArchivoSolicitud(),
-                                                                    item.getNumeroSolicitud(),
-                                                                    item.getArchivoDigital(),
-                                                                    Constants.EstadoReg.REG_ACTIVO);
-        if(optional.isEmpty()){
+                item.getArchivoSolicitud(),
+                item.getNumeroSolicitud(),
+                item.getArchivoDigital(),
+                Constants.EstadoReg.REG_ACTIVO);
+        if (optional.isEmpty()) {
             response = RespuestasDto.builder()
                     .validate(false)
                     .status(HttpStatus.NOT_FOUND.value())
@@ -189,7 +188,7 @@ public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
                     .build();
             return ResponseEntity.status(HttpStatus.NOT_FOUND.value()).body(response);
         }
-        ArchivoSolicitud archivoSolicitudDB =  optional.get();
+        ArchivoSolicitud archivoSolicitudDB = optional.get();
         archivoSolicitudDB.setEstadoReg(Constants.EstadoReg.REG_INACTIVO);
         archivoSolicitudDB.setFechaActualizacion(LocalDateTime.now());
         archivoSolicitudDB.setUsuarioActualizacion(user.getId());
@@ -207,9 +206,9 @@ public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
     public ResponseEntity<RespuestasDto> getBase64Documento(Long numeroCredito, Long archivoSolicitud) {
         RespuestasDto response;
         var optional = repository.findByNumeroCreditoAndIdAndEstadoReg(numeroCredito,
-                                                                archivoSolicitud,
-                                                                Constants.EstadoReg.REG_ACTIVO);
-        if(optional.isEmpty()){
+                archivoSolicitud,
+                Constants.EstadoReg.REG_ACTIVO);
+        if (optional.isEmpty()) {
             response = RespuestasDto.builder()
                     .validate(false)
                     .status(HttpStatus.NOT_FOUND.value())
@@ -221,12 +220,12 @@ public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
         ArchivoSolicitud fileDB = optional.get();
 
         var info = InfoDocumentoBase64Dto.builder()
-                                       .numeroSolicitud(numeroCredito)
-                                       .archivoSolicitud(archivoSolicitud)
-                                       .nombreArchivo(fileDB.getNombreDocumento())
-                                       .extensionArchivo(fileDB.getExtensionArchivo())
-                                       .base64(Common.convertFileToBase64(fileDB.getRutaArchivo()))
-                                       .build();
+                .numeroSolicitud(numeroCredito)
+                .archivoSolicitud(archivoSolicitud)
+                .nombreArchivo(fileDB.getNombreDocumento())
+                .extensionArchivo(fileDB.getExtensionArchivo())
+                .base64(Common.convertFileToBase64(fileDB.getRutaArchivo()))
+                .build();
 
         response = RespuestasDto.builder()
                 .validate(true)
@@ -236,4 +235,40 @@ public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
                 .build();
         return ResponseEntity.ok(response);
     }
+
+    @Override
+    public ResponseEntity<RespuestasDto> getHistorialDocumentoBase64(Long numeroCredito, Long archivoSolicitudId, Long cartegoriaArchivoId) {
+        RespuestasDto response;
+        var optional = repository.findByIdAndNumeroCreditoAndEstadoReg(cartegoriaArchivoId, numeroCredito,
+                Constants.EstadoReg.REG_INACTIVO);
+        if (optional.isEmpty()) {
+            response = RespuestasDto.builder()
+                    .validate(false)
+                    .status(HttpStatus.NOT_FOUND.value())
+                    .msg(Constants.Msg.NOT_FOUND)
+                    .build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND.value()).body(response);
+        }
+        List<InfoDocumentoBase64Dto> listaHistorico = new ArrayList();
+        optional.ifPresent(referencias -> referencias.forEach((e) -> {
+            listaHistorico.add(InfoDocumentoBase64Dto.builder()
+                    .numeroSolicitud(numeroCredito)
+                    .fechaArchivo(e.getFechaCreacion())
+                    .archivoSolicitud(archivoSolicitudId)
+                    .nombreArchivo(e.getNombreDocumento())
+                    .extensionArchivo(e.getExtensionArchivo())
+                    .base64(Common.convertFileToBase64(e.getRutaArchivo()))
+                    .build());
+
+        }));
+
+        response = RespuestasDto.builder()
+                .validate(true)
+                .status(HttpStatus.OK.value())
+                .msg(Constants.Msg.GET_INFO)
+                .data(listaHistorico)
+                .build();
+        return ResponseEntity.ok(response);
+    }
+
 }

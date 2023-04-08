@@ -44,7 +44,8 @@
     {
       "name": "jwt.security.enabled",
       "type": "java.lang.Boolean",
-      "sourceType": "com.pkg.spring.msvc.creditos.util.security.JwtlOProperties$Security"
+      "sourceType": "com.pkg.spring.msvc.creditos.util.security.JwtlOProperties$Security",
+      "defaultValue": false
     },
     {
       "name": "jwt.time-zone",
@@ -59,7 +60,8 @@
     {
       "name": "jwt.token.expire-in",
       "type": "java.lang.Integer",
-      "sourceType": "com.pkg.spring.msvc.creditos.util.security.JwtlOProperties$Token"
+      "sourceType": "com.pkg.spring.msvc.creditos.util.security.JwtlOProperties$Token",
+      "defaultValue": 0
     },
     {
       "name": "jwt.token.secret",

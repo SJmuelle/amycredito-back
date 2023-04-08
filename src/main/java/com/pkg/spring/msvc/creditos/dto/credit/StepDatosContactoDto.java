@@ -40,7 +40,6 @@ public class StepDatosContactoDto {
     @JsonProperty("celularContacto")
     private String celularContacto;
 
-    @NotEmpty(message = "El telefono del contacto no pueder estar vacio")
     @NotNull(message = "Debe ingresar el telefono del contacto")
     @JsonProperty("telefonoContacto")
     private String telefonoContacto;
@@ -56,7 +55,7 @@ public class StepDatosContactoDto {
     private String ciudadResidenciaContacto;
 
     @NotNull(message = "Debe ingresar el barrio del contacto")
-    @JsonProperty("BarrioResidenciaContacto")
+    @JsonProperty("barrioResidenciaContacto")
     private long barrioResidenciaContacto;
 
     @NotEmpty(message = "La direccion del contacto no pueder estar vacio")

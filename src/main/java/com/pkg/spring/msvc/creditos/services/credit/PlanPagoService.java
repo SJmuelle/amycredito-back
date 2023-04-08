@@ -102,6 +102,12 @@ public class PlanPagoService  implements PlanPagoInterfaz {
         }
 
         try {
+            response = getAnularPlanPago( item.getNumeroSolicitud(), user);
+            if (!response.getValidate()){
+                return  ResponseEntity
+                        .status(HttpStatus.NOT_FOUND)
+                        .body(response);
+            }
             lista = generarPlanPago(item,user);
 
         } catch (IOException e) {
@@ -218,25 +224,34 @@ public class PlanPagoService  implements PlanPagoInterfaz {
     }
     @Override
     public ResponseEntity<RespuestasDto> anularPlanDePago(Long numeroCredito, JwtUsuario user){
+        var response = getAnularPlanPago(numeroCredito, user);
+        if (!response.getValidate()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        }
+
+        return ResponseEntity.ok(response);
+    }
+
+    private RespuestasDto getAnularPlanPago(Long numeroCredito, JwtUsuario user) {
         var optionalPlanPago = planPagoRepository.findByNumeroCreditoAndEstadoReg(numeroCredito,
                                                                         Constants.EstadoReg.REG_ACTIVO);
         if (optionalPlanPago.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body( RespuestasDto.builder()
+            return RespuestasDto.builder()
                     .validate(false)
                     .status(HttpStatus.NOT_FOUND.value())
                     .msg(Constants.Msg.NOT_FOUND)
-                    .build());
+                    .build();
         }
         PlanPago planPagoDB = optionalPlanPago.get();
 
         var optionalDetalle = detallePlanPagoRepository.findByPlanPagoIdAndEstadoReg(planPagoDB.getPlanPagoId(),
                                                                Constants.EstadoReg.REG_ACTIVO);
         if (optionalDetalle.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body( RespuestasDto.builder()
+            return RespuestasDto.builder()
                     .validate(false)
                     .status(HttpStatus.NOT_FOUND.value())
                     .msg(Constants.Msg.NOT_FOUND)
-                    .build());
+                    .build();
         }
 
         optionalDetalle.get().forEach(e->{
@@ -256,8 +271,9 @@ public class PlanPagoService  implements PlanPagoInterfaz {
                                                 .status(HttpStatus.OK.value())
                                                 .msg(Constants.Msg.GET_INFO)
                                                 .data(planPagoDB).build();
-        return ResponseEntity.ok(response);
+        return response;
     }
+
     @Override
     public ResponseEntity<RespuestasDto> getCuotaPorPagar(String tipo, Long id){
         Optional<List<DetallePlanPago>> optional;

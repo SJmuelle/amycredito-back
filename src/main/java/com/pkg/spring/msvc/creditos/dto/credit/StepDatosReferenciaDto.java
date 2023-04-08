@@ -59,6 +59,13 @@ public class StepDatosReferenciaDto {
     @JsonProperty("tipoReferencia")
     private String tipoReferencia;
 
+    @JsonProperty("nombreTipoReferencia")
+    private String nombreTipoReferencia;
+    @JsonProperty("colorTipoReferencia")
+    private String colorTipoReferencia;
+    @JsonProperty("idReferencia")
+    private Long idReferencia;
+
     @NotEmpty(message = "El parentesco no pueder estar vacio")
     @NotNull(message = "Debe ingresar el parentesco")
     @JsonProperty("parentesco")

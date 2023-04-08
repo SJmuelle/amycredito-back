@@ -86,10 +86,10 @@ public class ClienteService implements ClienteInterfaz {
         if(optional.isEmpty()){
             response = RespuestasDto.builder()
                                             .validate(false)
-                                            .status(HttpStatus.NOT_FOUND.value())
-                                            .msg(Constants.Msg.NOT_FOUND)
+                                            .status(HttpStatus.NO_CONTENT .value())
+                                            .msg(Constants.Msg.NO_CONTENT)
                                             .build();
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+            return ResponseEntity.status(HttpStatus.NO_CONTENT).body(response);
         }
         response = RespuestasDto.builder()
                 .validate(true)

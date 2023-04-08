@@ -58,4 +58,13 @@ public class DocumentosController {
     }
 
 
+    @GetMapping(Constants.App.VERSION + "/historial-archivo/{nroCredito}/{id}/{idCategoria}")
+    private ResponseEntity<RespuestasDto> getArchivoInactivos(@PathVariable("nroCredito") Long numeroCredito,
+                                                                    @PathVariable("id") Long archivoSolicitudId,
+                                                                    @PathVariable("idCategoria") Long idCategoria
+    ){
+        return service.getHistorialDocumentoBase64(numeroCredito,archivoSolicitudId,idCategoria);
+    }
+
+
 }

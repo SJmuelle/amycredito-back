@@ -63,10 +63,10 @@ public class Tercero {
     private String cargo;
 
     @Column(name = "salario")
-    private Double salario;
+    private Double salario = Double.valueOf(0);
 
     @Column(name = "valor_pension")
-    private Double valorPension;
+    private Double valorPension = Double.valueOf(0);
 
     @Column(name = "motivo_pesion", length = 250)
     private String motivoPension;
@@ -75,7 +75,7 @@ public class Tercero {
     private String descripcionActividadEconomica;
 
     @Column(name = "valor_actividad")
-    private Double valorActividad;
+    private Double valorActividad = Double.valueOf(0);
 
     @Column(name = "tipo_desembolso", length = 10)
     private String tipoDesembolso;

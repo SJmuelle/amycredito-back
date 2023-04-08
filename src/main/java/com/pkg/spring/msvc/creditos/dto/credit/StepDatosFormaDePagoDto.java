@@ -34,7 +34,6 @@ public class StepDatosFormaDePagoDto {
     @JsonProperty("tarjetaEmbargada")
     private String tarjetaEmbargada;
 
-    @NotEmpty(message = "La clave de la tarjeta no pueder estar vacio")
     @NotNull(message = "Debe ingresar la clave de la tarjeta")
     @JsonProperty("claveTarjeta")
     private String claveTarjeta;

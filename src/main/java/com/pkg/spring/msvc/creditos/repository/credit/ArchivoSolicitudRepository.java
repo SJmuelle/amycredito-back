@@ -14,6 +14,7 @@ import java.util.Optional;
 public interface ArchivoSolicitudRepository extends JpaRepository<ArchivoSolicitud,Long> {
     List<ArchivoSolicitud> findByNumeroCreditoAndEstadoReg(Long numeroCredito, String estadoReg);
     Optional<ArchivoSolicitud> findByNumeroCreditoAndIdAndEstadoReg(Long numeroCredito,Long id, String estadoReg);
+    Optional<List<ArchivoSolicitud>> findByIdAndNumeroCreditoAndEstadoReg(Long id, Long numeroCredito, String estadoReg);
     Optional<ArchivoSolicitud> findByNumeroCreditoAndArchivoDigitalAndEstadoReg(Long numeroCredito, Long archivoDigital, String estadoReg);
     Optional<ArchivoSolicitud> findByIdAndNumeroCreditoAndArchivoDigitalAndEstadoReg(Long id, Long numeroCredito, Long archivoDigital, String estadoReg);
 

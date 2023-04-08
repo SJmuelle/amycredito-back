@@ -1,5 +1,6 @@
 package com.pkg.spring.msvc.creditos.services.general;
 
+import com.pkg.spring.msvc.creditos.dto.general.GenericDto;
 import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
 import com.pkg.spring.msvc.creditos.entity.general.Generica;
 import com.pkg.spring.msvc.creditos.entity.general.RecursoApi;
@@ -37,20 +38,29 @@ public class GenericaService implements GenericaInterfaz {
 
     @Override
     public ResponseEntity<RespuestasDto> getAllCargueInicial(String api, String entidad) {
-        Map<String,Object>  list = new HashMap<>();
+        Map<String, Object> list = new HashMap<>();
         var optional = repositoryRecurso.findByApiAndEntidad(api.toUpperCase(), entidad.toUpperCase());
-        if(optional.isPresent()){
-            optional.get().forEach(e->{
-                if(e.getTipo().equals("G")) {
-                    var d = repository.findByTable(e.getPropiedad());
-                    list.put(e.getCampo(), d.get());
-                }else{
-                    switch(e.getPropiedad()){
+        if (optional.isPresent()) {
+            optional.get().forEach(e -> {
+                if (e.getTipo().equals("G")) {
+                    var d = repository.findByTable(e.getPropiedad()).get().stream().map((generica -> {
+                        return GenericDto.builder().nombre(generica.getDescripcion())
+                                .id(generica.getCode()).build();
+                    }));
+                    list.put(e.getCampo(), d);
+                } else {
+                    switch (e.getPropiedad()) {
                         case "DEPARTAMENTOS":
                             list.put(e.getCampo(), repositoryDepartamento.findAll());
                             break;
                         case "TIPO-FORMULA":
-                            list.put(e.getCampo(), repositoryTipoFormula.findAll());
+                            var d = repositoryTipoFormula.findAll().stream().map((generica -> {
+                            return GenericDto.builder().nombre(generica.getTipoFormula())
+                                    .id(generica.getTipoFormulaId())
+                                    .tasaInteres(generica.getTasaInteres())
+                                    .porcentajeInteres(generica.getPorcentajeInteres()).build();
+                        }));
+                            list.put(e.getCampo(), d);
                             break;
                         default:
                             break;
@@ -59,7 +69,7 @@ public class GenericaService implements GenericaInterfaz {
                 }
             });
         }
-        RespuestasDto resp= RespuestasDto.builder()
+        RespuestasDto resp = RespuestasDto.builder()
                 .validate(true)
                 .status(HttpStatus.OK.value())
                 .msg("OK")
@@ -70,7 +80,7 @@ public class GenericaService implements GenericaInterfaz {
 
     @Override
     public ResponseEntity<RespuestasDto> create(Generica item) {
-        RespuestasDto resp= RespuestasDto.builder()
+        RespuestasDto resp = RespuestasDto.builder()
                 .validate(true)
                 .status(HttpStatus.OK.value())
                 .msg("OK")

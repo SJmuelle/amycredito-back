@@ -8,18 +8,20 @@ import com.pkg.spring.msvc.creditos.entity.credit.Referencia;
 import com.pkg.spring.msvc.creditos.entity.credit.Solicitud;
 import com.pkg.spring.msvc.creditos.entity.credit.Tercero;
 import com.pkg.spring.msvc.creditos.entity.general.Cliente;
+import com.pkg.spring.msvc.creditos.entity.general.Generica;
 import com.pkg.spring.msvc.creditos.entity.general.LineaNegocio;
 import com.pkg.spring.msvc.creditos.interfaces.credit.FormInterfaz;
 import com.pkg.spring.msvc.creditos.repository.credit.ReferenciaRepository;
 import com.pkg.spring.msvc.creditos.repository.credit.SolicitudRepository;
 import com.pkg.spring.msvc.creditos.repository.credit.TerceroRepository;
 import com.pkg.spring.msvc.creditos.repository.general.ClienteRepository;
+import com.pkg.spring.msvc.creditos.repository.general.GenericaRepository;
 import com.pkg.spring.msvc.creditos.util.general.Constants;
-import org.apache.tomcat.util.bcel.Const;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -29,36 +31,48 @@ import java.util.Optional;
 @Service
 public class FormService implements FormInterfaz {
     private final ClienteRepository repositoryCliente;
-    private final SolicitudRepository  repositorySolicitud;
+    private final SolicitudRepository repositorySolicitud;
     private final TerceroRepository repositoryTercero;
     private final ReferenciaRepository repositoryReferencia;
     private final PlanPagoService planPagoService;
 
+    private final GenericaRepository genericaRepository;
+
     public FormService(ClienteRepository repository,
-                       SolicitudRepository  repositorySolicitud,
+                       SolicitudRepository repositorySolicitud,
                        TerceroRepository repositoryTercero,
-                       ReferenciaRepository repositoryReferencia, PlanPagoService planPagoService) {
+                       ReferenciaRepository repositoryReferencia, PlanPagoService planPagoService, GenericaRepository genericaRepository) {
         this.repositoryCliente = repository;
         this.repositorySolicitud = repositorySolicitud;
         this.repositoryTercero = repositoryTercero;
         this.repositoryReferencia = repositoryReferencia;
         this.planPagoService = planPagoService;
+        this.genericaRepository = genericaRepository;
     }
 
     @Override
     public ResponseEntity<RespuestasDto> stepDatosBasicos(StepDatosBasicoDto datoBasico, JwtUsuario user) {
         Solicitud solicitudDb;
+        Tercero tercero;
         RespuestasDto response;
-        if (datoBasico.getNumeroSolicitud()== null) {
+        if (datoBasico.getNumeroSolicitud() == null) {
             solicitudDb = new Solicitud();
             solicitudDb.setIdentificacion(datoBasico.getIdentificacion());
             solicitudDb.setLineaNegocio(LineaNegocio.builder().id(datoBasico.getLineaNegocio()).build());
             solicitudDb.setUsuarioCreacion(user.getId());
 
             solicitudDb = repositorySolicitud.save(solicitudDb);
-        }else{
+
+
+            tercero = new Tercero();
+            tercero.setNumerCredito(solicitudDb.getNumeroCredito());
+            tercero.setIdentificacion(datoBasico.getIdentificacion());
+            tercero.setTipo("T");
+            tercero.setUsuarioCreacion(user.getId());
+            tercero.setFechaCreacion(LocalDateTime.now());
+        } else {
             var optional = repositorySolicitud.findById(datoBasico.getNumeroSolicitud());
-            if(optional.isEmpty()){
+            if (optional.isEmpty()) {
                 response = RespuestasDto.builder()
                         .validate(false)
                         .status(HttpStatus.BAD_REQUEST.value())
@@ -67,15 +81,38 @@ public class FormService implements FormInterfaz {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
             }
             solicitudDb = optional.get();
+
+
+            var optionalTercero = repositoryTercero.findById(TerceroId.builder()
+                    .numerCredito(solicitudDb.getNumeroCredito())
+                    .identificacion(solicitudDb.getIdentificacion())
+                    .tipo("T")
+                    .build());
+
+            if (optionalTercero.isEmpty()) {
+                response = RespuestasDto.builder()
+                        .validate(false)
+                        .status(HttpStatus.BAD_REQUEST.value())
+                        .msg("No se encontro la solicitud ingresada")
+                        .build();
+
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+            }
+            tercero = optionalTercero.get();
         }
+
         Cliente clienteBD;
         Optional<Cliente> optional = repositoryCliente.findById(datoBasico.getIdentificacion());
-        if (optional.isPresent()){
+        if (optional.isPresent()) {
             clienteBD = optional.get();
+            clienteBD.setNombreCompleto(datoBasico.getPrimerNombre() + " " +
+                    (datoBasico.getSegundoNombre() != null ? datoBasico.getSegundoNombre() : "") + " " +
+                    datoBasico.getPrimerApellido() + " " +
+                    (datoBasico.getSegundoApellido() != null ? datoBasico.getSegundoApellido() : ""));
             clienteBD.setPrimerNombre(datoBasico.getPrimerNombre());
-            clienteBD.setSegundoNombre(datoBasico.getSegundoNombre());
+            clienteBD.setSegundoNombre(datoBasico.getSegundoNombre() != null ? datoBasico.getSegundoNombre() : "");
             clienteBD.setPrimerApellido(datoBasico.getPrimerApellido());
-            clienteBD.setSegundoApellido(datoBasico.getSegundoApellido());
+            clienteBD.setSegundoApellido(datoBasico.getSegundoApellido() != null ? datoBasico.getSegundoApellido() : "");
             clienteBD.setFechaNacimiento(Timestamp.valueOf(datoBasico.getFechaNacimiento()));
             clienteBD.setDepartamentoNacimiento(datoBasico.getDepartamentoNacimiento());
             clienteBD.setCiudadNacimiento(datoBasico.getCiudadNacimiento());
@@ -84,18 +121,18 @@ public class FormService implements FormInterfaz {
             clienteBD.setCiudadExpedicion(datoBasico.getCiudadExpedicion());
             clienteBD.setUsuarioActualizacion(user.getId());
             clienteBD.setFechaActualizacion(LocalDateTime.now());
-        }else{
+        } else {
             clienteBD = Cliente.builder()
                     .identificacion(datoBasico.getIdentificacion())
                     .tipoDocumento("CC")
                     .primerNombre(datoBasico.getPrimerNombre())
-                    .segundoNombre(datoBasico.getSegundoNombre())
+                    .segundoNombre(datoBasico.getSegundoNombre() != null ? datoBasico.getSegundoNombre() : "")
                     .primerApellido(datoBasico.getPrimerApellido())
-                    .segundoApellido(datoBasico.getSegundoApellido())
-                    .nombreCompleto(datoBasico.getPrimerNombre()+" "+
-                            datoBasico.getSegundoNombre()+" "+
-                            datoBasico.getPrimerApellido()+" "+
-                            datoBasico.getSegundoApellido())
+                    .segundoApellido(datoBasico.getSegundoApellido() != null ? datoBasico.getSegundoApellido() : "")
+                    .nombreCompleto(datoBasico.getPrimerNombre() + " " +
+                            (datoBasico.getSegundoNombre() != null ? datoBasico.getSegundoNombre() : "") + " " +
+                            datoBasico.getPrimerApellido() + " " +
+                            (datoBasico.getSegundoApellido() != null ? datoBasico.getSegundoApellido() : ""))
                     .fechaNacimiento(Timestamp.valueOf(datoBasico.getFechaNacimiento()))
                     .departamentoNacimiento(datoBasico.getDepartamentoNacimiento())
                     .ciudadNacimiento(datoBasico.getCiudadNacimiento())
@@ -109,14 +146,7 @@ public class FormService implements FormInterfaz {
 
         repositoryCliente.save(clienteBD);
 
-
-        repositoryTercero.save(Tercero.builder()
-                        .numerCredito(solicitudDb.getNumeroCredito())
-                        .identificacion(datoBasico.getIdentificacion())
-                        .tipo("T")
-                        .usuarioCreacion(user.getId())
-                        .fechaCreacion(LocalDateTime.now())
-                        .build());
+        repositoryTercero.save(tercero);
 
         response = RespuestasDto.builder()
                 .status(HttpStatus.OK.value())
@@ -128,13 +158,12 @@ public class FormService implements FormInterfaz {
     }
 
     @Override
-    @Transactional
     public ResponseEntity<RespuestasDto> stepDatosContato(StepDatosContactoDto step, JwtUsuario user) {
         RespuestasDto response;
 
         var optionalSolicitud = repositorySolicitud.findById(step.getNumeroSolicitud());
 
-        if(optionalSolicitud.isEmpty()){
+        if (optionalSolicitud.isEmpty()) {
             response = RespuestasDto.builder()
                     .validate(false)
                     .status(HttpStatus.BAD_REQUEST.value())
@@ -149,13 +178,13 @@ public class FormService implements FormInterfaz {
         solicitudDB.setFechaActualizacion(LocalDateTime.now());
         repositorySolicitud.save(solicitudDB);
 
-        var optionalTercero =  repositoryTercero.findById(TerceroId.builder()
-                                                                .numerCredito(solicitudDB.getNumeroCredito())
-                                                                .identificacion(solicitudDB.getIdentificacion())
-                                                                .tipo("T")
-                                                                .build());
+        var optionalTercero = repositoryTercero.findById(TerceroId.builder()
+                .numerCredito(solicitudDB.getNumeroCredito())
+                .identificacion(solicitudDB.getIdentificacion())
+                .tipo("T")
+                .build());
 
-        if(optionalTercero.isEmpty()){
+        if (optionalTercero.isEmpty()) {
             response = RespuestasDto.builder()
                     .validate(false)
                     .status(HttpStatus.BAD_REQUEST.value())
@@ -176,11 +205,11 @@ public class FormService implements FormInterfaz {
         terceroDB.setDireccionContacto(step.getDptoResidenciaContacto());
         terceroDB.setUsuarioActualizacion(user.getId());
         terceroDB.setFechaActualizacion(LocalDateTime.now());
-
+        terceroDB = repositoryTercero.save(terceroDB);
         RespuestasDto resp = RespuestasDto.builder()
                 .status(HttpStatus.OK.value())
-                .msg("OK")
-                .data(repositoryTercero.save(terceroDB))
+                .msg(Constants.Msg.UPDATE)
+                .data(terceroDB)
                 .build();
 
         return ResponseEntity.ok(resp);
@@ -188,13 +217,12 @@ public class FormService implements FormInterfaz {
     }
 
     @Override
-    @Transactional
     public ResponseEntity<RespuestasDto> stepDatosLaboral(StepDatosLaboralDto step, JwtUsuario user) {
         RespuestasDto response;
 
         var optionalSolicitud = repositorySolicitud.findById(step.getNumeroSolicitud());
 
-        if(optionalSolicitud.isEmpty()){
+        if (optionalSolicitud.isEmpty()) {
             response = RespuestasDto.builder()
                     .validate(false)
                     .status(HttpStatus.BAD_REQUEST.value())
@@ -214,13 +242,13 @@ public class FormService implements FormInterfaz {
 
         repositorySolicitud.save(solicitudDB);
 
-        var optionalTercero =  repositoryTercero.findById(TerceroId.builder()
-                                                    .numerCredito(solicitudDB.getNumeroCredito())
-                                                    .identificacion(solicitudDB.getIdentificacion())
-                                                    .tipo("T")
-                                                    .build());
+        var optionalTercero = repositoryTercero.findById(TerceroId.builder()
+                .numerCredito(solicitudDB.getNumeroCredito())
+                .identificacion(solicitudDB.getIdentificacion())
+                .tipo("T")
+                .build());
 
-        if(optionalTercero.isEmpty()){
+        if (optionalTercero.isEmpty()) {
             response = RespuestasDto.builder()
                     .validate(false)
                     .status(HttpStatus.BAD_REQUEST.value())
@@ -243,11 +271,11 @@ public class FormService implements FormInterfaz {
         terceroDB.setDescripcionActividadEconomica(step.getDescipcionActividadEconomica());
         terceroDB.setUsuarioActualizacion(user.getId());
         terceroDB.setFechaActualizacion(LocalDateTime.now());
-
+        terceroDB = repositoryTercero.save(terceroDB);
         RespuestasDto resp = RespuestasDto.builder()
                 .status(HttpStatus.OK.value())
-                .msg("OK")
-                .data(repositoryTercero.save(terceroDB))
+                .msg(Constants.Msg.UPDATE)
+                .data(terceroDB)
                 .build();
 
         return ResponseEntity.ok(resp);
@@ -260,7 +288,7 @@ public class FormService implements FormInterfaz {
 
         var optionalSolicitud = repositorySolicitud.findById(step.getNumeroSolicitud());
 
-        if(optionalSolicitud.isEmpty()){
+        if (optionalSolicitud.isEmpty()) {
             response = RespuestasDto.builder()
                     .validate(false)
                     .status(HttpStatus.BAD_REQUEST.value())
@@ -277,11 +305,11 @@ public class FormService implements FormInterfaz {
         solicitudDB.setValorCuota(Double.valueOf(step.getCuotaMensual()));
         solicitudDB.setUsuarioActualizacion(user.getId());
         solicitudDB.setFechaActualizacion(LocalDateTime.now());
-
+        solicitudDB = repositorySolicitud.save(solicitudDB);
         RespuestasDto resp = RespuestasDto.builder()
                 .status(HttpStatus.OK.value())
                 .msg("OK")
-                .data(repositorySolicitud.save(solicitudDB))
+                .data(solicitudDB)
                 .build();
 
         return ResponseEntity.ok(resp);
@@ -291,16 +319,16 @@ public class FormService implements FormInterfaz {
     @Override
     public ResponseEntity<RespuestasDto> stepDatosDesembolso(StepDatosDesembolsoDto step, JwtUsuario user) {
         RespuestasDto response;
-        if(step.getSimulacion().equals("SF")){
-            if(step.getTipoFormula()==null){
-                return  ResponseEntity.ok( RespuestasDto.builder()
+        if (step.getSimulacion().equals("SF")) {
+            if (step.getTipoFormula() == null) {
+                return ResponseEntity.ok(RespuestasDto.builder()
                         .validate(false)
                         .status(HttpStatus.NOT_FOUND.value())
                         .msg("tipo de formula no valido")
                         .build());
             }
-            if(step.getTipoFormula().isEmpty()){
-                return  ResponseEntity.ok( RespuestasDto.builder()
+            if (step.getTipoFormula().isEmpty()) {
+                return ResponseEntity.ok(RespuestasDto.builder()
                         .validate(false)
                         .status(HttpStatus.NOT_FOUND.value())
                         .msg("tipo de formula no debe estar vacio")
@@ -309,7 +337,7 @@ public class FormService implements FormInterfaz {
         }
         var optionalSolicitud = repositorySolicitud.findById(step.getNumeroSolicitud());
 
-        if(optionalSolicitud.isEmpty()){
+        if (optionalSolicitud.isEmpty()) {
             response = RespuestasDto.builder()
                     .validate(false)
                     .status(HttpStatus.BAD_REQUEST.value())
@@ -327,13 +355,13 @@ public class FormService implements FormInterfaz {
         solicitudDB.setTipoFormula(step.getTipoFormula());
         repositorySolicitud.save(solicitudDB);
 
-        var optionalTercero =  repositoryTercero.findById(TerceroId.builder()
-                                                    .numerCredito(solicitudDB.getNumeroCredito())
-                                                    .identificacion(solicitudDB.getIdentificacion())
-                                                    .tipo("T")
-                                                    .build());
+        var optionalTercero = repositoryTercero.findById(TerceroId.builder()
+                .numerCredito(solicitudDB.getNumeroCredito())
+                .identificacion(solicitudDB.getIdentificacion())
+                .tipo("T")
+                .build());
 
-        if(optionalTercero.isEmpty()){
+        if (optionalTercero.isEmpty()) {
             response = RespuestasDto.builder()
                     .validate(false)
                     .status(HttpStatus.BAD_REQUEST.value())
@@ -360,7 +388,7 @@ public class FormService implements FormInterfaz {
                 .monto(solicitudDB.getMonto())
                 .plazo(solicitudDB.getPlazo())
                 .tipoFormula(step.getTipoFormula())
-                .diaDePago(step.getDiaDePago()).build(),user);
+                .diaDePago(step.getDiaDePago()).build(), user);
     }
 
     @Override
@@ -369,7 +397,7 @@ public class FormService implements FormInterfaz {
 
         var optionalSolicitud = repositorySolicitud.findById(step.getNumeroSolicitud());
 
-        if(optionalSolicitud.isEmpty()){
+        if (optionalSolicitud.isEmpty()) {
             response = RespuestasDto.builder()
                     .validate(false)
                     .status(HttpStatus.BAD_REQUEST.value())
@@ -385,13 +413,13 @@ public class FormService implements FormInterfaz {
         solicitudDB.setFechaActualizacion(LocalDateTime.now());
         repositorySolicitud.save(solicitudDB);
 
-        var optionalTercero =  repositoryTercero.findById(TerceroId.builder()
-                                                    .numerCredito(solicitudDB.getNumeroCredito())
-                                                    .identificacion(solicitudDB.getIdentificacion())
-                                                    .tipo("T")
-                                                    .build());
+        var optionalTercero = repositoryTercero.findById(TerceroId.builder()
+                .numerCredito(solicitudDB.getNumeroCredito())
+                .identificacion(solicitudDB.getIdentificacion())
+                .tipo("T")
+                .build());
 
-        if(optionalTercero.isEmpty()){
+        if (optionalTercero.isEmpty()) {
             response = RespuestasDto.builder()
                     .validate(false)
                     .status(HttpStatus.BAD_REQUEST.value())
@@ -424,7 +452,7 @@ public class FormService implements FormInterfaz {
 
         var optionalSolicitud = repositorySolicitud.findById(step.getNumeroSolicitud());
 
-        if(optionalSolicitud.isEmpty()){
+        if (optionalSolicitud.isEmpty()) {
             response = RespuestasDto.builder()
                     .validate(false)
                     .status(HttpStatus.BAD_REQUEST.value())
@@ -438,7 +466,7 @@ public class FormService implements FormInterfaz {
         solicitudDB.setFechaActualizacion(LocalDateTime.now());
         repositorySolicitud.save(solicitudDB);
 
-        Referencia  referenciaDB;
+        Referencia referenciaDB;
         if (optionalId.isEmpty()) {
             referenciaDB = Referencia.builder()
                     .numeroSolicitud(solicitudDB.getNumeroCredito())
@@ -455,12 +483,12 @@ public class FormService implements FormInterfaz {
                     .usuarioCreacion(user.getId())
                     .fechaCreacion(LocalDateTime.now())
                     .build();
-        }else{
+        } else {
             var optionalDB = repositoryReferencia
                     .findByNumeroSolicitudAndIdRerefencia(solicitudDB.getNumeroCredito(),
                             optionalId.get());
 
-            if(optionalDB.isEmpty()){
+            if (optionalDB.isEmpty()) {
                 response = RespuestasDto.builder()
                         .validate(false)
                         .status(HttpStatus.NOT_FOUND.value())
@@ -487,7 +515,7 @@ public class FormService implements FormInterfaz {
         RespuestasDto resp = RespuestasDto.builder()
                 .status(HttpStatus.OK.value())
                 .msg("OK")
-                .data(repositoryReferencia.findByNumeroSolicitudAndEstado(solicitudDB.getNumeroCredito(),"A"))
+                .data(repositoryReferencia.findByNumeroSolicitudAndEstado(solicitudDB.getNumeroCredito(), "A"))
                 .build();
 
         return ResponseEntity.ok(resp);
@@ -495,22 +523,47 @@ public class FormService implements FormInterfaz {
 
     @Override
     public ResponseEntity<RespuestasDto> getReferencia(Long numeroCredito) {
+        RespuestasDto response;
+        Optional<List<Referencia>> optionalReferencia = repositoryReferencia.findByNumeroSolicitudAndEstado(numeroCredito, Constants.EstadoReg.REG_ACTIVO);
+        List<StepDatosReferenciaDto> listReferencia = new ArrayList<>();
+        optionalReferencia.ifPresent(referencias -> referencias.forEach((e) -> {
+            Optional<Generica> generic = genericaRepository.findByTableAndCode(Constants.Generic.TABLE_TIPO_REFERENCIA, e.getTipoReferencia());
+            Generica genericaDB = new Generica();
+            if (generic.isPresent()) {
+                genericaDB = generic.get();
+            }
 
-        RespuestasDto resp = RespuestasDto.builder()
+            listReferencia.add(StepDatosReferenciaDto.builder()
+                    .numeroSolicitud(numeroCredito)
+                    .idReferencia(e.getIdRerefencia())
+                    .celular(e.getCelular())
+                    .correoReferencia(e.getEmail())
+                    .primerNombre(e.getPrimerNombre())
+                    .segundoNombre(e.getSegundoNombre())
+                    .primerApellido(e.getPrimerApellido())
+                    .segundoApellido(e.getSegundoApellido())
+                    .parentesco(e.getParentesco())
+                    .tipoReferencia(e.getTipoReferencia())
+                    .nombreTipoReferencia(genericaDB.getDescripcion())
+                    .colorTipoReferencia(genericaDB.getData())
+                    .build());
+        }));
+
+        response = RespuestasDto.builder()
                 .status(HttpStatus.OK.value())
                 .msg("OK")
-                .data(repositoryReferencia.findByNumeroSolicitudAndEstado(numeroCredito,Constants.EstadoReg.REG_ACTIVO))
+                .data(listReferencia)
                 .build();
 
-        return ResponseEntity.ok(resp);
+        return ResponseEntity.ok(response);
     }
 
     @Override
     public ResponseEntity<RespuestasDto> anularReferencia(Long numeroCredito, Long idReferencia, JwtUsuario user) {
         RespuestasDto response;
-        var optional = repositoryReferencia.findByNumeroSolicitudAndIdRerefencia(numeroCredito,idReferencia);
+        var optional = repositoryReferencia.findByNumeroSolicitudAndIdRerefencia(numeroCredito, idReferencia);
 
-        if (optional.isEmpty()){
+        if (optional.isEmpty()) {
             response = RespuestasDto.builder()
                     .validate(false)
                     .status(HttpStatus.NOT_FOUND.value())
@@ -527,7 +580,31 @@ public class FormService implements FormInterfaz {
         response = RespuestasDto.builder()
                 .status(HttpStatus.OK.value())
                 .msg("OK")
-                .data(repositoryReferencia.findByNumeroSolicitudAndEstado(numeroCredito,Constants.EstadoReg.REG_ACTIVO))
+                .data(repositoryReferencia.findByNumeroSolicitudAndEstado(numeroCredito, Constants.EstadoReg.REG_ACTIVO))
+                .build();
+
+        return ResponseEntity.ok(response);
+    }
+
+    @Override
+    public ResponseEntity<RespuestasDto> eliminarReferencia(Long numeroCredito, Long idReferencia, JwtUsuario user) {
+        RespuestasDto response;
+        var optional = repositoryReferencia.findByNumeroSolicitudAndIdRerefencia(numeroCredito, idReferencia);
+
+        if (optional.isEmpty()) {
+            response = RespuestasDto.builder()
+                    .validate(false)
+                    .status(HttpStatus.NOT_FOUND.value())
+                    .msg("No se encontro la referencia")
+                    .build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        }
+        Referencia referenciaDB = optional.get();
+        repositoryReferencia.delete(referenciaDB);
+
+        response = RespuestasDto.builder()
+                .status(HttpStatus.OK.value())
+                .msg("Registro eliminado exitosamente.")
                 .build();
 
         return ResponseEntity.ok(response);
@@ -546,7 +623,7 @@ public class FormService implements FormInterfaz {
 
         var optionalSolicitud = repositorySolicitud.findById(numeroCredito);
 
-        if(optionalSolicitud.isEmpty()){
+        if (optionalSolicitud.isEmpty()) {
             response = RespuestasDto.builder()
                     .validate(false)
                     .status(HttpStatus.BAD_REQUEST.value())
@@ -559,7 +636,7 @@ public class FormService implements FormInterfaz {
 
         Optional<Cliente> optionalCliente = repositoryCliente.findById(solicitudDB.getIdentificacion());
 
-        if (optionalCliente.isPresent()){
+        if (optionalCliente.isPresent()) {
             Cliente clienteDB = optionalCliente.get();
             datosBasicoDto = StepDatosBasicoDto.builder()
                     .primerNombre(clienteDB.getPrimerNombre())
@@ -574,17 +651,17 @@ public class FormService implements FormInterfaz {
                     .ciudadExpedicion(clienteDB.getCiudadExpedicion())
                     .identificacion(clienteDB.getIdentificacion())
                     .build();
-        }else{
+        } else {
             datosBasicoDto = new StepDatosBasicoDto();
         }
 
-        var optionalTercero =  repositoryTercero.findById(TerceroId.builder()
-                                                            .numerCredito(numeroCredito)
-                                                            .identificacion(solicitudDB.getIdentificacion())
-                                                            .tipo("T")
-                                                            .build());
+        var optionalTercero = repositoryTercero.findById(TerceroId.builder()
+                .numerCredito(numeroCredito)
+                .identificacion(solicitudDB.getIdentificacion())
+                .tipo("T")
+                .build());
 
-        if(optionalTercero.isEmpty()){
+        if (optionalTercero.isEmpty()) {
             response = RespuestasDto.builder()
                     .validate(false)
                     .status(HttpStatus.BAD_REQUEST.value())
@@ -596,33 +673,33 @@ public class FormService implements FormInterfaz {
         Tercero terceroDB = optionalTercero.get();
 
         datosContactoDto = StepDatosContactoDto.builder()
-                                    .numeroSolicitud(numeroCredito)
-                                    .correoContacto(terceroDB.getCorreoContacto())
-                                    .celularContacto(terceroDB.getCelularContacto())
-                                    .telefonoContacto(terceroDB.getTelefonoContacto())
-                                    .dptoResidenciaContacto(terceroDB.getDptoContacto())
-                                    .ciudadResidenciaContacto(terceroDB.getCiudadContacto())
-                                    .barrioResidenciaContacto(terceroDB.getBarrioContacto())
-                                    .direccionResidenciaContacto(terceroDB.getDireccionContacto())
-                                    .build();
+                .numeroSolicitud(numeroCredito)
+                .correoContacto(terceroDB.getCorreoContacto())
+                .celularContacto(terceroDB.getCelularContacto())
+                .telefonoContacto(terceroDB.getTelefonoContacto())
+                .dptoResidenciaContacto(terceroDB.getDptoContacto())
+                .ciudadResidenciaContacto(terceroDB.getCiudadContacto())
+                .barrioResidenciaContacto(terceroDB.getBarrioContacto())
+                .direccionResidenciaContacto(terceroDB.getDireccionContacto())
+                .build();
 
         datosLaboralDto = StepDatosLaboralDto.builder()
-                                .numeroSolicitud(numeroCredito)
-                                .actividadEconomica(terceroDB.getActividadEconomica())
-                                .empresa(terceroDB.getEmpresa())
-                                .tipoContrato(terceroDB.getTipoContrato())
-                                .cargo(terceroDB.getCargo())
-                                .salario(terceroDB.getSalario().intValue())
-                                .valorPension(terceroDB.getValorPension().intValue())
-                                .motivoPensionado(terceroDB.getMotivoPension())
-                                .valorActividad(terceroDB.getValorActividad().intValue())
-                                .descipcionActividadEconomica(terceroDB.getDescripcionActividadEconomica())
-                                .ingreso(solicitudDB.getIngreso().intValue())
-                                .egreso(solicitudDB.getEgreso().intValue())
-                                .build();
+                .numeroSolicitud(numeroCredito)
+                .actividadEconomica(terceroDB.getActividadEconomica())
+                .empresa(terceroDB.getEmpresa())
+                .tipoContrato(terceroDB.getTipoContrato())
+                .cargo(terceroDB.getCargo())
+                .salario(terceroDB.getSalario().intValue())
+                .valorPension(terceroDB.getValorPension().intValue())
+                .motivoPensionado(terceroDB.getMotivoPension())
+                .valorActividad(terceroDB.getValorActividad().intValue())
+                .descipcionActividadEconomica(terceroDB.getDescripcionActividadEconomica())
+                .ingreso(solicitudDB.getIngreso().intValue())
+                .egreso(solicitudDB.getEgreso().intValue())
+                .build();
 
-        var optionalReferencia=  repositoryReferencia
-                .findByNumeroSolicitudAndEstado(numeroCredito,Constants.EstadoReg.REG_ACTIVO);
+        var optionalReferencia = repositoryReferencia
+                .findByNumeroSolicitudAndEstado(numeroCredito, Constants.EstadoReg.REG_ACTIVO);
 
         optionalReferencia.ifPresent(referencias -> referencias.forEach((e) ->
                 datosReferenciaDto.add(StepDatosReferenciaDto.builder()
@@ -650,10 +727,12 @@ public class FormService implements FormInterfaz {
                 .tipoDesembolso(terceroDB.getTipoDesembolso())
                 .tipoCuenta(terceroDB.getTipoCuenta())
                 .numeroCuenta(terceroDB.getNumeroCuenta())
+                .tipoFormula(solicitudDB.getTipoFormula())
+                .diaDePago(solicitudDB.getDiaDePago())
                 .billeteraMovil(terceroDB.getBilleteraMovil())
                 .build();
 
-        datosFormaDePagoDto =  StepDatosFormaDePagoDto.builder()
+        datosFormaDePagoDto = StepDatosFormaDePagoDto.builder()
                 .numeroSolicitud(numeroCredito)
                 .tipoCuota(terceroDB.getTipoCuota())
                 .tarjetaEmbargada(terceroDB.getTarjetaEmbargada())
@@ -683,7 +762,52 @@ public class FormService implements FormInterfaz {
         RespuestasDto response;
 
         var optionalSolicitud = repositorySolicitud.findByEstadoReg("A");
-        if(optionalSolicitud.isEmpty()){
+        if (optionalSolicitud.isEmpty()) {
+            response = RespuestasDto.builder()
+                    .validate(false)
+                    .status(HttpStatus.NOT_FOUND.value())
+                    .msg("No se encontro información.")
+                    .build();
+
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        }
+
+        List<InfoCreditos> listaCredito = new ArrayList<>();
+        optionalSolicitud.ifPresent(solicituds -> solicituds.forEach((e) -> {
+
+            Cliente clienteBD;
+            Optional<Cliente> optional = repositoryCliente.findById(e.getIdentificacion());
+            clienteBD = optional.orElseGet(Cliente::new);
+
+            listaCredito.add(InfoCreditos.builder()
+                    .numeroSolicitud(e.getNumeroCredito())
+                    .identificacion(e.getIdentificacion())
+                    .nombreCompleto(clienteBD.getNombreCompleto())
+                    .estadoCredito(e.getEstadoCredito())
+                    .plazo(e.getPlazo())
+                    .valorSolicitado(e.getValorSolicitado().intValue())
+                    .valorCuota(e.getValorCuota().intValue())
+                    .montoAprobado(e.getMonto().intValue())
+                    .build());
+
+        }));
+
+        RespuestasDto resp = RespuestasDto.builder()
+                .status(HttpStatus.OK.value())
+                .msg("OK")
+                .data(listaCredito)
+                .build();
+
+        return ResponseEntity.ok(resp);
+    }
+
+    @Override
+    public ResponseEntity<RespuestasDto> getAllByCreditosCliente(String identificacion) {
+        RespuestasDto response;
+
+        var optionalSolicitud = repositorySolicitud
+                .findByIdentificacionAndEstadoReg(identificacion, "A");
+        if (optionalSolicitud.isEmpty()) {
             response = RespuestasDto.builder()
                     .validate(false)
                     .status(HttpStatus.NOT_FOUND.value())
@@ -726,9 +850,9 @@ public class FormService implements FormInterfaz {
     public ResponseEntity<RespuestasDto> getAllByCreditosPendienteDeseembolso() {
         RespuestasDto response;
 
-        var optionalSolicitud = repositorySolicitud.findByEstadoRegAndEstadoCredito(Constants.EstadoReg.REG_ACTIVO,"PD");
+        var optionalSolicitud = repositorySolicitud.findByEstadoRegAndEstadoCredito(Constants.EstadoReg.REG_ACTIVO, "PD");
 
-        if(optionalSolicitud.isEmpty()){
+        if (optionalSolicitud.isEmpty()) {
             response = RespuestasDto.builder()
                     .validate(false)
                     .status(HttpStatus.NOT_FOUND.value())
@@ -745,13 +869,13 @@ public class FormService implements FormInterfaz {
             Optional<Cliente> optional = repositoryCliente.findById(e.getIdentificacion());
             clienteBD = optional.orElseGet(Cliente::new);
 
-            var optionalTercero =  repositoryTercero.findById(TerceroId.builder()
+            var optionalTercero = repositoryTercero.findById(TerceroId.builder()
                     .numerCredito(e.getNumeroCredito())
                     .identificacion(e.getIdentificacion())
                     .tipo("T")
                     .build());
 
-            Tercero terceroDB  = optionalTercero.orElseGet(Tercero::new);
+            Tercero terceroDB = optionalTercero.orElseGet(Tercero::new);
 
             InfoCreditos info = InfoCreditos.builder()
                     .numeroSolicitud(e.getNumeroCredito())
@@ -788,7 +912,7 @@ public class FormService implements FormInterfaz {
         RespuestasDto response;
         var optionalSolicitud = repositorySolicitud.findById(numeroCredito);
 
-        if(optionalSolicitud.isEmpty()){
+        if (optionalSolicitud.isEmpty()) {
             response = RespuestasDto.builder()
                     .validate(false)
                     .status(HttpStatus.BAD_REQUEST.value())
@@ -805,10 +929,10 @@ public class FormService implements FormInterfaz {
         solicitudDB = repositorySolicitud.save(solicitudDB);
 
         response = RespuestasDto.builder()
-                                .status(HttpStatus.OK.value())
-                                .msg(Constants.Msg.PROCESS_FINISHED)
-                                .data(solicitudDB)
-                                .build();
+                .status(HttpStatus.OK.value())
+                .msg(Constants.Msg.PROCESS_FINISHED)
+                .data(solicitudDB)
+                .build();
         return ResponseEntity.ok(response);
     }
 
@@ -819,7 +943,7 @@ public class FormService implements FormInterfaz {
 
         var optionalSolicitud = repositorySolicitud.findById(creditos.getNumeroSolicitud());
 
-        if(optionalSolicitud.isEmpty()){
+        if (optionalSolicitud.isEmpty()) {
             response = RespuestasDto.builder()
                     .validate(false)
                     .status(HttpStatus.BAD_REQUEST.value())
@@ -828,13 +952,13 @@ public class FormService implements FormInterfaz {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
         }
 
-        var optionalTercero =  repositoryTercero.findById(TerceroId.builder()
-                                                    .numerCredito(creditos.getNumeroSolicitud())
-                                                    .identificacion(creditos.getIdentificacion())
-                                                    .tipo("T")
-                                                    .build());
+        var optionalTercero = repositoryTercero.findById(TerceroId.builder()
+                .numerCredito(creditos.getNumeroSolicitud())
+                .identificacion(creditos.getIdentificacion())
+                .tipo("T")
+                .build());
 
-        if(optionalTercero.isEmpty()){
+        if (optionalTercero.isEmpty()) {
             response = RespuestasDto.builder()
                     .validate(false)
                     .status(HttpStatus.BAD_REQUEST.value())
@@ -846,13 +970,13 @@ public class FormService implements FormInterfaz {
         Solicitud solicitudDB = optionalSolicitud.get();
         Tercero terceroDB = optionalTercero.get();
 
-        if(validarModificacion(solicitudDB,terceroDB,creditos)){
+        if (validarModificacion(solicitudDB, terceroDB, creditos)) {
             solicitudDB.setDiaDePago(creditos.getDiaDePago());
             solicitudDB.setMonto(Double.valueOf(creditos.getMontoAprobado()));
             solicitudDB.setPlazo(creditos.getPlazo());
             solicitudDB.setTipoFormula(creditos.getTipoFormula());
 
-            planPagoService.anularPlanDePago(solicitudDB.getNumeroCredito(),user);
+            planPagoService.anularPlanDePago(solicitudDB.getNumeroCredito(), user);
 
             planPagoService.generador(DatosPlanPagoDto.builder()
                     .lineaNegocio(solicitudDB.getLineaNegocio().getId())
@@ -861,7 +985,7 @@ public class FormService implements FormInterfaz {
                     .monto(solicitudDB.getMonto())
                     .plazo(solicitudDB.getPlazo())
                     .tipoFormula(solicitudDB.getTipoFormula())
-                    .diaDePago(Integer.valueOf(solicitudDB.getDiaDePago())).build(),user);
+                    .diaDePago(Integer.valueOf(solicitudDB.getDiaDePago())).build(), user);
         }
 
         solicitudDB.setUsuarioActualizacion(user.getId());
@@ -878,17 +1002,17 @@ public class FormService implements FormInterfaz {
         return ResponseEntity.ok(response);
     }
 
-    private Boolean validarModificacion(Solicitud sol, Tercero ter, InfoCreditos info){
-        if(!info.getMontoAprobado().equals(sol.getMonto().intValue())){
+    private Boolean validarModificacion(Solicitud sol, Tercero ter, InfoCreditos info) {
+        if (!info.getMontoAprobado().equals(sol.getMonto().intValue())) {
             return true;
         }
-        if(!info.getPlazo().equals(sol.getPlazo())){
+        if (!info.getPlazo().equals(sol.getPlazo())) {
             return true;
         }
-        if(!info.getTipoFormula().equals(sol.getTipoFormula())){
+        if (!info.getTipoFormula().equals(sol.getTipoFormula())) {
             return true;
         }
-        if(!info.getDiaDePago().equals(sol.getDiaDePago())){
+        if (!info.getDiaDePago().equals(sol.getDiaDePago())) {
             return true;
         }
         return false;

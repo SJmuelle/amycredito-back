@@ -7,6 +7,8 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.LocalDateTime;
+
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonPropertyOrder({
         "numeroSolicitud",
@@ -26,6 +28,8 @@ public class InfoDocumentoBase64Dto {
     private String nombreArchivo;
     @JsonProperty("extensionArchivo")
     private String extensionArchivo;
+    @JsonProperty("fechaArchivo")
+    private LocalDateTime fechaArchivo;
     @JsonProperty("base64")
     private String base64;
 }

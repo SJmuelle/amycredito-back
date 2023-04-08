@@ -33,17 +33,14 @@ public class StepDatosDesembolsoDto {
     @JsonProperty("tipoDesembolso")
     private String tipoDesembolso;
 
-    @NotEmpty(message = "El tipo de cuenta no pueder estar vacio")
     @NotNull(message = "Debe ingresar el tipo de cuenta")
     @JsonProperty("tipoCuenta")
     private String tipoCuenta;
 
-    @NotEmpty(message = "El numero de cuenta no pueder estar vacio")
     @NotNull(message = "Debe ingresar el numero de cuenta")
     @JsonProperty("numeroCuenta")
     private String numeroCuenta;
 
-    @NotEmpty(message = "La billetera movil no pueder estar vacio")
     @NotNull(message = "Debe ingresar la billetera movil")
     @JsonProperty("billeteraMovil")
     private String billeteraMovil;

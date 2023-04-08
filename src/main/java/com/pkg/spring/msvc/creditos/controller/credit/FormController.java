@@ -151,6 +151,12 @@ public class FormController {
                                                         @RequestAttribute("usuario") JwtUsuario user){
         return service.anularReferencia(numeroCredito,idReferencia,user);
     }
+    @GetMapping(Constants.App.VERSION + "/eliminar-referencia/{id}/{refe}")
+    private ResponseEntity<RespuestasDto> eliminarReferencia(@Valid @PathVariable("id") Long numeroCredito,
+                                                        @PathVariable("refe") Long idReferencia,
+                                                        @RequestAttribute("usuario") JwtUsuario user){
+        return service.eliminarReferencia(numeroCredito,idReferencia,user);
+    }
 
     @GetMapping(Constants.App.VERSION + "/get-steps-info/{id}")
     private ResponseEntity<RespuestasDto> getStepsInfo(@Valid @PathVariable("id") Long numeroCredito){
@@ -160,6 +166,11 @@ public class FormController {
     @GetMapping(Constants.App.VERSION + "/get-all-creditos")
     private ResponseEntity<RespuestasDto> getAllByCreditos(){
         return service.getAllByCreditos();
+    }
+
+    @GetMapping(Constants.App.VERSION + "/get-all-creditos-cliente/{cedula}")
+    private ResponseEntity<RespuestasDto> getAllByCreditosCliente(@Valid @PathVariable("cedula") String cedula){
+        return service.getAllByCreditosCliente(cedula);
     }
 
     @GetMapping(Constants.App.VERSION + "/get-all-pendiente-desembolso")

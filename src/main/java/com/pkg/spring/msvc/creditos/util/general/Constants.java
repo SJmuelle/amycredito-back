@@ -7,6 +7,10 @@ public class Constants {
         public static final  int N_MONTH = 1;
 
     }
+    public static class Generic {
+        public static final  String TABLE_TIPO_REFERENCIA = "TIPO-REFERENCIA";
+
+    }
     public static class EstadoReg{
         public static final  String REG_ACTIVO = "A";
         public static final  String REG_INACTIVO = "I";
@@ -39,6 +43,7 @@ public class Constants {
     }
     public static class Msg{
         public static final String NOT_FOUND = "No se encontro información.";
+        public static final String NO_CONTENT = "No se encontro información.";
         public static final String NOT_FOUND_FORMAT = "No se encontro información %1";
         public static final String CONFLICT = "Se encontro un registro con la información ingresada.";
         public static final String GET_INFO = "Registro obtenidos exitosamente";
