@@ -27,9 +27,9 @@ user:
 
 spring:
   dataSource:
-    url: "jdbc:postgresql://18.213.58.38:5432/wikode"
+    url: "jdbc:postgresql://149.100.154.151:5432/wikode"
     username: "postgres"
-    password: "amycredito.123"
+    password: "890922"
     driver-class-name: org.postgresql.Driver
   jpa:
     properties:

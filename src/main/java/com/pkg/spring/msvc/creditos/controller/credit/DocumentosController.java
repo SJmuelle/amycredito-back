@@ -21,10 +21,12 @@ public class DocumentosController {
     public DocumentosController(ArchivoSolicitudService service) {
         this.service = service;
     }
+
     @GetMapping(Constants.App.VERSION + "/all-credito/{linea}/{nroCredito}")
     private ResponseEntity<RespuestasDto> getAllDocumentoCredito(@PathVariable("linea") Long lineaNegocio,@PathVariable("nroCredito") Long numeroCredito){
         return service.getAllNumeroCredito(lineaNegocio, numeroCredito);
     }
+
     @PostMapping(Constants.App.VERSION + "/subir-archivo")
     private ResponseEntity<RespuestasDto> saveDocumento(@Valid @RequestBody StepDatosDocumentosDto doc,
                                                         @RequestAttribute("usuario") JwtUsuario user,

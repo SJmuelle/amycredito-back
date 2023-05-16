@@ -66,8 +66,10 @@ public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
             if (sol.isPresent()) {
                 item.setArchivoCargado("S");
                 item.setArchivoSolicitud(sol.get().getId());
+                item.setExtensionArchivo(sol.get().getExtensionArchivo());
             } else {
                 item.setArchivoCargado("N");
+                item.setExtensionArchivo("");
             }
             listaDocumento.add(item);
         });

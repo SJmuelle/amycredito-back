@@ -3,18 +3,22 @@ package com.pkg.spring.msvc.creditos.services.credit;
 import com.pkg.spring.msvc.creditos.dto.credit.*;
 import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
 import com.pkg.spring.msvc.creditos.dto.security.JwtUsuario;
+import com.pkg.spring.msvc.creditos.entity.credit.CreditExcel;
 import com.pkg.spring.msvc.creditos.entity.credit.IdClass.TerceroId;
 import com.pkg.spring.msvc.creditos.entity.credit.Referencia;
 import com.pkg.spring.msvc.creditos.entity.credit.Solicitud;
 import com.pkg.spring.msvc.creditos.entity.credit.Tercero;
 import com.pkg.spring.msvc.creditos.entity.general.Cliente;
+import com.pkg.spring.msvc.creditos.entity.general.EstadoCredito;
 import com.pkg.spring.msvc.creditos.entity.general.Generica;
 import com.pkg.spring.msvc.creditos.entity.general.LineaNegocio;
 import com.pkg.spring.msvc.creditos.interfaces.credit.FormInterfaz;
+import com.pkg.spring.msvc.creditos.repository.credit.CreditExcelRepository;
 import com.pkg.spring.msvc.creditos.repository.credit.ReferenciaRepository;
 import com.pkg.spring.msvc.creditos.repository.credit.SolicitudRepository;
 import com.pkg.spring.msvc.creditos.repository.credit.TerceroRepository;
 import com.pkg.spring.msvc.creditos.repository.general.ClienteRepository;
+import com.pkg.spring.msvc.creditos.repository.general.EstadoCreditoRepository;
 import com.pkg.spring.msvc.creditos.repository.general.GenericaRepository;
 import com.pkg.spring.msvc.creditos.util.general.Constants;
 import org.springframework.http.HttpStatus;
@@ -35,19 +39,23 @@ public class FormService implements FormInterfaz {
     private final TerceroRepository repositoryTercero;
     private final ReferenciaRepository repositoryReferencia;
     private final PlanPagoService planPagoService;
-
     private final GenericaRepository genericaRepository;
+    private final EstadoCreditoRepository estadoCreditoRepository;
+    private final CreditExcelRepository creditExcelRepository;
+
 
     public FormService(ClienteRepository repository,
                        SolicitudRepository repositorySolicitud,
                        TerceroRepository repositoryTercero,
-                       ReferenciaRepository repositoryReferencia, PlanPagoService planPagoService, GenericaRepository genericaRepository) {
+                       ReferenciaRepository repositoryReferencia, PlanPagoService planPagoService, GenericaRepository genericaRepository, EstadoCreditoRepository estadoCreditoRepository, CreditExcelRepository creditExcelRepository) {
         this.repositoryCliente = repository;
         this.repositorySolicitud = repositorySolicitud;
         this.repositoryTercero = repositoryTercero;
         this.repositoryReferencia = repositoryReferencia;
         this.planPagoService = planPagoService;
         this.genericaRepository = genericaRepository;
+        this.estadoCreditoRepository = estadoCreditoRepository;
+        this.creditExcelRepository = creditExcelRepository;
     }
 
     @Override
@@ -778,12 +786,15 @@ public class FormService implements FormInterfaz {
             Cliente clienteBD;
             Optional<Cliente> optional = repositoryCliente.findById(e.getIdentificacion());
             clienteBD = optional.orElseGet(Cliente::new);
+            Optional<EstadoCredito> optionalEstado = estadoCreditoRepository.findById(e.getEstadoCredito());
+            EstadoCredito estadoCredito = optionalEstado.orElseGet(EstadoCredito::new);
 
             listaCredito.add(InfoCreditos.builder()
                     .numeroSolicitud(e.getNumeroCredito())
                     .identificacion(e.getIdentificacion())
                     .nombreCompleto(clienteBD.getNombreCompleto())
                     .estadoCredito(e.getEstadoCredito())
+                    .nombreEstadoCredito(estadoCredito.getNombre())
                     .plazo(e.getPlazo())
                     .valorSolicitado(e.getValorSolicitado().intValue())
                     .valorCuota(e.getValorCuota().intValue())
@@ -824,11 +835,15 @@ public class FormService implements FormInterfaz {
             Optional<Cliente> optional = repositoryCliente.findById(e.getIdentificacion());
             clienteBD = optional.orElseGet(Cliente::new);
 
+            Optional<EstadoCredito> optionalEstado = estadoCreditoRepository.findById(e.getEstadoCredito());
+            EstadoCredito estadoCredito = optionalEstado.orElseGet(EstadoCredito::new);
+
             listaCredito.add(InfoCreditos.builder()
                     .numeroSolicitud(e.getNumeroCredito())
                     .identificacion(e.getIdentificacion())
                     .nombreCompleto(clienteBD.getNombreCompleto())
                     .estadoCredito(e.getEstadoCredito())
+                    .nombreEstadoCredito(estadoCredito.getNombre())
                     .plazo(e.getPlazo())
                     .valorSolicitado(e.getValorSolicitado().intValue())
                     .valorCuota(e.getValorCuota().intValue())
@@ -998,6 +1013,29 @@ public class FormService implements FormInterfaz {
                 .validate(true)
                 .status(HttpStatus.OK.value())
                 .msg("Credido desembolsado")
+                .build();
+        return ResponseEntity.ok(response);
+    }
+
+    @Override
+    public ResponseEntity<RespuestasDto> getAllCreditosExcel() {
+        RespuestasDto response;
+        List<ICreditExcel> creditExcelList = creditExcelRepository.obtenerCreditosExcel();
+
+        if (creditExcelList.isEmpty()) {
+            response = RespuestasDto.builder()
+                    .validate(false)
+                    .status(HttpStatus.BAD_REQUEST.value())
+                    .msg(Constants.Msg.NOT_FOUND)
+                    .build();
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+        }
+
+        response = RespuestasDto.builder()
+                .validate(true)
+                .status(HttpStatus.OK.value())
+                .msg(Constants.Msg.GET_INFO)
+                .data(creditExcelList)
                 .build();
         return ResponseEntity.ok(response);
     }

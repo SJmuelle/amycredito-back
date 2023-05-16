@@ -37,6 +37,8 @@ public class InfoCreditos {
     private String nombreCompleto;
     @JsonProperty("estadoCredito")
     private String estadoCredito;
+    @JsonProperty("nombreEstadoCredito")
+    private String nombreEstadoCredito;
     @JsonProperty("plazo")
     private Integer plazo;
     @JsonProperty("valorSolicitado")

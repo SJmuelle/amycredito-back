@@ -188,4 +188,8 @@ public class FormController {
         return service.desembolso(creditos,user);
     }
 
+    @GetMapping(Constants.App.VERSION + "/creditos-excel-all")
+    private ResponseEntity<RespuestasDto> obtenerInfCreditosExcel(@RequestAttribute("usuario") JwtUsuario user){
+        return service.getAllCreditosExcel();
+    }
 }

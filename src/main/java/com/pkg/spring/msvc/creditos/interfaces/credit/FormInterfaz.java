@@ -24,6 +24,6 @@ public interface FormInterfaz {
     ResponseEntity<RespuestasDto> getAllByCreditosPendienteDeseembolso();
     ResponseEntity<RespuestasDto> terminarProcesoForm(Long numeroCredito, JwtUsuario user);
     ResponseEntity<RespuestasDto> desembolso(InfoCreditos creditos, JwtUsuario user);
-
+    ResponseEntity<RespuestasDto> getAllCreditosExcel();
 
 }

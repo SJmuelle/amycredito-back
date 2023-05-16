@@ -42,4 +42,6 @@ public class InfoDocumentosSolicitudDto {
     private String archivoCargado;
     @JsonProperty("archivoSolicitudId")
     private Long archivoSolicitud;
+    @JsonProperty("extensionArchivo")
+    private String extensionArchivo;
 }
