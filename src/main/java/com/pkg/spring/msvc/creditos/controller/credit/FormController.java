@@ -192,4 +192,15 @@ public class FormController {
     private ResponseEntity<RespuestasDto> obtenerInfCreditosExcel(@RequestAttribute("usuario") JwtUsuario user){
         return service.getAllCreditosExcel();
     }
+    @PostMapping(Constants.App.VERSION + "/abono-credito-excel")
+    private ResponseEntity<RespuestasDto> abonoExcel(@Valid @RequestBody DatosAbonoExcel creditos,
+                                                     @RequestAttribute("usuario") JwtUsuario user){
+        return service.abonoExcel(creditos,user);
+    }
+
+    @GetMapping(Constants.App.VERSION + "/historico-abono-excel-all/{id}")
+    private ResponseEntity<RespuestasDto> obtenerInfHistoricoCreditosExcel(@Valid @PathVariable("id") Long numeroCredito,
+                                                                  @RequestAttribute("usuario") JwtUsuario user){
+        return service.getHistoricoAbonosByCredito(numeroCredito,user);
+    }
 }

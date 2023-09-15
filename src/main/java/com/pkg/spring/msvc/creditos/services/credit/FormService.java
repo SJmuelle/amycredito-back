@@ -3,20 +3,14 @@ package com.pkg.spring.msvc.creditos.services.credit;
 import com.pkg.spring.msvc.creditos.dto.credit.*;
 import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
 import com.pkg.spring.msvc.creditos.dto.security.JwtUsuario;
-import com.pkg.spring.msvc.creditos.entity.credit.CreditExcel;
+import com.pkg.spring.msvc.creditos.entity.credit.*;
 import com.pkg.spring.msvc.creditos.entity.credit.IdClass.TerceroId;
-import com.pkg.spring.msvc.creditos.entity.credit.Referencia;
-import com.pkg.spring.msvc.creditos.entity.credit.Solicitud;
-import com.pkg.spring.msvc.creditos.entity.credit.Tercero;
 import com.pkg.spring.msvc.creditos.entity.general.Cliente;
 import com.pkg.spring.msvc.creditos.entity.general.EstadoCredito;
 import com.pkg.spring.msvc.creditos.entity.general.Generica;
 import com.pkg.spring.msvc.creditos.entity.general.LineaNegocio;
 import com.pkg.spring.msvc.creditos.interfaces.credit.FormInterfaz;
-import com.pkg.spring.msvc.creditos.repository.credit.CreditExcelRepository;
-import com.pkg.spring.msvc.creditos.repository.credit.ReferenciaRepository;
-import com.pkg.spring.msvc.creditos.repository.credit.SolicitudRepository;
-import com.pkg.spring.msvc.creditos.repository.credit.TerceroRepository;
+import com.pkg.spring.msvc.creditos.repository.credit.*;
 import com.pkg.spring.msvc.creditos.repository.general.ClienteRepository;
 import com.pkg.spring.msvc.creditos.repository.general.EstadoCreditoRepository;
 import com.pkg.spring.msvc.creditos.repository.general.GenericaRepository;
@@ -42,12 +36,13 @@ public class FormService implements FormInterfaz {
     private final GenericaRepository genericaRepository;
     private final EstadoCreditoRepository estadoCreditoRepository;
     private final CreditExcelRepository creditExcelRepository;
+    private final HistoricoAbonoExcelRepository historicoAbonoExcelRepository;
 
 
     public FormService(ClienteRepository repository,
                        SolicitudRepository repositorySolicitud,
                        TerceroRepository repositoryTercero,
-                       ReferenciaRepository repositoryReferencia, PlanPagoService planPagoService, GenericaRepository genericaRepository, EstadoCreditoRepository estadoCreditoRepository, CreditExcelRepository creditExcelRepository) {
+                       ReferenciaRepository repositoryReferencia, PlanPagoService planPagoService, GenericaRepository genericaRepository, EstadoCreditoRepository estadoCreditoRepository, CreditExcelRepository creditExcelRepository, HistoricoAbonoExcelRepository historicoAbonoExcelRepository) {
         this.repositoryCliente = repository;
         this.repositorySolicitud = repositorySolicitud;
         this.repositoryTercero = repositoryTercero;
@@ -56,6 +51,7 @@ public class FormService implements FormInterfaz {
         this.genericaRepository = genericaRepository;
         this.estadoCreditoRepository = estadoCreditoRepository;
         this.creditExcelRepository = creditExcelRepository;
+        this.historicoAbonoExcelRepository = historicoAbonoExcelRepository;
     }
 
     @Override
@@ -1036,6 +1032,72 @@ public class FormService implements FormInterfaz {
                 .status(HttpStatus.OK.value())
                 .msg(Constants.Msg.GET_INFO)
                 .data(creditExcelList)
+                .build();
+        return ResponseEntity.ok(response);
+    }
+
+    @Override
+    public ResponseEntity<RespuestasDto> abonoExcel(DatosAbonoExcel creditos, JwtUsuario user) {
+        RespuestasDto response;
+        Optional<CreditExcel> opCredito = creditExcelRepository.findById(creditos.getNumeroSolicitud());
+
+        if (opCredito.isEmpty()) {
+            response = RespuestasDto.builder()
+                    .validate(false)
+                    .status(HttpStatus.BAD_REQUEST.value())
+                    .msg(Constants.Msg.NOT_FOUND)
+                    .build();
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+        }
+        CreditExcel  creditExcel = opCredito.get();
+        Double valorAbono =  creditExcel.getValorAbono() + creditos.getValorAbono();
+        Double valorSaldo =  creditExcel.getValorTotal() - valorAbono;
+        creditExcel.setValorAbono(valorAbono);
+        creditExcel.setValorSaldo(valorSaldo);
+        creditExcel.setObservacion(creditos.getObservacion());
+
+        creditExcelRepository.save(creditExcel);
+
+
+        HistoricoAbonoExcel historicoAbonoExcel = new HistoricoAbonoExcel();
+        historicoAbonoExcel.setNumeroCredito(creditos.getNumeroSolicitud());
+        historicoAbonoExcel.setValorTotal(creditExcel.getValorTotal());
+        historicoAbonoExcel.setValorAbono(creditos.getValorAbono());
+        historicoAbonoExcel.setValorTotalAbono(valorAbono);
+        historicoAbonoExcel.setValorTotalAbono(creditExcel.getValorSaldo());
+        historicoAbonoExcel.setValorTotalAbono(valorSaldo);
+        historicoAbonoExcel.setObservacion(creditos.getObservacion());
+        historicoAbonoExcelRepository.save(historicoAbonoExcel);
+
+
+        response = RespuestasDto.builder()
+                .validate(true)
+                .status(HttpStatus.OK.value())
+                .msg(Constants.Msg.PROCESS_FINISHED)
+                .data(historicoAbonoExcel)
+                .build();
+        return ResponseEntity.ok(response);
+    }
+
+    @Override
+    public ResponseEntity<RespuestasDto> getHistoricoAbonosByCredito(Long numeroCredito, JwtUsuario user) {
+        RespuestasDto response;
+        Optional<List<HistoricoAbonoExcel>> opHist = historicoAbonoExcelRepository.findByNumeroCredito(numeroCredito);
+
+        if (opHist.isEmpty()) {
+            response = RespuestasDto.builder()
+                    .validate(false)
+                    .status(HttpStatus.BAD_REQUEST.value())
+                    .msg(Constants.Msg.NOT_FOUND)
+                    .build();
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+        }
+
+        response = RespuestasDto.builder()
+                .validate(true)
+                .status(HttpStatus.OK.value())
+                .msg(Constants.Msg.GET_INFO)
+                .data(opHist.get())
                 .build();
         return ResponseEntity.ok(response);
     }
