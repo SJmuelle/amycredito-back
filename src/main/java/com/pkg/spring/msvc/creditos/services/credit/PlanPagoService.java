@@ -237,35 +237,36 @@ public class PlanPagoService  implements PlanPagoInterfaz {
                     .msg(Constants.Msg.NOT_FOUND)
                     .build();
         }
-        PlanPago planPagoDB = optionalPlanPago.get();
 
-        var optionalDetalle = detallePlanPagoRepository.findByPlanPagoIdAndEstadoReg(planPagoDB.getPlanPagoId(),
-                                                               Constants.EstadoReg.REG_ACTIVO);
-        if (optionalDetalle.isEmpty()) {
-            return RespuestasDto.builder()
-                    .validate(false)
-                    .status(HttpStatus.NOT_FOUND.value())
-                    .msg(Constants.Msg.NOT_FOUND)
-                    .build();
+        for(PlanPago planPagoDB : optionalPlanPago.get()) {
+
+            var optionalDetalle = detallePlanPagoRepository.findByPlanPagoIdAndEstadoReg(planPagoDB.getPlanPagoId(),
+                    Constants.EstadoReg.REG_ACTIVO);
+            if (optionalDetalle.isEmpty()) {
+                return RespuestasDto.builder()
+                        .validate(false)
+                        .status(HttpStatus.NOT_FOUND.value())
+                        .msg(Constants.Msg.NOT_FOUND)
+                        .build();
+            }
+
+            optionalDetalle.get().forEach(e -> {
+                e.setEstadoReg(Constants.EstadoReg.REG_INACTIVO);
+                e.setUsuarioActualizacion(user.getId());
+                e.setFechaActualizacion(LocalDateTime.now());
+                detallePlanPagoRepository.save(e);
+
+            });
+
+            planPagoDB.setEstadoReg(Constants.EstadoReg.REG_INACTIVO);
+            planPagoDB.setUsuarioActualizacion(user.getId());
+            planPagoDB.setFechaActualizacion(LocalDateTime.now());
         }
-
-        optionalDetalle.get().forEach(e->{
-            e.setEstadoReg(Constants.EstadoReg.REG_INACTIVO);
-            e.setUsuarioActualizacion(user.getId());
-            e.setFechaActualizacion(LocalDateTime.now());
-            detallePlanPagoRepository.save(e);
-
-        });
-
-        planPagoDB.setEstadoReg(Constants.EstadoReg.REG_INACTIVO);
-        planPagoDB.setUsuarioActualizacion(user.getId());
-        planPagoDB.setFechaActualizacion(LocalDateTime.now());
 
         RespuestasDto response = RespuestasDto.builder()
                                                 .validate(true)
                                                 .status(HttpStatus.OK.value())
-                                                .msg(Constants.Msg.GET_INFO)
-                                                .data(planPagoDB).build();
+                                                .msg(Constants.Msg.GET_INFO).build();
         return response;
     }
 

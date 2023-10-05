@@ -10,5 +10,5 @@ import java.util.Optional;
 
 @Repository
 public interface PlanPagoRepository extends JpaRepository<PlanPago,Long> {
-    Optional<PlanPago> findByNumeroCreditoAndEstadoReg(Long numeroCredito, String estadoReg);
+    Optional<List<PlanPago>> findByNumeroCreditoAndEstadoReg(Long numeroCredito, String estadoReg);
 }
