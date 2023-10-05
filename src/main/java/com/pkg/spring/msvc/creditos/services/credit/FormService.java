@@ -1054,7 +1054,7 @@ public class FormService implements FormInterfaz {
         Double valorSaldo =  creditExcel.getValorTotal() - valorAbono;
         creditExcel.setValorAbono(valorAbono);
         creditExcel.setValorSaldo(valorSaldo);
-        creditExcel.setObservacion(creditos.getObservacion());
+        creditExcel.setObservacion(creditExcel.getObservacion()+" - "+creditos.getObservacion());
 
         creditExcelRepository.save(creditExcel);
 
@@ -1098,6 +1098,34 @@ public class FormService implements FormInterfaz {
                 .status(HttpStatus.OK.value())
                 .msg(Constants.Msg.GET_INFO)
                 .data(opHist.get())
+                .build();
+        return ResponseEntity.ok(response);
+    }
+
+    @Override
+    public ResponseEntity<RespuestasDto> cambioEstadoCredito(CambioEstadoCreditoDto request, JwtUsuario user) {
+        RespuestasDto response;
+
+        var optionalSolicitud = repositorySolicitud.findById(request.getNumeroSolicitud());
+
+        if (optionalSolicitud.isEmpty()) {
+            response = RespuestasDto.builder()
+                    .validate(false)
+                    .status(HttpStatus.BAD_REQUEST.value())
+                    .msg("No se encontro la solicitud ingresada")
+                    .build();
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+        }
+        Solicitud credito = optionalSolicitud.get();
+        credito.setEstadoCredito(request.getEstadoCredito());
+        credito.setMotivoRechazo(request.getMotivoRechazo());
+        repositorySolicitud.save(credito);
+
+        response = RespuestasDto.builder()
+                .validate(true)
+                .status(HttpStatus.OK.value())
+                .msg(Constants.Msg.PROCESS_FINISHED)
+                .data(credito)
                 .build();
         return ResponseEntity.ok(response);
     }

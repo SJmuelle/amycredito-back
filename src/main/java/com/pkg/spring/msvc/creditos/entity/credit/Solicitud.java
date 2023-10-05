@@ -73,5 +73,7 @@ public class Solicitud {
     private Integer diaDePago;
     @Column(name = "tipo_simulacion")
     private String tipoSimulacion;
+    @Column(name = "motivo_rechazo")
+    private String motivoRechazo;
 
 }

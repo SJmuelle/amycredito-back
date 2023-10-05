@@ -203,4 +203,10 @@ public class FormController {
                                                                   @RequestAttribute("usuario") JwtUsuario user){
         return service.getHistoricoAbonosByCredito(numeroCredito,user);
     }
+
+    @PostMapping(Constants.App.VERSION + "/cambio-estado-credito")
+    private ResponseEntity<RespuestasDto> cambioExcel(@Valid @RequestBody CambioEstadoCreditoDto request,
+                                                     @RequestAttribute("usuario") JwtUsuario user){
+        return service.cambioEstadoCredito(request,user);
+    }
 }

@@ -102,12 +102,7 @@ public class PlanPagoService  implements PlanPagoInterfaz {
         }
 
         try {
-            response = getAnularPlanPago( item.getNumeroSolicitud(), user);
-            if (!response.getValidate()){
-                return  ResponseEntity
-                        .status(HttpStatus.NOT_FOUND)
-                        .body(response);
-            }
+            getAnularPlanPago( item.getNumeroSolicitud(), user);
             lista = generarPlanPago(item,user);
 
         } catch (IOException e) {

@@ -31,6 +31,7 @@ public class MsvcCreditosApplication extends SpringBootServletInitializer {
 		http.cors().and().csrf().disable()
 				.authorizeHttpRequests(authorize -> authorize
 						.requestMatchers(HttpMethod.POST,"/auth/v1/**").permitAll()
+						.requestMatchers(HttpMethod.POST,"/auth/v1/***").permitAll()
 					//	.requestMatchers(HttpMethod.GET,"/generic/v1/**").permitAll()
 					//	.requestMatchers(HttpMethod.GET,"/cliente/v1/**").permitAll()
 					//	.requestMatchers(HttpMethod.GET,"/ciudad/v1/**").permitAll()

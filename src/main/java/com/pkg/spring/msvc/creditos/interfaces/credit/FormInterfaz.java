@@ -27,5 +27,6 @@ public interface FormInterfaz {
     ResponseEntity<RespuestasDto> getAllCreditosExcel();
     ResponseEntity<RespuestasDto> abonoExcel(DatosAbonoExcel creditos, JwtUsuario user);
     ResponseEntity<RespuestasDto> getHistoricoAbonosByCredito(Long numeroCredito, JwtUsuario user);
+    ResponseEntity<RespuestasDto> cambioEstadoCredito(CambioEstadoCreditoDto request, JwtUsuario user);
 
 }
