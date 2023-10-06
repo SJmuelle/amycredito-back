@@ -9,45 +9,53 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface DetallePlanPagoRepository extends JpaRepository<DetallePlanPago,Long> {
+public interface DetallePlanPagoRepository extends JpaRepository<DetallePlanPago, Long> {
 
     Optional<List<DetallePlanPago>> findByNumeroCreditoAndEstadoReg(Long numeroCredito,
                                                                     String estadoReg);
 
     Optional<List<DetallePlanPago>> findByPlanPagoIdAndEstadoReg(Long planPagoId,
                                                                  String estadoReg);
+
     Optional<DetallePlanPago> findByNumeroCreditoAndItemAndEstadoReg(Long numeroCredito,
-                                                                     int item,
+                                                                     Long item,
                                                                      String estadoReg);
 
+    Optional<DetallePlanPago> findByNumeroCreditoAndPlanPagoIdAndDetallePlanPagoIdAndEstadoReg(Long numeroCredito,
+                                                                                               Long planPagoId,
+                                                                                               Long detallePlanPagoId,
+                                                                                               String estadoReg);
+
     @Query(value = """
-                SELECT  detalle_plan_pago_id, cuota_manejo, estado_cuota, 
-                        estado_registro,fecha_actualizacion, fecha_creacion, 
-                        fecha_pago, fecha_pago_cuota,nro_plan_pago, linea_negocio_id, 
-                        nro_credito, saldo_capital,saldo_final, saldo_inicial, 
-                        usuario_actualizacion, usuario_creacion,valor_abono_cuota,
-                        valor_cuota, valor_interes, valor_saldo_cuota, 
-                        valor_seguro, plan_pago_id
-                  FROM SOL_DETALLE_PLAN_PAGOS  
-                 WHERE NRO_CREDITO = :idNumeroCredito 
-                   AND ESTADO_REGISTRO ='A'  
-                   AND ESTADO_CUOTA != 'PT'
-                   AND VALOR_SALDO_CUOTA > 0""",nativeQuery = true)
+            SELECT  detalle_plan_pago_id, cuota_manejo, estado_cuota, 
+                    estado_registro,fecha_actualizacion, fecha_creacion, 
+                    fecha_pago, fecha_pago_cuota,nro_plan_pago, linea_negocio_id, 
+                    nro_credito, saldo_capital,saldo_final, saldo_inicial, 
+                    usuario_actualizacion, usuario_creacion,valor_abono_cuota,
+                    valor_cuota, valor_interes, valor_saldo_cuota, 
+                    valor_seguro, plan_pago_id
+              FROM SOL_DETALLE_PLAN_PAGOS  
+             WHERE NRO_CREDITO = :idNumeroCredito 
+               AND ESTADO_REGISTRO ='A'  
+               AND ESTADO_CUOTA != 'PT'
+               AND VALOR_SALDO_CUOTA > 0""", nativeQuery = true)
     Optional<List<DetallePlanPago>> findByDetallePlandePago(Long idNumeroCredito);
+
     @Query(value = """
-                SELECT  detalle_plan_pago_id, cuota_manejo, estado_cuota, 
-                        estado_registro,fecha_actualizacion, fecha_creacion, 
-                        fecha_pago, fecha_pago_cuota,nro_plan_pago, linea_negocio_id, 
-                        nro_credito, saldo_capital,saldo_final, saldo_inicial, 
-                        usuario_actualizacion, usuario_creacion,valor_abono_cuota,
-                        valor_cuota, valor_interes, valor_saldo_cuota, 
-                        valor_seguro, plan_pago_id
-                  FROM SOL_DETALLE_PLAN_PAGOS  
-                 WHERE PLAN_PAGO_ID = :idNumero 
-                   AND ESTADO_REGISTRO ='A' 
-                   AND ESTADO_CUOTA != 'PT'
-                   AND VALOR_SALDO_CUOTA > 0""",nativeQuery = true)
+            SELECT  detalle_plan_pago_id, cuota_manejo, estado_cuota, 
+                    estado_registro,fecha_actualizacion, fecha_creacion, 
+                    fecha_pago, fecha_pago_cuota,nro_plan_pago, linea_negocio_id, 
+                    nro_credito, saldo_capital,saldo_final, saldo_inicial, 
+                    usuario_actualizacion, usuario_creacion,valor_abono_cuota,
+                    valor_cuota, valor_interes, valor_saldo_cuota, 
+                    valor_seguro, plan_pago_id
+              FROM SOL_DETALLE_PLAN_PAGOS  
+             WHERE PLAN_PAGO_ID = :idNumero 
+               AND ESTADO_REGISTRO ='A' 
+               AND ESTADO_CUOTA != 'PT'
+               AND VALOR_SALDO_CUOTA > 0""", nativeQuery = true)
     Optional<List<DetallePlanPago>> findByDetallePlandePagoId(Long idNumero);
+
     @Query(value = """ 
             SELECT DETALLE_PLAN_PAGO_ID, CUOTA_MANEJO, ESTADO_CUOTA,
             	   ESTADO_REGISTRO,FECHA_ACTUALIZACION, FECHA_CREACION,
@@ -60,6 +68,6 @@ public interface DetallePlanPagoRepository extends JpaRepository<DetallePlanPago
              WHERE ESTADO_REGISTRO ='A'
                AND ESTADO_CUOTA  NOT IN ('PT','MO')
                AND VALOR_SALDO_CUOTA > 0
-               AND FECHA_PAGO::::DATE < NOW()::::DATE """,nativeQuery = true)
+               AND FECHA_PAGO::::DATE < NOW()::::DATE """, nativeQuery = true)
     Optional<List<DetallePlanPago>> findByCoutaMora();
 }

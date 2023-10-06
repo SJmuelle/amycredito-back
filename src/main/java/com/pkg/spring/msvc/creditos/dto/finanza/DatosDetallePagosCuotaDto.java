@@ -17,7 +17,7 @@ import lombok.Setter;
 @Builder
 public class DatosDetallePagosCuotaDto {
     @JsonProperty("numeroItemPlanPago")
-    private int numeroItemPlanPago;
+    private Long numeroItemPlanPago;
     @JsonProperty("valorPago")
     private Double valorPago;
 }
