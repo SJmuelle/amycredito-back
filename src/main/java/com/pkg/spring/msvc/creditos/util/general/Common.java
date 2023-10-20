@@ -111,4 +111,11 @@ public class Common {
         mimeTypeMap.put("pgp", "data:application/octet-stream");
         return mimeTypeMap.containsKey(fileType);
     }
+    public static double potencia(double valor1, double valor2){
+        double result =1;
+        for (int i=1; i <= valor2; i++){
+            result = result * valor1;
+        }
+        return result;
+    }
 }

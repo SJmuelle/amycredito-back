@@ -10,5 +10,8 @@ import java.util.Optional;
 @Repository
 public interface ReferenciaRepository extends JpaRepository<Referencia,Long> {
     Optional<List<Referencia>> findByNumeroSolicitudAndEstado(Long numeroSolicitud, String estado);
+    Optional<List<Referencia>> findByNumeroSolicitudAndTipoTerceroAndEstado(Long numeroSolicitud,
+                                                                            String tipoTercero,
+                                                                            String estado);
     Optional<Referencia> findByNumeroSolicitudAndIdRerefencia(Long numeroSolicitud, Long idRerefencia);
 }

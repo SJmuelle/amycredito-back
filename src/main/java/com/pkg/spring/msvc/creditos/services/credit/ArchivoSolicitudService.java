@@ -53,6 +53,7 @@ public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
         optional.stream().forEach((val) -> {
             var item = InfoDocumentosSolicitudDto.builder()
                     .numeroSolicitud(numeroCredito)
+                    .tipoTercero(val.getTipoTercero())
                     .nombreArchivo(val.getDescripcion())
                     .archivoDigital(val.getId())
                     .cartegoriaDigital(val.getCategoriaArchivo())
@@ -155,6 +156,7 @@ public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
         var archivoSol = ArchivoSolicitud.builder()
                 .lineaNegocio(item.getLineaNegocio())
                 .numeroCredito(item.getNumeroSolicitud())
+                .tipoTercero(item.getTipoTercero())
                 .archivoDigital(archivoDB.getId())
                 .extensionArchivo(item.getExtensionArchivo())
                 .rutaBase(rutaBase)

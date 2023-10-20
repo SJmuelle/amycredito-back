@@ -12,6 +12,7 @@ import lombok.Setter;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonPropertyOrder({
         "numeroSolicitud",
+        "tipoTercero",
         "lineaNegocioId",
         "archivoDigitalId",
         "cartegoriaDigitalId",
@@ -28,6 +29,12 @@ public class StepDatosDocumentosDto {
     @NotNull(message = "Debe ingresar la linea de negocio")
     @JsonProperty("lineaNegocioId")
     private Long lineaNegocio;
+
+    @NotEmpty(message = "El tipo tercero no pueder estar vacio")
+    @NotNull(message = "Debe ingresar el  tipo tercero ")
+    @JsonProperty("tipoTercero")
+    private String tipoTercero;
+
     @NotNull(message = "Debe ingresar el numero del archivo digital")
     @JsonProperty("archivoDigitalId")
     private Long archivoDigital;

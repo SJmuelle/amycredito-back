@@ -12,6 +12,7 @@ import lombok.Setter;
 @JsonPropertyOrder({
         "numeroSolicitud",
         "lineaNegocioId",
+        "tipoTercero",
         "archivoDigitalId",
         "cartegoriaDigitalId",
         "nombreArchivo",
@@ -28,6 +29,8 @@ public class InfoDocumentosSolicitudDto {
     private Long numeroSolicitud;
     @JsonProperty("lineaNegocioId")
     private Long lineaNegocio;
+    @JsonProperty("tipoTercero")
+    private String tipoTercero;
     @JsonProperty("archivoDigitalId")
     private Long archivoDigital;
     @JsonProperty("cartegoriaDigitalId")

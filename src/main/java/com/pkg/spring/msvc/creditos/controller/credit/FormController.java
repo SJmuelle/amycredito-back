@@ -144,6 +144,10 @@ public class FormController {
     private ResponseEntity<RespuestasDto> getReferencia(@Valid @PathVariable("id") Long numeroCredito){
         return service.getReferencia(numeroCredito);
     }
+    @GetMapping(Constants.App.VERSION + "/get-referencia-tipo/{tipo}/{id}")
+    private ResponseEntity<RespuestasDto> getReferenciaTipo(@Valid @PathVariable("tipo") String tipo, @PathVariable("id") Long numeroCredito){
+        return service.getReferenciaTipo(numeroCredito,tipo);
+    }
 
     @GetMapping(Constants.App.VERSION + "/aunlar-referencia/{id}/{refe}")
     private ResponseEntity<RespuestasDto> aunlarReferencia(@Valid @PathVariable("id") Long numeroCredito,
@@ -209,4 +213,19 @@ public class FormController {
                                                      @RequestAttribute("usuario") JwtUsuario user){
         return service.cambioEstadoCredito(request,user);
     }
+
+    @PostMapping(value=Constants.App.VERSION + "/datos-codeudor", consumes = {MediaType.APPLICATION_JSON_VALUE},
+            produces = {MediaType.APPLICATION_JSON_VALUE})
+    private ResponseEntity<RespuestasDto> datosCodeudor(@Valid @RequestBody StepDatosCodeudorDto datosCodeudor,
+                                                       @RequestAttribute("usuario") JwtUsuario user,
+                                                       BindingResult result){
+        if (result.hasErrors()){
+            var validate = Common.jsonToValidate(result);
+            if(!validate.getValidate()) {
+                return ResponseEntity.badRequest().body(validate);
+            }
+        }
+        return service.stepDatosCodeudor(datosCodeudor,user);
+    }
+
 }

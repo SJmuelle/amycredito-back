@@ -16,6 +16,7 @@ public interface FormInterfaz {
     ResponseEntity<RespuestasDto>  stepDatosFormaDePago (StepDatosFormaDePagoDto step, JwtUsuario user);
     ResponseEntity<RespuestasDto>  stepDatosReferencia (StepDatosReferenciaDto step, Optional<Long> optionalId, JwtUsuario user);
     ResponseEntity<RespuestasDto> getReferencia(Long numeroCredito);
+    ResponseEntity<RespuestasDto> getReferenciaTipo(Long numeroCredito, String tipo);
     ResponseEntity<RespuestasDto> anularReferencia(Long numeroCredito,Long idReferencia, JwtUsuario user);
     ResponseEntity<RespuestasDto> eliminarReferencia(Long numeroCredito,Long idReferencia, JwtUsuario user);
     ResponseEntity<RespuestasDto> getInfoStepsForm(Long numeroCredito);
@@ -28,5 +29,6 @@ public interface FormInterfaz {
     ResponseEntity<RespuestasDto> abonoExcel(DatosAbonoExcel creditos, JwtUsuario user);
     ResponseEntity<RespuestasDto> getHistoricoAbonosByCredito(Long numeroCredito, JwtUsuario user);
     ResponseEntity<RespuestasDto> cambioEstadoCredito(CambioEstadoCreditoDto request, JwtUsuario user);
+    ResponseEntity<RespuestasDto> stepDatosCodeudor(StepDatosCodeudorDto request, JwtUsuario user);
 
 }

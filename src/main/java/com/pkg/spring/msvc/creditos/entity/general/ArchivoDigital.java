@@ -21,6 +21,10 @@ public class ArchivoDigital {
     private Long id;
     @Column(name = "linea_negocio_id", nullable = false)
     private Long lineaNegocio;
+
+    @Column(name = "tipo_tercero", length = 20)
+    private String tipoTercero;
+
     @Column(name = "categoria_archivo_id", nullable = false)
     private Long categoriaArchivo;
     @Column(name = "archivo_digital", length = 100)

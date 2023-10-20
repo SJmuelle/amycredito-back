@@ -20,6 +20,8 @@ public class Referencia {
     @Column(name = "id_referencia")
     private Long idRerefencia;
 
+    @Column(name = "tipo_tercero", length = 20)
+    private String tipoTercero;
     @Column(name = "nro_credito")
     private Long numeroSolicitud;
 

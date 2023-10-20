@@ -474,6 +474,7 @@ public class FormService implements FormInterfaz {
         if (optionalId.isEmpty()) {
             referenciaDB = Referencia.builder()
                     .numeroSolicitud(solicitudDB.getNumeroCredito())
+                    .tipoTercero(step.getTipoTercero())
                     .identificacion(solicitudDB.getIdentificacion())
                     .primerNombre(step.getPrimerNombre())
                     .segundoNombre(step.getSegundoNombre())
@@ -501,6 +502,7 @@ public class FormService implements FormInterfaz {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
             }
             referenciaDB = optionalDB.get();
+            referenciaDB.setTipoTercero(step.getTipoTercero());
             referenciaDB.setPrimerNombre(step.getPrimerNombre());
             referenciaDB.setSegundoNombre(step.getSegundoNombre());
             referenciaDB.setPrimerApellido(step.getPrimerApellido());
@@ -539,6 +541,46 @@ public class FormService implements FormInterfaz {
 
             listReferencia.add(StepDatosReferenciaDto.builder()
                     .numeroSolicitud(numeroCredito)
+                    .tipoTercero(e.getTipoTercero())
+                    .idReferencia(e.getIdRerefencia())
+                    .celular(e.getCelular())
+                    .correoReferencia(e.getEmail())
+                    .primerNombre(e.getPrimerNombre())
+                    .segundoNombre(e.getSegundoNombre())
+                    .primerApellido(e.getPrimerApellido())
+                    .segundoApellido(e.getSegundoApellido())
+                    .parentesco(e.getParentesco())
+                    .tipoReferencia(e.getTipoReferencia())
+                    .nombreTipoReferencia(genericaDB.getDescripcion())
+                    .colorTipoReferencia(genericaDB.getData())
+                    .build());
+        }));
+
+        response = RespuestasDto.builder()
+                .status(HttpStatus.OK.value())
+                .msg("OK")
+                .data(listReferencia)
+                .build();
+
+        return ResponseEntity.ok(response);
+    }
+    @Override
+    public ResponseEntity<RespuestasDto> getReferenciaTipo(Long numeroCredito, String tipo) {
+        RespuestasDto response;
+        Optional<List<Referencia>> optionalReferencia = repositoryReferencia
+                .findByNumeroSolicitudAndTipoTerceroAndEstado(numeroCredito, tipo, Constants.EstadoReg.REG_ACTIVO);
+        List<StepDatosReferenciaDto> listReferencia = new ArrayList<>();
+        optionalReferencia.ifPresent(referencias -> referencias.forEach((e) -> {
+
+            Optional<Generica> generic = genericaRepository.findByTableAndCode(Constants.Generic.TABLE_TIPO_REFERENCIA, e.getTipoReferencia());
+            Generica genericaDB = new Generica();
+            if (generic.isPresent()) {
+                genericaDB = generic.get();
+            }
+
+            listReferencia.add(StepDatosReferenciaDto.builder()
+                    .numeroSolicitud(numeroCredito)
+                    .tipoTercero(e.getTipoTercero())
                     .idReferencia(e.getIdRerefencia())
                     .celular(e.getCelular())
                     .correoReferencia(e.getEmail())
@@ -1128,6 +1170,122 @@ public class FormService implements FormInterfaz {
                 .data(credito)
                 .build();
         return ResponseEntity.ok(response);
+    }
+
+    @Override
+    public ResponseEntity<RespuestasDto> stepDatosCodeudor(StepDatosCodeudorDto request, JwtUsuario user) {
+        Solicitud solicitudDb;
+        Tercero tercero;
+        RespuestasDto response;
+
+        var optionalSolicitud = repositorySolicitud.findById(request.getNumeroSolicitud());
+
+        if (optionalSolicitud.isEmpty()) {
+            response = RespuestasDto.builder()
+                    .validate(false)
+                    .status(HttpStatus.BAD_REQUEST.value())
+                    .msg("No se encontro la solicitud ingresada")
+                    .build();
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+        }
+        solicitudDb = optionalSolicitud.get();
+
+
+
+        // datos basico codeudor
+        Cliente clienteBD;
+        Optional<Cliente> optional = repositoryCliente.findById(request.getIdentificacion());
+        if (optional.isPresent()) {
+            clienteBD = optional.get();
+            clienteBD.setNombreCompleto(request.getPrimerNombre() + " " +
+                    (request.getSegundoNombre() != null ? request.getSegundoNombre() : "") + " " +
+                    request.getPrimerApellido() + " " +
+                    (request.getSegundoApellido() != null ? request.getSegundoApellido() : ""));
+            clienteBD.setPrimerNombre(request.getPrimerNombre());
+            clienteBD.setSegundoNombre(request.getSegundoNombre() != null ? request.getSegundoNombre() : "");
+            clienteBD.setPrimerApellido(request.getPrimerApellido());
+            clienteBD.setSegundoApellido(request.getSegundoApellido() != null ? request.getSegundoApellido() : "");
+            clienteBD.setFechaNacimiento(Timestamp.valueOf(request.getFechaNacimiento()));
+            clienteBD.setDepartamentoNacimiento(request.getDepartamentoNacimiento());
+            clienteBD.setCiudadNacimiento(request.getCiudadNacimiento());
+            clienteBD.setFechaExpedicion(Timestamp.valueOf(request.getFechaExpedicion()));
+            clienteBD.setDepartamentoExpedicion(request.getDepartamentoExpedicion());
+            clienteBD.setCiudadExpedicion(request.getCiudadExpedicion());
+            clienteBD.setUsuarioActualizacion(user.getId());
+            clienteBD.setFechaActualizacion(LocalDateTime.now());
+        } else {
+            clienteBD = Cliente.builder()
+                    .identificacion(request.getIdentificacion())
+                    .tipoDocumento("CC")
+                    .primerNombre(request.getPrimerNombre())
+                    .segundoNombre(request.getSegundoNombre() != null ? request.getSegundoNombre() : "")
+                    .primerApellido(request.getPrimerApellido())
+                    .segundoApellido(request.getSegundoApellido() != null ? request.getSegundoApellido() : "")
+                    .nombreCompleto(request.getPrimerNombre() + " " +
+                            (request.getSegundoNombre() != null ? request.getSegundoNombre() : "") + " " +
+                            request.getPrimerApellido() + " " +
+                            (request.getSegundoApellido() != null ? request.getSegundoApellido() : ""))
+                    .fechaNacimiento(Timestamp.valueOf(request.getFechaNacimiento()))
+                    .departamentoNacimiento(request.getDepartamentoNacimiento())
+                    .ciudadNacimiento(request.getCiudadNacimiento())
+                    .fechaExpedicion(Timestamp.valueOf(request.getFechaExpedicion()))
+                    .departamentoExpedicion(request.getDepartamentoExpedicion())
+                    .ciudadExpedicion(request.getCiudadExpedicion())
+                    .fechaCreacion(LocalDateTime.now())
+                    .usuarioCreacion(user.getId())
+                    .build();
+        }
+
+        repositoryCliente.save(clienteBD);
+
+        // datos tercero
+        var optionalTercero = repositoryTercero.findById(TerceroId.builder()
+                .numerCredito(solicitudDb.getNumeroCredito())
+                .identificacion(request.getIdentificacion())
+                .tipo("C")
+                .build());
+
+        if (optionalTercero.isEmpty()) {
+
+            tercero = new Tercero();
+            tercero.setNumerCredito(solicitudDb.getNumeroCredito());
+            tercero.setIdentificacion(request.getIdentificacion());
+            tercero.setTipo("C");
+            tercero.setUsuarioCreacion(user.getId());
+            tercero.setFechaCreacion(LocalDateTime.now());
+        }else{
+            tercero = optionalTercero.get();
+        }
+
+        tercero.setCorreoContacto(request.getCorreoContacto());
+        tercero.setCelularContacto(request.getCelularContacto());
+        tercero.setTelefonoContacto(request.getTelefonoContacto());
+        tercero.setDptoContacto(request.getDptoResidenciaContacto());
+        tercero.setCiudadContacto(request.getCiudadResidenciaContacto());
+        tercero.setBarrioContacto(request.getBarrioResidenciaContacto());
+        tercero.setDireccionContacto(request.getDptoResidenciaContacto());
+        tercero.setUsuarioActualizacion(user.getId());
+        tercero.setFechaActualizacion(LocalDateTime.now());
+
+        tercero.setActividadEconomica(request.getActividadEconomica());
+        tercero.setEmpresa(request.getEmpresa());
+        tercero.setTipoContrato(request.getTipoContrato());
+        tercero.setCargo(request.getCargo());
+        tercero.setSalario(Double.valueOf(request.getSalario()));
+        tercero.setDescripcionActividadEconomica(request.getDescipcionActividadEconomica());
+        tercero.setUsuarioActualizacion(user.getId());
+        tercero.setFechaActualizacion(LocalDateTime.now());
+
+        repositoryTercero.save(tercero);
+
+        response = RespuestasDto.builder()
+                .status(HttpStatus.OK.value())
+                .msg("OK")
+                .data(solicitudDb)
+                .build();
+
+        return ResponseEntity.ok(response);
+
     }
 
     private Boolean validarModificacion(Solicitud sol, Tercero ter, InfoCreditos info) {

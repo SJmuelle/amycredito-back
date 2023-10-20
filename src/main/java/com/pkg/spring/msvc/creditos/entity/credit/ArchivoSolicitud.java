@@ -22,6 +22,8 @@ public class ArchivoSolicitud {
     private Long lineaNegocio;
     @Column(name = "nro_credito")
     private Long numeroCredito;
+    @Column(name = "tipo_tercero", length = 2)
+    private String tipoTercero;
     @Column(name = "archivo_digital_id")
     private Long archivoDigital;
     @Column(name = "nombre_documento")
