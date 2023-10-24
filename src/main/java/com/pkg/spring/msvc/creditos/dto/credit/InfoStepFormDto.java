@@ -19,7 +19,8 @@ import java.util.List;
         "stepDatosReferencia",
         "stepDatosCredito",
         "stepDatosDesembolso",
-        "stepDatosFormaDePago"
+        "stepDatosFormaDePago",
+        "stepDatosCodeudor"
 })
 @Getter @Setter
 @Builder
@@ -42,6 +43,9 @@ public class InfoStepFormDto {
     public StepDatosDesembolsoDto stepDatosDesembolso;
     @JsonProperty("stepDatosCredito")
     public StepDatosFormaDePagoDto stepDatosFormaDePago;
+
+    @JsonProperty("stepDatosCodeudor")
+    public StepDatosCodeudorDto stepDatosCodeudor;
 
 
     @JsonProperty("numeroSolicitud")

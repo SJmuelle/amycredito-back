@@ -13,17 +13,30 @@ import lombok.Setter;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonPropertyOrder({
         "numeroSolicitud",
+        "identificacion",
+        "primerNombre",
+        "segundoNombre",
+        "primerApellido",
+        "segundoApellido",
+        "fechaNacimiento",
+        "departamentoNacimiento",
+        "ciudadNacimiento",
+        "fechaExpedicion",
+        "departamentoExpedicion",
+        "ciudadExpedicion",
+        "correoContacto",
+        "celularContacto",
+        "telefonoContacto",
+        "dptoResidenciaContacto",
+        "ciudadResidenciaContacto",
+        "barrioResidenciaContacto",
+        "direccionResidenciaContacto",
         "actividadEconomica",
         "empresa",
         "tipoContrato",
         "cargo",
         "salario",
-        "valorPension",
-        "motivoPensionado",
-        "valorActividad",
-        "descipcionActividadEconomica",
-        "otrosIngreso",
-        "egresos"
+        "descipcionActividadEconomica"
 })
 @Getter
 @Setter

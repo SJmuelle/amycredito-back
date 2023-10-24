@@ -302,7 +302,7 @@ public class FormService implements FormInterfaz {
         }
 
         Solicitud solicitudDB = optionalSolicitud.get();
-        solicitudDB.setStepFormulario(5);
+        solicitudDB.setStepFormulario(6);
         solicitudDB.setPlazo(step.getPlazo());
         solicitudDB.setValorSolicitado(Double.valueOf(step.getMonto()));
         solicitudDB.setMonto(Double.valueOf(step.getMonto()));
@@ -351,7 +351,7 @@ public class FormService implements FormInterfaz {
         }
         Solicitud solicitudDB = optionalSolicitud.get();
 
-        solicitudDB.setStepFormulario(6);
+        solicitudDB.setStepFormulario(7);
         solicitudDB.setUsuarioActualizacion(user.getId());
         solicitudDB.setFechaActualizacion(LocalDateTime.now());
         solicitudDB.setDiaDePago(step.getDiaDePago());
@@ -411,7 +411,7 @@ public class FormService implements FormInterfaz {
         }
 
         Solicitud solicitudDB = optionalSolicitud.get();
-        solicitudDB.setStepFormulario(7);
+        solicitudDB.setStepFormulario(8);
         solicitudDB.setEstadoCredito(Constants.EstadoCredito.PENDIENTE_DESEMBOLSO);//Documento Requeridos
         solicitudDB.setUsuarioActualizacion(user.getId());
         solicitudDB.setFechaActualizacion(LocalDateTime.now());
@@ -465,7 +465,7 @@ public class FormService implements FormInterfaz {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
         }
         Solicitud solicitudDB = optionalSolicitud.get();
-        solicitudDB.setStepFormulario(4);
+        solicitudDB.setStepFormulario(5);
         solicitudDB.setUsuarioActualizacion(user.getId());
         solicitudDB.setFechaActualizacion(LocalDateTime.now());
         repositorySolicitud.save(solicitudDB);
@@ -666,6 +666,7 @@ public class FormService implements FormInterfaz {
         StepDatosCreditoDto datosCreditoDto;
         StepDatosDesembolsoDto datosDesembolsoDto;
         StepDatosFormaDePagoDto datosFormaDePagoDto;
+        StepDatosCodeudorDto stepDatosCodeudorDto = null;
 
         var optionalSolicitud = repositorySolicitud.findById(numeroCredito);
 
@@ -785,6 +786,48 @@ public class FormService implements FormInterfaz {
                 .claveTarjeta(terceroDB.getClaveTarjeta())
                 .build();
 
+        var optionalCodeudor = repositoryTercero.findById(TerceroId.builder()
+                .numerCredito(numeroCredito)
+                .identificacion(solicitudDB.getIdentificacion())
+                .tipo("C")
+                .build());
+        if(optionalCodeudor.isPresent()){
+            Tercero codeudorDB = optionalCodeudor.get();
+
+            Optional<Cliente> optionalClienteCod = repositoryCliente.findById(codeudorDB.getIdentificacion());
+            Cliente infCodedudorDB = new Cliente();
+            if (optionalClienteCod.isPresent()) {
+                infCodedudorDB = optionalClienteCod.get();
+            }
+
+            stepDatosCodeudorDto = StepDatosCodeudorDto.builder()
+                    .identificacion(codeudorDB.getIdentificacion())
+                    .correoContacto(codeudorDB.getCorreoContacto())
+                    .celularContacto(codeudorDB.getCelularContacto())
+                    .telefonoContacto(codeudorDB.getTelefonoContacto())
+                    .dptoResidenciaContacto(codeudorDB.getDptoContacto())
+                    .ciudadResidenciaContacto(codeudorDB.getCiudadContacto())
+                    .barrioResidenciaContacto(codeudorDB.getBarrioContacto())
+                    .direccionResidenciaContacto(codeudorDB.getDireccionContacto())
+                    .actividadEconomica(codeudorDB.getActividadEconomica())
+                    .empresa(codeudorDB.getEmpresa())
+                    .tipoContrato(codeudorDB.getTipoContrato())
+                    .cargo(codeudorDB.getCargo())
+                    .salario(codeudorDB.getSalario().intValue())
+                    .descipcionActividadEconomica(codeudorDB.getDescripcionActividadEconomica())
+                    .primerNombre(infCodedudorDB.getPrimerNombre())
+                    .segundoNombre(infCodedudorDB.getSegundoNombre())
+                    .primerApellido(infCodedudorDB.getPrimerApellido())
+                    .segundoApellido(infCodedudorDB.getSegundoApellido())
+                    .fechaNacimiento(infCodedudorDB.getFechaNacimiento().toString())
+                    .fechaExpedicion(infCodedudorDB.getFechaExpedicion().toString())
+                    .departamentoNacimiento(infCodedudorDB.getDepartamentoNacimiento())
+                    .ciudadNacimiento(infCodedudorDB.getCiudadNacimiento())
+                    .departamentoExpedicion(infCodedudorDB.getDepartamentoExpedicion())
+                    .ciudadExpedicion(infCodedudorDB.getCiudadExpedicion())
+                    .build();
+        }
+
         response = RespuestasDto.builder()
                 .status(HttpStatus.OK.value())
                 .msg(Constants.Msg.GET_INFO)
@@ -798,6 +841,7 @@ public class FormService implements FormInterfaz {
                         .stepDatosCredito(datosCreditoDto)
                         .stepDatosDesembolso(datosDesembolsoDto)
                         .stepDatosFormaDePago(datosFormaDePagoDto)
+                        .stepDatosCodeudor(stepDatosCodeudorDto)
                         .build())
                 .build();
         return ResponseEntity.ok(response);
