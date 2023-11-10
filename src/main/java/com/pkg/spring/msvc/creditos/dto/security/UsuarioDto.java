@@ -53,4 +53,7 @@ public class UsuarioDto {
     @NotEmpty(message = "el tipoUsuario no debe estar vacio")
     @JsonProperty("tipoUsuario")
     private String tipoUsuario;
+
+    @JsonProperty("rolesUsuario")
+    private Long[] rolesUsuario;
 }

@@ -9,11 +9,16 @@ import com.pkg.spring.msvc.creditos.entity.general.Cliente;
 import com.pkg.spring.msvc.creditos.entity.general.EstadoCredito;
 import com.pkg.spring.msvc.creditos.entity.general.Generica;
 import com.pkg.spring.msvc.creditos.entity.general.LineaNegocio;
+import com.pkg.spring.msvc.creditos.entity.security.RolStep;
+import com.pkg.spring.msvc.creditos.entity.security.Usuario;
 import com.pkg.spring.msvc.creditos.interfaces.credit.FormInterfaz;
 import com.pkg.spring.msvc.creditos.repository.credit.*;
 import com.pkg.spring.msvc.creditos.repository.general.ClienteRepository;
 import com.pkg.spring.msvc.creditos.repository.general.EstadoCreditoRepository;
 import com.pkg.spring.msvc.creditos.repository.general.GenericaRepository;
+import com.pkg.spring.msvc.creditos.repository.security.RolStepRepository;
+import com.pkg.spring.msvc.creditos.repository.security.RolesUsuarioRepository;
+import com.pkg.spring.msvc.creditos.repository.security.UsuarioRepository;
 import com.pkg.spring.msvc.creditos.util.general.Constants;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -37,12 +42,17 @@ public class FormService implements FormInterfaz {
     private final EstadoCreditoRepository estadoCreditoRepository;
     private final CreditExcelRepository creditExcelRepository;
     private final HistoricoAbonoExcelRepository historicoAbonoExcelRepository;
+    private final UsuarioRepository usuarioRepository;
+    private final RolesUsuarioRepository rolesUsuarioRepository;
+    private final RolStepRepository rolStepRepository;
 
 
     public FormService(ClienteRepository repository,
                        SolicitudRepository repositorySolicitud,
                        TerceroRepository repositoryTercero,
-                       ReferenciaRepository repositoryReferencia, PlanPagoService planPagoService, GenericaRepository genericaRepository, EstadoCreditoRepository estadoCreditoRepository, CreditExcelRepository creditExcelRepository, HistoricoAbonoExcelRepository historicoAbonoExcelRepository) {
+                       ReferenciaRepository repositoryReferencia, PlanPagoService planPagoService, GenericaRepository genericaRepository, EstadoCreditoRepository estadoCreditoRepository, CreditExcelRepository creditExcelRepository, HistoricoAbonoExcelRepository historicoAbonoExcelRepository,
+                       UsuarioRepository usuarioRepository,
+                       RolesUsuarioRepository rolesUsuarioRepository, RolStepRepository rolStepRepository) {
         this.repositoryCliente = repository;
         this.repositorySolicitud = repositorySolicitud;
         this.repositoryTercero = repositoryTercero;
@@ -52,6 +62,9 @@ public class FormService implements FormInterfaz {
         this.estadoCreditoRepository = estadoCreditoRepository;
         this.creditExcelRepository = creditExcelRepository;
         this.historicoAbonoExcelRepository = historicoAbonoExcelRepository;
+        this.usuarioRepository = usuarioRepository;
+        this.rolesUsuarioRepository = rolesUsuarioRepository;
+        this.rolStepRepository = rolStepRepository;
     }
 
     @Override
@@ -1332,7 +1345,38 @@ public class FormService implements FormInterfaz {
 
     }
 
-    private Boolean validarModificacion(Solicitud sol, Tercero ter, InfoCreditos info) {
+    @Override
+    public ResponseEntity<RespuestasDto> flujoStep(Long stepActual, JwtUsuario user) {
+        Optional<Usuario> opUser = usuarioRepository.findById(user.getId());
+        if (opUser.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(RespuestasDto.builder()
+                    .validate(false)
+                    .status(HttpStatus.BAD_REQUEST.value())
+                    .msg("No se encontro información ingresada del usuario logeado")
+                    .build());
+        }
+        Usuario usuario = opUser.get();
+        if(!Constants.TipoUsuario.EMPLEADO.equals(usuario.getTipoUsuario())){
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(RespuestasDto.builder()
+                            .validate(false)
+                            .status(HttpStatus.BAD_REQUEST.value())
+                            .msg("El tipo de usaurio no esta autorizado para continuar con este proceso.")
+                            .build());
+        }
+        Optional<RolStep> rolStep = rolStepRepository.findByRolAndStepCreditoAndEstado(usuario.getIdentificacion(), stepActual);
+
+        RespuestasDto response = RespuestasDto.builder()
+                .status(HttpStatus.OK.value())
+                .msg("OK")
+                .data(rolStep)
+                .build();
+
+        return ResponseEntity.ok(response);
+    }
+
+    private Boolean validarModificacion(Solicitud sol,Tercero terceroDB, InfoCreditos info) {
         if (!info.getMontoAprobado().equals(sol.getMonto().intValue())) {
             return true;
         }

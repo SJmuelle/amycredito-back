@@ -7,6 +7,14 @@ public class Constants {
         public static final  int N_MONTH = 1;
 
     }
+    public static class TipoUsuario{
+        public static final  String CLIENTE = "C";
+        public static final  String EMPLEADO = "E";
+    }
+    public static class RolSteps{
+        public static final Long STEP_FLUJO_COMPLETO =1L;
+        public static final Long STEP_FLUJO_SIN_CODEDUDOR =2L;
+    }
     public static class Generic {
         public static final  String TABLE_TIPO_REFERENCIA = "TIPO-REFERENCIA";
 

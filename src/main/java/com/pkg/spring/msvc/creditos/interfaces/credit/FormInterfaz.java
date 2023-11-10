@@ -30,5 +30,6 @@ public interface FormInterfaz {
     ResponseEntity<RespuestasDto> getHistoricoAbonosByCredito(Long numeroCredito, JwtUsuario user);
     ResponseEntity<RespuestasDto> cambioEstadoCredito(CambioEstadoCreditoDto request, JwtUsuario user);
     ResponseEntity<RespuestasDto> stepDatosCodeudor(StepDatosCodeudorDto request, JwtUsuario user);
+    ResponseEntity<RespuestasDto> flujoStep(Long stepActual, JwtUsuario user);
 
 }

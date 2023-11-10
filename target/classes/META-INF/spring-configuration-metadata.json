@@ -1,0 +1,71 @@
+{
+  "groups": [
+    {
+      "name": "jwt",
+      "type": "com.pkg.spring.msvc.creditos.util.security.JwtlOProperties",
+      "sourceType": "com.pkg.spring.msvc.creditos.util.security.JwtlOProperties"
+    },
+    {
+      "name": "jwt.excluded",
+      "type": "com.pkg.spring.msvc.creditos.util.security.JwtlOProperties$Exclude",
+      "sourceType": "com.pkg.spring.msvc.creditos.util.security.JwtlOProperties",
+      "sourceMethod": "getExcluded()"
+    },
+    {
+      "name": "jwt.security",
+      "type": "com.pkg.spring.msvc.creditos.util.security.JwtlOProperties$Security",
+      "sourceType": "com.pkg.spring.msvc.creditos.util.security.JwtlOProperties",
+      "sourceMethod": "getSecurity()"
+    },
+    {
+      "name": "jwt.token",
+      "type": "com.pkg.spring.msvc.creditos.util.security.JwtlOProperties$Token",
+      "sourceType": "com.pkg.spring.msvc.creditos.util.security.JwtlOProperties",
+      "sourceMethod": "getToken()"
+    },
+    {
+      "name": "jwt.token.auth",
+      "type": "com.pkg.spring.msvc.creditos.util.security.JwtlOProperties$Auth",
+      "sourceType": "com.pkg.spring.msvc.creditos.util.security.JwtlOProperties$Token",
+      "sourceMethod": "getAuth()"
+    }
+  ],
+  "properties": [
+    {
+      "name": "jwt.excluded.path",
+      "type": "java.lang.String",
+      "sourceType": "com.pkg.spring.msvc.creditos.util.security.JwtlOProperties$Exclude"
+    },
+    {
+      "name": "jwt.issuer",
+      "type": "java.lang.String",
+      "sourceType": "com.pkg.spring.msvc.creditos.util.security.JwtlOProperties"
+    },
+    {
+      "name": "jwt.security.enabled",
+      "type": "java.lang.Boolean",
+      "sourceType": "com.pkg.spring.msvc.creditos.util.security.JwtlOProperties$Security"
+    },
+    {
+      "name": "jwt.time-zone",
+      "type": "java.lang.String",
+      "sourceType": "com.pkg.spring.msvc.creditos.util.security.JwtlOProperties"
+    },
+    {
+      "name": "jwt.token.auth.path",
+      "type": "java.lang.String",
+      "sourceType": "com.pkg.spring.msvc.creditos.util.security.JwtlOProperties$Auth"
+    },
+    {
+      "name": "jwt.token.expire-in",
+      "type": "java.lang.Integer",
+      "sourceType": "com.pkg.spring.msvc.creditos.util.security.JwtlOProperties$Token"
+    },
+    {
+      "name": "jwt.token.secret",
+      "type": "java.lang.String",
+      "sourceType": "com.pkg.spring.msvc.creditos.util.security.JwtlOProperties$Token"
+    }
+  ],
+  "hints": []
+}

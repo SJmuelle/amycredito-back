@@ -227,5 +227,10 @@ public class FormController {
         }
         return service.stepDatosCodeudor(datosCodeudor,user);
     }
+    @GetMapping(Constants.App.VERSION + "/flujo-step-x-rol/{stepActual}")
+    private ResponseEntity<RespuestasDto> obtenerFlujoStep(@Valid @PathVariable("stepActual") Long stepActual,
+                                                                           @RequestAttribute("usuario") JwtUsuario user){
+        return service.flujoStep(stepActual,user);
+    }
 
 }
