@@ -2,6 +2,7 @@ package com.pkg.spring.msvc.creditos.services.credit;
 
 import com.pkg.spring.msvc.creditos.dto.credit.*;
 import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
+import com.pkg.spring.msvc.creditos.dto.security.IStepStgAnt;
 import com.pkg.spring.msvc.creditos.dto.security.JwtUsuario;
 import com.pkg.spring.msvc.creditos.entity.credit.*;
 import com.pkg.spring.msvc.creditos.entity.credit.IdClass.TerceroId;
@@ -1362,17 +1363,33 @@ public class FormService implements FormInterfaz {
                     .body(RespuestasDto.builder()
                             .validate(false)
                             .status(HttpStatus.BAD_REQUEST.value())
-                            .msg("El tipo de usaurio no esta autorizado para continuar con este proceso.")
+                            .msg("El tipo de usuario no esta autorizado para continuar con este proceso.")
                             .build());
         }
-        Optional<RolStep> rolStep = rolStepRepository.findByRolAndStepCreditoAndEstado(usuario.getIdentificacion(), stepActual);
-
-        RespuestasDto response = RespuestasDto.builder()
-                .status(HttpStatus.OK.value())
-                .msg("OK")
-                .data(rolStep)
-                .build();
-
+        Optional<IStepStgAnt> rolStepCompleto = rolStepRepository.findByRolFlujoSinCodeudorAndStepCreditoAndEstado(usuario.getIdentificacion(), stepActual);
+        RespuestasDto response;
+        if(rolStepCompleto.isPresent()) {
+            response = RespuestasDto.builder()
+                    .status(HttpStatus.OK.value())
+                    .msg("OK")
+                    .data(rolStepCompleto.get())
+                    .build();
+        }else{
+            Optional<IStepStgAnt> rolStep = rolStepRepository.findByRolFlujoCompletoAndStepCreditoAndEstado(usuario.getIdentificacion(), stepActual);
+            if(rolStep.isEmpty()){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .body(RespuestasDto.builder()
+                                .validate(false)
+                                .status(HttpStatus.BAD_REQUEST.value())
+                                .msg("El tipo de usuario no esta autorizado con el rol de steps en el proceso.")
+                                .build());
+            }
+            response = RespuestasDto.builder()
+                    .status(HttpStatus.OK.value())
+                    .msg("OK")
+                    .data(rolStep.get())
+                    .build();
+        }
         return ResponseEntity.ok(response);
     }
 
