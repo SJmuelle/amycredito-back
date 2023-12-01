@@ -2,6 +2,7 @@ package com.pkg.spring.msvc.creditos.services.credit;
 
 import com.pkg.spring.msvc.creditos.dto.credit.DatosPagoCuotaDto;
 import com.pkg.spring.msvc.creditos.dto.credit.DatosPlanPagoDto;
+import com.pkg.spring.msvc.creditos.dto.credit.IInfoBasicoCliente;
 import com.pkg.spring.msvc.creditos.dto.credit.PlanPagoDto;
 import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
 import com.pkg.spring.msvc.creditos.dto.security.JwtUsuario;
@@ -10,6 +11,7 @@ import com.pkg.spring.msvc.creditos.entity.credit.PlanPago;
 import com.pkg.spring.msvc.creditos.interfaces.credit.PlanPagoInterfaz;
 import com.pkg.spring.msvc.creditos.repository.credit.DetallePlanPagoRepository;
 import com.pkg.spring.msvc.creditos.repository.credit.PlanPagoRepository;
+import com.pkg.spring.msvc.creditos.repository.credit.SolicitudRepository;
 import com.pkg.spring.msvc.creditos.repository.finanza.DetalleEgresoRepository;
 import com.pkg.spring.msvc.creditos.repository.general.LineaNegocioRepository;
 import com.pkg.spring.msvc.creditos.repository.general.TipoFormulaRepository;
@@ -40,16 +42,18 @@ public class PlanPagoService implements PlanPagoInterfaz {
     private final DetallePlanPagoRepository detallePlanPagoRepository;
     private final PlanPagoRepository planPagoRepository;
     private final DetalleEgresoRepository detalleEgresoRepository;
+    private final SolicitudRepository solicitudRepository;
 
     public PlanPagoService(LineaNegocioRepository lineaNegocioRepository,
                            TipoFormulaRepository tipoFormulaRepository, DateUtils dateUtils, DetallePlanPagoRepository detallePlanPagoRepository, PlanPagoRepository planPagoRepository,
-                           DetalleEgresoRepository detalleEgresoRepository) {
+                           DetalleEgresoRepository detalleEgresoRepository, SolicitudRepository solicitudRepository) {
         this.lineaNegocioRepository = lineaNegocioRepository;
         this.tipoFormulaRepository = tipoFormulaRepository;
         this.dateUtils = dateUtils;
         this.detallePlanPagoRepository = detallePlanPagoRepository;
         this.planPagoRepository = planPagoRepository;
         this.detalleEgresoRepository = detalleEgresoRepository;
+        this.solicitudRepository = solicitudRepository;
     }
 
     @Override
@@ -347,6 +351,8 @@ public class PlanPagoService implements PlanPagoInterfaz {
             e.setFechaActualizacion(LocalDateTime.now());
             detallePlanPagoRepository.save(e);
 
+            Optional<IInfoBasicoCliente> opInfoCliente = solicitudRepository.obtenerInfoClientePorNroCredito(e.getNumeroCredito());
+
             listaCuotas.add(DatosPagoCuotaDto.builder()
                     .planPagoId(e.getPlanPagoId())
                     .detallePlanPagoId(e.getDetallePlanPagoId())
@@ -357,6 +363,7 @@ public class PlanPagoService implements PlanPagoInterfaz {
                     .valorCuota(e.getValorCuota())
                     .valorAbonoCuota(e.getValorAbonoCuota())
                     .valorSaldoCuota(e.getValorSaldoCuota())
+                    .infoCliente(opInfoCliente.get())
                     .build());
         });
         RespuestasDto response = RespuestasDto.builder()

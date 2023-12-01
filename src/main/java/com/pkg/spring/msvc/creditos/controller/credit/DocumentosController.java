@@ -60,6 +60,13 @@ public class DocumentosController {
     }
 
 
+    @GetMapping(Constants.App.VERSION + "/descargar-archivo-llenado/{nroCredito}/{id}")
+    private ResponseEntity<RespuestasDto> getBase64DocumentoCreditoLLenado(@PathVariable("nroCredito") Long numeroCredito,
+                                                                    @PathVariable("id") Long id){
+        return service.getBase64DocumentoLlenado(numeroCredito,id);
+    }
+
+
     @GetMapping(Constants.App.VERSION + "/historial-archivo/{nroCredito}/{id}/{idCategoria}")
     private ResponseEntity<RespuestasDto> getArchivoInactivos(@PathVariable("nroCredito") Long numeroCredito,
                                                                     @PathVariable("id") Long archivoSolicitudId,

@@ -1,5 +1,9 @@
 package com.pkg.spring.msvc.creditos.services.credit;
 
+import com.itextpdf.text.DocumentException;
+import com.itextpdf.text.pdf.AcroFields;
+import com.itextpdf.text.pdf.PdfReader;
+import com.itextpdf.text.pdf.PdfStamper;
 import com.pkg.spring.msvc.creditos.dto.credit.*;
 import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
 import com.pkg.spring.msvc.creditos.dto.security.JwtUsuario;
@@ -12,13 +16,19 @@ import com.pkg.spring.msvc.creditos.repository.credit.SolicitudRepository;
 import com.pkg.spring.msvc.creditos.repository.general.ArchivoDigitalRepository;
 import com.pkg.spring.msvc.creditos.util.general.Common;
 import com.pkg.spring.msvc.creditos.util.general.Constants;
+import com.pkg.spring.msvc.creditos.util.general.PdfGenerador;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Repository;
+import org.springframework.util.ReflectionUtils;
 
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.lang.reflect.Field;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Repository
@@ -241,6 +251,23 @@ public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
     }
 
     @Override
+    public ResponseEntity<RespuestasDto> getBase64DocumentoLlenado(Long numeroCredito, Long archivoSolicitud) {
+        PdfGenerador pdf = new PdfGenerador();
+        Optional<IInfoBasicoCliente> opInfo = solicitudRepository.obtenerInfoClientePorNroCredito(numeroCredito);
+        if (opInfo.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND.value())
+                    .body(RespuestasDto.builder()
+                            .validate(false)
+                            .status(HttpStatus.NOT_FOUND.value())
+                            .msg(Constants.Msg.NOT_FOUND_FORMAT.formatted("del numero de solicitud."))
+                            .build());
+        }
+
+        this.consutruirPdfCliente(archivoSolicitud, numeroCredito,opInfo.get());
+        return null;
+    }
+
+    @Override
     public ResponseEntity<RespuestasDto> getHistorialDocumentoBase64(Long numeroCredito, Long archivoSolicitudId, Long cartegoriaArchivoId) {
         RespuestasDto response;
         var optional = repository.findByIdAndNumeroCreditoAndEstadoReg(cartegoriaArchivoId, numeroCredito,
@@ -273,6 +300,63 @@ public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
                 .data(listaHistorico)
                 .build();
         return ResponseEntity.ok(response);
+    }
+
+    public void consutruirPdfCliente(Long idArchivo, Long nroCredito, IInfoBasicoCliente info) {
+        Optional<ArchivoDigital> opArchivo = archivoDigitalRepository.findById(idArchivo);
+        if (opArchivo.isEmpty()) {
+            return;
+        }
+        if (!(Constants.App.SI.equals(opArchivo.get().getDescargable()))) {
+            return;
+        }
+        if (opArchivo.get().getRutaPlantilla() == null ||
+                opArchivo.get().getRutaPlantilla().trim().isEmpty()) {
+            return;
+        }
+
+        String rutaBase = opArchivo.get().getRutaArchivo() + "/TEMP/" + nroCredito;
+        String rutaPaths, nameFile =
+                nroCredito + "_" + opArchivo.get().getNombreFile() + "_" + System.currentTimeMillis();
+
+        rutaPaths = rutaBase + "/" + nameFile + "." + Constants.TipoArchivo.PDF;
+        try {
+            PdfReader reader = new PdfReader(opArchivo.get().getRutaPlantilla());
+            Common.createMkdir(rutaPaths);
+            PdfStamper stamper = new PdfStamper(reader, new FileOutputStream(rutaPaths));
+            generarColumnasPdf(stamper, info);
+            // campos = stamper.getAcroFields().getFields();
+        } catch (DocumentException e) {
+            throw new RuntimeException(e);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+    }
+
+    private void generarColumnasPdf(PdfStamper stamper, IInfoBasicoCliente info) throws DocumentException {
+        try {
+            AcroFields acroFields = stamper.getAcroFields();
+            Map<String, AcroFields.Item> campos = acroFields.getFields();
+            for (var entry : campos.entrySet()) {
+                Class c = info.getClass();
+                if(existCampo(c,entry.getKey())) {
+                    Field nameField = c.getField(entry.getKey());
+                    String nameValue = (String) nameField.get(info);
+                    acroFields.setField(entry.getKey(), nameValue);
+                }
+            }
+        } catch (Exception e) {
+            throw new DocumentException(e.getMessage());
+        }
+    }
+    private boolean existCampo(Class clase, String key){
+        try {
+            Field nameField = clase.getField(key);
+            return true;
+        } catch (NoSuchFieldException e) {
+            return false;
+        }
     }
 
 }

@@ -5,7 +5,12 @@ public class Constants {
 
         public static final  String VERSION = "/v1";
         public static final  int N_MONTH = 1;
+        public static final  String SI = "S";
+        public static final  String NO = "N";
 
+    }
+    public static class TipoArchivo{
+        public static final String PDF ="pdf";
     }
     public static class TipoUsuario{
         public static final  String CLIENTE = "C";

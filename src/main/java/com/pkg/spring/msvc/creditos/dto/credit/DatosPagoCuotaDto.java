@@ -44,4 +44,7 @@ public class DatosPagoCuotaDto {
     private Double valorAbonoCuota;
     @JsonProperty("valorCuota")
     private Double valorCuota;
+
+    @JsonProperty("infoCliente")
+    private IInfoBasicoCliente infoCliente;
 }

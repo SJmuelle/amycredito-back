@@ -55,6 +55,10 @@ public class ArchivoDigital {
     private String usuarioActualizacion ;
     @Column(name = "fecha_actualizacion")
     private LocalDateTime fechaActualizacion;
+    @Column(name = "descargable")
+    private String descargable;
+    @Column(name = "ruta_plantilla")
+    private String rutaPlantilla;
 
 
 }

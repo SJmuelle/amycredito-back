@@ -17,6 +17,7 @@ import com.pkg.spring.msvc.creditos.repository.credit.*;
 import com.pkg.spring.msvc.creditos.repository.general.ClienteRepository;
 import com.pkg.spring.msvc.creditos.repository.general.EstadoCreditoRepository;
 import com.pkg.spring.msvc.creditos.repository.general.GenericaRepository;
+import com.pkg.spring.msvc.creditos.repository.general.LineaNegocioRepository;
 import com.pkg.spring.msvc.creditos.repository.security.RolStepRepository;
 import com.pkg.spring.msvc.creditos.repository.security.RolesUsuarioRepository;
 import com.pkg.spring.msvc.creditos.repository.security.UsuarioRepository;
@@ -46,6 +47,7 @@ public class FormService implements FormInterfaz {
     private final UsuarioRepository usuarioRepository;
     private final RolesUsuarioRepository rolesUsuarioRepository;
     private final RolStepRepository rolStepRepository;
+    private final LineaNegocioRepository lineaNegocioRepository;
 
 
     public FormService(ClienteRepository repository,
@@ -53,7 +55,8 @@ public class FormService implements FormInterfaz {
                        TerceroRepository repositoryTercero,
                        ReferenciaRepository repositoryReferencia, PlanPagoService planPagoService, GenericaRepository genericaRepository, EstadoCreditoRepository estadoCreditoRepository, CreditExcelRepository creditExcelRepository, HistoricoAbonoExcelRepository historicoAbonoExcelRepository,
                        UsuarioRepository usuarioRepository,
-                       RolesUsuarioRepository rolesUsuarioRepository, RolStepRepository rolStepRepository) {
+                       RolesUsuarioRepository rolesUsuarioRepository, RolStepRepository rolStepRepository,
+                       LineaNegocioRepository lineaNegocioRepository) {
         this.repositoryCliente = repository;
         this.repositorySolicitud = repositorySolicitud;
         this.repositoryTercero = repositoryTercero;
@@ -66,6 +69,7 @@ public class FormService implements FormInterfaz {
         this.usuarioRepository = usuarioRepository;
         this.rolesUsuarioRepository = rolesUsuarioRepository;
         this.rolStepRepository = rolStepRepository;
+        this.lineaNegocioRepository = lineaNegocioRepository;
     }
 
     @Override
@@ -578,6 +582,7 @@ public class FormService implements FormInterfaz {
 
         return ResponseEntity.ok(response);
     }
+
     @Override
     public ResponseEntity<RespuestasDto> getReferenciaTipo(Long numeroCredito, String tipo) {
         RespuestasDto response;
@@ -805,7 +810,7 @@ public class FormService implements FormInterfaz {
                 .identificacion(solicitudDB.getIdentificacion())
                 .tipo("C")
                 .build());
-        if(optionalCodeudor.isPresent()){
+        if (optionalCodeudor.isPresent()) {
             Tercero codeudorDB = optionalCodeudor.get();
 
             Optional<Cliente> optionalClienteCod = repositoryCliente.findById(codeudorDB.getIdentificacion());
@@ -895,6 +900,7 @@ public class FormService implements FormInterfaz {
                     .valorSolicitado(e.getValorSolicitado().intValue())
                     .valorCuota(e.getValorCuota().intValue())
                     .montoAprobado(e.getMonto().intValue())
+                    .lineaNegocio(e.getLineaNegocio())
                     .build());
 
         }));
@@ -1149,12 +1155,12 @@ public class FormService implements FormInterfaz {
                     .build();
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
         }
-        CreditExcel  creditExcel = opCredito.get();
-        Double valorAbono =  creditExcel.getValorAbono() + creditos.getValorAbono();
-        Double valorSaldo =  creditExcel.getValorTotal() - valorAbono;
+        CreditExcel creditExcel = opCredito.get();
+        Double valorAbono = creditExcel.getValorAbono() + creditos.getValorAbono();
+        Double valorSaldo = creditExcel.getValorTotal() - valorAbono;
         creditExcel.setValorAbono(valorAbono);
         creditExcel.setValorSaldo(valorSaldo);
-        creditExcel.setObservacion(creditExcel.getObservacion()+" - "+creditos.getObservacion());
+        creditExcel.setObservacion(creditExcel.getObservacion() + " - " + creditos.getObservacion());
 
         creditExcelRepository.save(creditExcel);
 
@@ -1249,7 +1255,6 @@ public class FormService implements FormInterfaz {
         solicitudDb = optionalSolicitud.get();
 
 
-
         // datos basico codeudor
         Cliente clienteBD;
         Optional<Cliente> optional = repositoryCliente.findById(request.getIdentificacion());
@@ -1311,7 +1316,7 @@ public class FormService implements FormInterfaz {
             tercero.setTipo("C");
             tercero.setUsuarioCreacion(user.getId());
             tercero.setFechaCreacion(LocalDateTime.now());
-        }else{
+        } else {
             tercero = optionalTercero.get();
         }
 
@@ -1352,13 +1357,13 @@ public class FormService implements FormInterfaz {
         if (opUser.isEmpty()) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(RespuestasDto.builder()
-                    .validate(false)
-                    .status(HttpStatus.BAD_REQUEST.value())
-                    .msg("No se encontro información ingresada del usuario logeado")
-                    .build());
+                            .validate(false)
+                            .status(HttpStatus.BAD_REQUEST.value())
+                            .msg("No se encontro información ingresada del usuario logeado")
+                            .build());
         }
         Usuario usuario = opUser.get();
-        if(!Constants.TipoUsuario.EMPLEADO.equals(usuario.getTipoUsuario())){
+        if (!Constants.TipoUsuario.EMPLEADO.equals(usuario.getTipoUsuario())) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(RespuestasDto.builder()
                             .validate(false)
@@ -1368,15 +1373,15 @@ public class FormService implements FormInterfaz {
         }
         Optional<IStepStgAnt> rolStepCompleto = rolStepRepository.findByRolFlujoSinCodeudorAndStepCreditoAndEstado(usuario.getIdentificacion(), stepActual);
         RespuestasDto response;
-        if(rolStepCompleto.isPresent()) {
+        if (rolStepCompleto.isPresent()) {
             response = RespuestasDto.builder()
                     .status(HttpStatus.OK.value())
                     .msg("OK")
                     .data(rolStepCompleto.get())
                     .build();
-        }else{
+        } else {
             Optional<IStepStgAnt> rolStep = rolStepRepository.findByRolFlujoCompletoAndStepCreditoAndEstado(usuario.getIdentificacion(), stepActual);
-            if(rolStep.isEmpty()){
+            if (rolStep.isEmpty()) {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                         .body(RespuestasDto.builder()
                                 .validate(false)
@@ -1393,7 +1398,7 @@ public class FormService implements FormInterfaz {
         return ResponseEntity.ok(response);
     }
 
-    private Boolean validarModificacion(Solicitud sol,Tercero terceroDB, InfoCreditos info) {
+    private Boolean validarModificacion(Solicitud sol, Tercero terceroDB, InfoCreditos info) {
         if (!info.getMontoAprobado().equals(sol.getMonto().intValue())) {
             return true;
         }
