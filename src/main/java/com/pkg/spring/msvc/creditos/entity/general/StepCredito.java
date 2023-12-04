@@ -22,16 +22,10 @@ public class StepCredito {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
     private Long id;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "linea_negocio_id")
-    private LineaNegocio lineaNegocio;
-
     @Column(name = "nombre_step_credito")
     private String nombre;
-
-    @Column(name = "orden")
-    private Integer orden;
+    @Column(name = "descripcion")
+    private String subTitulo;
     @Column(name = "estado_registro", length = 2)
     private String estadoReg = "A";
     @NotNull

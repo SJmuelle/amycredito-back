@@ -9,8 +9,8 @@ import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
 import com.pkg.spring.msvc.creditos.dto.security.JwtUsuario;
 import com.pkg.spring.msvc.creditos.entity.credit.ArchivoSolicitud;
 import com.pkg.spring.msvc.creditos.entity.general.ArchivoDigital;
-import com.pkg.spring.msvc.creditos.entity.general.Generica;
 import com.pkg.spring.msvc.creditos.interfaces.credit.ArchivoSolicitudInterfaz;
+import com.pkg.spring.msvc.creditos.mapper.credit.InfoConsultaMapper;
 import com.pkg.spring.msvc.creditos.repository.credit.ArchivoSolicitudRepository;
 import com.pkg.spring.msvc.creditos.repository.credit.SolicitudRepository;
 import com.pkg.spring.msvc.creditos.repository.general.ArchivoDigitalRepository;
@@ -20,7 +20,6 @@ import com.pkg.spring.msvc.creditos.util.general.PdfGenerador;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Repository;
-import org.springframework.util.ReflectionUtils;
 
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -37,13 +36,17 @@ public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
     private final ArchivoSolicitudRepository repository;
     private final ArchivoDigitalRepository archivoDigitalRepository;
     private final SolicitudRepository solicitudRepository;
+    //private final InfoConsultaMapper infoConsultaMapper;
 
     public ArchivoSolicitudService(ArchivoSolicitudRepository repository,
                                    ArchivoDigitalRepository archivoDigitalRepository,
-                                   SolicitudRepository solicitudRepository) {
+                                   SolicitudRepository solicitudRepository
+            //, InfoConsultaMapper infoConsultaMapper
+    ) {
         this.repository = repository;
         this.archivoDigitalRepository = archivoDigitalRepository;
         this.solicitudRepository = solicitudRepository;
+        //this.infoConsultaMapper = infoConsultaMapper;
     }
 
     @Override
@@ -262,8 +265,13 @@ public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
                             .msg(Constants.Msg.NOT_FOUND_FORMAT.formatted("del numero de solicitud."))
                             .build());
         }
-
-        this.consutruirPdfCliente(archivoSolicitud, numeroCredito,opInfo.get());
+        InfoBasicoCliente result = InfoBasicoCliente.builder()
+                .celular(opInfo.get().getCelular())
+                .nombreCompleto(opInfo.get().getNombreCompleto())
+                .nombre_cliente(2323L)
+                .telefono(opInfo.get().getTelefono())
+                .build();
+        this.consutruirPdfCliente(archivoSolicitud, numeroCredito,result);
         return null;
     }
 
@@ -302,7 +310,7 @@ public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
         return ResponseEntity.ok(response);
     }
 
-    public void consutruirPdfCliente(Long idArchivo, Long nroCredito, IInfoBasicoCliente info) {
+    public void consutruirPdfCliente(Long idArchivo, Long nroCredito, InfoBasicoCliente info) {
         Optional<ArchivoDigital> opArchivo = archivoDigitalRepository.findById(idArchivo);
         if (opArchivo.isEmpty()) {
             return;
@@ -334,12 +342,13 @@ public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
 
     }
 
-    private void generarColumnasPdf(PdfStamper stamper, IInfoBasicoCliente info) throws DocumentException {
+    private void generarColumnasPdf(PdfStamper stamper, InfoBasicoCliente info) throws DocumentException {
         try {
             AcroFields acroFields = stamper.getAcroFields();
             Map<String, AcroFields.Item> campos = acroFields.getFields();
             for (var entry : campos.entrySet()) {
                 Class c = info.getClass();
+                Field[] file = info.getClass().getFields();
                 if(existCampo(c,entry.getKey())) {
                     Field nameField = c.getField(entry.getKey());
                     String nameValue = (String) nameField.get(info);
@@ -352,9 +361,12 @@ public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
     }
     private boolean existCampo(Class clase, String key){
         try {
-            Field nameField = clase.getField(key);
-            return true;
-        } catch (NoSuchFieldException e) {
+            for(Field field : clase.getFields()){
+                if (field.getName().equals(key)) return true;
+            }
+           // Field nameField = clase.getField(key);
+            return false;
+        } catch (Exception e) {
             return false;
         }
     }

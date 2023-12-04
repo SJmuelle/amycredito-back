@@ -26,10 +26,7 @@ import org.springframework.stereotype.Service;
 import java.io.IOException;
 import java.text.ParseException;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -110,7 +107,9 @@ public class PlanPagoService implements PlanPagoInterfaz {
         }
 
         try {
-            getAnularPlanPago(item.getNumeroSolicitud(), user);
+            if(!Objects.isNull(item.getNumeroSolicitud()) && item.getNumeroSolicitud()>0) {
+                getAnularPlanPago(item.getNumeroSolicitud(), user);
+            }
             lista = generarPlanPago(item, user);
 
         } catch (IOException e) {
