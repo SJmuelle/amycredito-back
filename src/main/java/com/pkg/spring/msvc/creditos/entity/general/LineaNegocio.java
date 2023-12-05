@@ -25,8 +25,7 @@ public class LineaNegocio {
     private String tipoFormula;
     @Column(name = "estado_registro", length = 2)
     private String estadoReg = "A";
-    @Column(name = "tipo_opcion")
-    private Long tipoOpcion;
+
     @NotNull
     @Column(name = "usuario_creacion", length = 60,nullable = false)
     private String usuarioCreacion ;

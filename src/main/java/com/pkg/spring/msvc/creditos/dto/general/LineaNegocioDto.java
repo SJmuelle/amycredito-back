@@ -14,10 +14,13 @@ import lombok.Setter;
 @Setter
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonPropertyOrder({
+        "id",
         "nombre",
         "tipoFormula"
 })
 public class LineaNegocioDto {
+    @JsonProperty("id")
+    private Long id;
     @NotNull
     @NotEmpty
     @JsonProperty("nombre")

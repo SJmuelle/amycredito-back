@@ -4,6 +4,7 @@ package com.pkg.spring.msvc.creditos.dto.credit;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import com.pkg.spring.msvc.creditos.dto.general.LineaNegocioDto;
 import com.pkg.spring.msvc.creditos.entity.general.LineaNegocio;
 import lombok.*;
 
@@ -23,7 +24,8 @@ import lombok.*;
         "tipoCuenta",
         "numeroCuenta",
         "diaDePago",
-        "tipoFormula"
+        "tipoFormula",
+        "lineaNegocio"
 })
 @Getter @Setter
 @Data
@@ -63,5 +65,5 @@ public class InfoCreditos {
     @JsonProperty("tipoFormula")
     private String tipoFormula;
     @JsonProperty("lineaNegocio")
-    private LineaNegocio lineaNegocio;
+    private LineaNegocioDto lineaNegocio;
 }

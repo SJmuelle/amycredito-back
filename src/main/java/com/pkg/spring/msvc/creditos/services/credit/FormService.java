@@ -1,6 +1,7 @@
 package com.pkg.spring.msvc.creditos.services.credit;
 
 import com.pkg.spring.msvc.creditos.dto.credit.*;
+import com.pkg.spring.msvc.creditos.dto.general.LineaNegocioDto;
 import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
 import com.pkg.spring.msvc.creditos.dto.general.StepsDto;
 import com.pkg.spring.msvc.creditos.dto.security.IStepStgAnt;
@@ -879,28 +880,33 @@ public class FormService implements FormInterfaz {
         }
 
         List<InfoCreditos> listaCredito = new ArrayList<>();
-        optionalSolicitud.ifPresent(solicituds -> solicituds.forEach((e) -> {
+        if(optionalSolicitud.isPresent()){
+            for (Solicitud e : optionalSolicitud.get()){
+                Cliente clienteBD;
+                Optional<Cliente> optional = repositoryCliente.findById(e.getIdentificacion());
+                clienteBD = optional.orElseGet(Cliente::new);
+                Optional<EstadoCredito> optionalEstado = estadoCreditoRepository.findById(e.getEstadoCredito());
+                EstadoCredito estadoCredito = optionalEstado.orElseGet(EstadoCredito::new);
 
-            Cliente clienteBD;
-            Optional<Cliente> optional = repositoryCliente.findById(e.getIdentificacion());
-            clienteBD = optional.orElseGet(Cliente::new);
-            Optional<EstadoCredito> optionalEstado = estadoCreditoRepository.findById(e.getEstadoCredito());
-            EstadoCredito estadoCredito = optionalEstado.orElseGet(EstadoCredito::new);
+                listaCredito.add(InfoCreditos.builder()
+                        .numeroSolicitud(e.getNumeroCredito())
+                        .identificacion(e.getIdentificacion())
+                        .nombreCompleto(clienteBD.getNombreCompleto())
+                        .estadoCredito(e.getEstadoCredito())
+                        .nombreEstadoCredito(estadoCredito.getNombre())
+                        .plazo(e.getPlazo())
+                        .valorSolicitado(e.getValorSolicitado().intValue())
+                        .valorCuota(e.getValorCuota().intValue())
+                        .montoAprobado(e.getMonto().intValue())
+                       .lineaNegocio(LineaNegocioDto.builder()
+                               .id(e.getLineaNegocio().getId())
+                               .nombre(e.getLineaNegocio().getNombre())
+                               .tipoFormula(e.getLineaNegocio().getTipoFormula())
+                               .build())
+                        .build());
 
-            listaCredito.add(InfoCreditos.builder()
-                    .numeroSolicitud(e.getNumeroCredito())
-                    .identificacion(e.getIdentificacion())
-                    .nombreCompleto(clienteBD.getNombreCompleto())
-                    .estadoCredito(e.getEstadoCredito())
-                    .nombreEstadoCredito(estadoCredito.getNombre())
-                    .plazo(e.getPlazo())
-                    .valorSolicitado(e.getValorSolicitado().intValue())
-                    .valorCuota(e.getValorCuota().intValue())
-                    .montoAprobado(e.getMonto().intValue())
-                    .lineaNegocio(e.getLineaNegocio())
-                    .build());
-
-        }));
+            }
+        }
 
         RespuestasDto resp = RespuestasDto.builder()
                 .status(HttpStatus.OK.value())
