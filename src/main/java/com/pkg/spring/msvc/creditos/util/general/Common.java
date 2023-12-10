@@ -99,6 +99,14 @@ public class Common {
         return "";
     }
 
+    public static void deleteFile(String ruta) {
+        try {
+            Files.delete(Paths.get(ruta));
+        } catch (IOException ex) {
+            Logger.getLogger(Common.class.getName()).log(Level.SEVERE, null, ex);
+        }
+    }
+
     public static Boolean validateExtToFile(String fileType) {
         Map<String, String> mimeTypeMap = new HashMap<>();
         mimeTypeMap.put("pdf", "data:application/pdf");

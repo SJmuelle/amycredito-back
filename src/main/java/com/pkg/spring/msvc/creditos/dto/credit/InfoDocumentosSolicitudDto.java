@@ -18,6 +18,7 @@ import lombok.Setter;
         "nombreArchivo",
         "requeridoCliente",
         "requeridoFabrica",
+        "archivoDescargable",
         "archivoCargado",
         "archivoSolicitudId"
 })
@@ -43,6 +44,8 @@ public class InfoDocumentosSolicitudDto {
     private String requeridoFabrica;
     @JsonProperty("archivoCargado")
     private String archivoCargado;
+    @JsonProperty("archivoDescargable")
+    private String archivoDescargable;
     @JsonProperty("archivoSolicitudId")
     private Long archivoSolicitud;
     @JsonProperty("extensionArchivo")

@@ -76,4 +76,7 @@ public class Solicitud {
     @Column(name = "motivo_rechazo")
     private String motivoRechazo;
 
+    @Column(name = "numero_pagare")
+    private Long nroPagare;
+
 }

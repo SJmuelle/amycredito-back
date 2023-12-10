@@ -8,45 +8,49 @@ import com.pkg.spring.msvc.creditos.dto.credit.*;
 import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
 import com.pkg.spring.msvc.creditos.dto.security.JwtUsuario;
 import com.pkg.spring.msvc.creditos.entity.credit.ArchivoSolicitud;
+import com.pkg.spring.msvc.creditos.entity.credit.Pagare;
 import com.pkg.spring.msvc.creditos.entity.general.ArchivoDigital;
 import com.pkg.spring.msvc.creditos.interfaces.credit.ArchivoSolicitudInterfaz;
-import com.pkg.spring.msvc.creditos.mapper.credit.InfoConsultaMapper;
+import com.pkg.spring.msvc.creditos.mapper.credit.DatoReporteMapper;
 import com.pkg.spring.msvc.creditos.repository.credit.ArchivoSolicitudRepository;
+import com.pkg.spring.msvc.creditos.repository.credit.PagareRepository;
 import com.pkg.spring.msvc.creditos.repository.credit.SolicitudRepository;
 import com.pkg.spring.msvc.creditos.repository.general.ArchivoDigitalRepository;
 import com.pkg.spring.msvc.creditos.util.general.Common;
 import com.pkg.spring.msvc.creditos.util.general.Constants;
 import com.pkg.spring.msvc.creditos.util.general.PdfGenerador;
+import lombok.extern.java.Log;
+import org.apache.commons.logging.LogFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Repository;
+import org.springframework.stereotype.Service;
 
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.lang.reflect.Field;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
-@Repository
+@Log
+@Service
 public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
 
     private final ArchivoSolicitudRepository repository;
     private final ArchivoDigitalRepository archivoDigitalRepository;
     private final SolicitudRepository solicitudRepository;
-    //private final InfoConsultaMapper infoConsultaMapper;
+    private final DatoReporteMapper infoConsultaMapper;
+    private final PagareRepository pagareRepository;
+    private final org.apache.commons.logging.Log LOGGER = LogFactory.getLog(this.getClass());
+
 
     public ArchivoSolicitudService(ArchivoSolicitudRepository repository,
                                    ArchivoDigitalRepository archivoDigitalRepository,
-                                   SolicitudRepository solicitudRepository
-            //, InfoConsultaMapper infoConsultaMapper
-    ) {
+                                   SolicitudRepository solicitudRepository,
+                                   DatoReporteMapper infoConsultaMapper, PagareRepository pagareRepository) {
         this.repository = repository;
         this.archivoDigitalRepository = archivoDigitalRepository;
         this.solicitudRepository = solicitudRepository;
-        //this.infoConsultaMapper = infoConsultaMapper;
+        this.infoConsultaMapper = infoConsultaMapper;
+        this.pagareRepository = pagareRepository;
     }
 
     @Override
@@ -72,6 +76,7 @@ public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
                     .cartegoriaDigital(val.getCategoriaArchivo())
                     .lineaNegocio(val.getLineaNegocio())
                     .requeridoCliente(val.getRequeridoCliente())
+                    .archivoDescargable(val.getDescargable())
                     .requeridoFabrica(val.getRequeridoFabrica())
                     .build();
             var sol = repository.findByNumeroCreditoAndArchivoDigitalAndEstadoReg(numeroCredito,
@@ -254,7 +259,9 @@ public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
     }
 
     @Override
-    public ResponseEntity<RespuestasDto> getBase64DocumentoLlenado(Long numeroCredito, Long archivoSolicitud) {
+    public ResponseEntity<RespuestasDto> getBase64DocumentoLlenado(Long numeroCredito,
+                                                                   Long archivoSolicitud,
+                                                                   JwtUsuario user) {
         PdfGenerador pdf = new PdfGenerador();
         Optional<IInfoBasicoCliente> opInfo = solicitudRepository.obtenerInfoClientePorNroCredito(numeroCredito);
         if (opInfo.isEmpty()) {
@@ -265,18 +272,32 @@ public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
                             .msg(Constants.Msg.NOT_FOUND_FORMAT.formatted("del numero de solicitud."))
                             .build());
         }
-        InfoBasicoCliente result = InfoBasicoCliente.builder()
-                .celular(opInfo.get().getCelular())
-                .nombreCompleto(opInfo.get().getNombreCompleto())
-                .nombre_cliente(2323L)
-                .telefono(opInfo.get().getTelefono())
-                .build();
-        this.consutruirPdfCliente(archivoSolicitud, numeroCredito,result);
-        return null;
+
+        InfoBasicoCliente infoPdf = procesoDataExcel(opInfo.get(), user);
+
+        RespuestasDto resp = this.consutruirPdfCliente(archivoSolicitud, numeroCredito, infoPdf);
+        if (!resp.getValidate()) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST.value())
+                    .body(resp);
+        }
+        String base64 = getBase64(resp);
+        return ResponseEntity.ok(RespuestasDto.builder()
+                .validate(true)
+                .msg(Constants.Msg.PROCESS_FINISHED)
+                .data(base64)
+                .build());
+    }
+
+    private static String getBase64(RespuestasDto resp) {
+        String base64 = Common.convertFileToBase64(resp.getData().toString());
+        Common.deleteFile(resp.getData().toString());
+        return base64;
     }
 
     @Override
-    public ResponseEntity<RespuestasDto> getHistorialDocumentoBase64(Long numeroCredito, Long archivoSolicitudId, Long cartegoriaArchivoId) {
+    public ResponseEntity<RespuestasDto> getHistorialDocumentoBase64(Long numeroCredito,
+                                                                     Long archivoSolicitudId,
+                                                                     Long cartegoriaArchivoId) {
         RespuestasDto response;
         var optional = repository.findByIdAndNumeroCreditoAndEstadoReg(cartegoriaArchivoId, numeroCredito,
                 Constants.EstadoReg.REG_INACTIVO);
@@ -310,17 +331,45 @@ public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
         return ResponseEntity.ok(response);
     }
 
-    public void consutruirPdfCliente(Long idArchivo, Long nroCredito, InfoBasicoCliente info) {
+    private InfoBasicoCliente procesoDataExcel(IInfoBasicoCliente info, JwtUsuario user){
+
+        InfoBasicoCliente data = infoConsultaMapper.mapToDto(info);
+        if(Objects.isNull(info.getNumeroPagare())){
+            Pagare pagare = new Pagare();
+            pagare.setLineaNegocio(info.getLineaNegocio());
+            pagare.setFechaPagare(new Date());
+            pagare.setUsuarioCreacion(user.getId());
+            pagare.setNumeroCredito(info.getNumeroCredito());
+            var pagareDB = pagareRepository.save(pagare);
+            var opsolicitud = solicitudRepository.findById(info.getNumeroCredito());
+            opsolicitud.get().setNroPagare(pagareDB.getPagareId());
+            solicitudRepository.save(opsolicitud.get());
+            data.setNumeroPagare(pagareDB.getPagareId());
+        }
+
+        return data;
+    }
+
+    public RespuestasDto consutruirPdfCliente(Long idArchivo, Long nroCredito, InfoBasicoCliente info) {
         Optional<ArchivoDigital> opArchivo = archivoDigitalRepository.findById(idArchivo);
         if (opArchivo.isEmpty()) {
-            return;
+            return RespuestasDto.builder()
+                    .validate(false)
+                    .status(HttpStatus.BAD_REQUEST.value())
+                    .msg("No se encontro informacion del archivo.").build();
         }
         if (!(Constants.App.SI.equals(opArchivo.get().getDescargable()))) {
-            return;
+            return RespuestasDto.builder()
+                    .validate(false)
+                    .status(HttpStatus.BAD_REQUEST.value())
+                    .msg("El archivo no tiene configurado para descargable.").build();
         }
         if (opArchivo.get().getRutaPlantilla() == null ||
                 opArchivo.get().getRutaPlantilla().trim().isEmpty()) {
-            return;
+            return RespuestasDto.builder()
+                    .validate(false)
+                    .status(HttpStatus.BAD_REQUEST.value())
+                    .msg("El archivo no tiene configurado la ruta de la plantilla.").build();
         }
 
         String rutaBase = opArchivo.get().getRutaArchivo() + "/TEMP/" + nroCredito;
@@ -328,44 +377,51 @@ public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
                 nroCredito + "_" + opArchivo.get().getNombreFile() + "_" + System.currentTimeMillis();
 
         rutaPaths = rutaBase + "/" + nameFile + "." + Constants.TipoArchivo.PDF;
+        PdfReader reader;
+        PdfStamper stamper;
         try {
-            PdfReader reader = new PdfReader(opArchivo.get().getRutaPlantilla());
+            reader = new PdfReader(opArchivo.get().getRutaPlantilla());
             Common.createMkdir(rutaPaths);
-            PdfStamper stamper = new PdfStamper(reader, new FileOutputStream(rutaPaths));
+            stamper = new PdfStamper(reader, new FileOutputStream(rutaPaths));
             generarColumnasPdf(stamper, info);
-            // campos = stamper.getAcroFields().getFields();
-        } catch (DocumentException e) {
-            throw new RuntimeException(e);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
+            stamper.close();
+            reader.close();
+            return RespuestasDto.builder()
+                    .validate(true)
+                    .status(HttpStatus.OK.value())
+                    .data(rutaPaths).build();
+        } catch (DocumentException | IOException e) {
+            return RespuestasDto.builder()
+                    .validate(false)
+                    .status(HttpStatus.BAD_REQUEST.value())
+                    .msg("Se presento error inesperado al crear el archivo pdf").build();
         }
-
     }
 
     private void generarColumnasPdf(PdfStamper stamper, InfoBasicoCliente info) throws DocumentException {
         try {
             AcroFields acroFields = stamper.getAcroFields();
             Map<String, AcroFields.Item> campos = acroFields.getFields();
+            Map<String, Object> camposValues = info.camposMaps();
+
             for (var entry : campos.entrySet()) {
-                Class c = info.getClass();
-                Field[] file = info.getClass().getFields();
-                if(existCampo(c,entry.getKey())) {
-                    Field nameField = c.getField(entry.getKey());
-                    String nameValue = (String) nameField.get(info);
-                    acroFields.setField(entry.getKey(), nameValue);
+                if (existCampo(camposValues, entry.getKey())) {
+                    String valueCampo = getCampoValue(camposValues, entry.getKey());
+                    acroFields.setField(entry.getKey(), valueCampo);
                 }
             }
         } catch (Exception e) {
             throw new DocumentException(e.getMessage());
         }
     }
-    private boolean existCampo(Class clase, String key){
+
+    private String getCampoValue(Map<String, Object> campos, String key) {
+       return campos.containsKey(key)?campos.get(key).toString():"";
+    }
+
+    private boolean existCampo(Map<String, Object> campos, String key) {
         try {
-            for(Field field : clase.getFields()){
-                if (field.getName().equals(key)) return true;
-            }
-           // Field nameField = clase.getField(key);
-            return false;
+            return campos.containsKey(key);
         } catch (Exception e) {
             return false;
         }
