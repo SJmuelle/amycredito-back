@@ -8,6 +8,7 @@ import lombok.*;
 @Getter @Setter
 public class PlanPagoDto {
     private int item;
+    private Long idSimulacion;
     private String fechaDePago;
     private Double saldoInicial;
     private Double valorInteres;

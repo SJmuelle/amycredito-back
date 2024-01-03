@@ -17,6 +17,7 @@ import java.util.Date;
         "lineaNegocio",
         "numeroSolicitud",
         "simulacion",
+        "idSimulacion",
         "monto",
         "plazo",
         "diaDePago",
@@ -36,6 +37,9 @@ public class DatosPlanPagoDto {
     @NotNull(message = "La simulacion no puede estar vacio")
     @JsonProperty("simulacion")
     private String simulacion;
+
+    @JsonProperty("idSimulacion")
+    private Long idSimulacion;
     @NotNull(message = "Debe ingresar el monto")
     @JsonProperty("monto")
     private Double monto;

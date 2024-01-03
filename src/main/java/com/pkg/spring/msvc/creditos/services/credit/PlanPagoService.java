@@ -8,9 +8,11 @@ import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
 import com.pkg.spring.msvc.creditos.dto.security.JwtUsuario;
 import com.pkg.spring.msvc.creditos.entity.credit.DetallePlanPago;
 import com.pkg.spring.msvc.creditos.entity.credit.PlanPago;
+import com.pkg.spring.msvc.creditos.entity.credit.Simulacion;
 import com.pkg.spring.msvc.creditos.interfaces.credit.PlanPagoInterfaz;
 import com.pkg.spring.msvc.creditos.repository.credit.DetallePlanPagoRepository;
 import com.pkg.spring.msvc.creditos.repository.credit.PlanPagoRepository;
+import com.pkg.spring.msvc.creditos.repository.credit.SimulacionRepository;
 import com.pkg.spring.msvc.creditos.repository.credit.SolicitudRepository;
 import com.pkg.spring.msvc.creditos.repository.finanza.DetalleEgresoRepository;
 import com.pkg.spring.msvc.creditos.repository.general.LineaNegocioRepository;
@@ -40,10 +42,12 @@ public class PlanPagoService implements PlanPagoInterfaz {
     private final PlanPagoRepository planPagoRepository;
     private final DetalleEgresoRepository detalleEgresoRepository;
     private final SolicitudRepository solicitudRepository;
+    private final SimulacionRepository simulacionRepository;
 
     public PlanPagoService(LineaNegocioRepository lineaNegocioRepository,
                            TipoFormulaRepository tipoFormulaRepository, DateUtils dateUtils, DetallePlanPagoRepository detallePlanPagoRepository, PlanPagoRepository planPagoRepository,
-                           DetalleEgresoRepository detalleEgresoRepository, SolicitudRepository solicitudRepository) {
+                           DetalleEgresoRepository detalleEgresoRepository, SolicitudRepository solicitudRepository,
+                           SimulacionRepository simulacionRepository) {
         this.lineaNegocioRepository = lineaNegocioRepository;
         this.tipoFormulaRepository = tipoFormulaRepository;
         this.dateUtils = dateUtils;
@@ -51,6 +55,7 @@ public class PlanPagoService implements PlanPagoInterfaz {
         this.planPagoRepository = planPagoRepository;
         this.detalleEgresoRepository = detalleEgresoRepository;
         this.solicitudRepository = solicitudRepository;
+        this.simulacionRepository = simulacionRepository;
     }
 
     @Override
@@ -67,7 +72,7 @@ public class PlanPagoService implements PlanPagoInterfaz {
     public ResponseEntity<RespuestasDto> procesoPlanPago(DatosPlanPagoDto item, Boolean guardado, JwtUsuario user) {
         RespuestasDto response;
         List<PlanPagoDto> lista;
-
+        Simulacion simulacionDB = null;
         switch (item.getSimulacion()) {
             case "SC":
                 var linea = lineaNegocioRepository.findById(item.getLineaNegocio());
@@ -103,15 +108,23 @@ public class PlanPagoService implements PlanPagoInterfaz {
                         .status(HttpStatus.NOT_FOUND.value())
                         .msg("tipo de simulacion no valido")
                         .build());
-
         }
 
         try {
-            if(!Objects.isNull(item.getNumeroSolicitud()) && item.getNumeroSolicitud()>0) {
+            if (Objects.isNull(item.getIdSimulacion())) {
+                simulacionDB = guardarSilumacion(item, user);
+                item.setIdSimulacion(simulacionDB.getNumeroSimulacion());
+            }
+
+            if (!Objects.isNull(item.getNumeroSolicitud()) && item.getNumeroSolicitud() > 0) {
                 getAnularPlanPago(item.getNumeroSolicitud(), user);
             }
             lista = generarPlanPago(item, user);
 
+            if (!Objects.isNull(simulacionDB) &&!Objects.isNull(item.getIdSimulacion())) {
+                simulacionDB.setValorCuota(lista.get(0).getValorCuota());
+                simulacionRepository.save(simulacionDB);
+            }
         } catch (IOException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(RespuestasDto.builder()
                     .validate(false)
@@ -167,6 +180,20 @@ public class PlanPagoService implements PlanPagoInterfaz {
                 .msg(Constants.Msg.GET_INFO)
                 .data(lista).build();
         return ResponseEntity.ok(response);
+    }
+
+    private Simulacion guardarSilumacion(DatosPlanPagoDto item, JwtUsuario user) {
+        Simulacion simulacion = new Simulacion();
+        simulacion.setMonto(item.getMonto());
+        simulacion.setPlazo(item.getPlazo());
+        simulacion.setDiaDePago(item.getDiaDePago());
+        simulacion.setLineaNegocio(item.getLineaNegocio());
+        simulacion.setTipoFormula(item.getTipoFormula());
+        simulacion.setTipoSimulacion(item.getSimulacion());
+        simulacion.setUsuarioCreacion(user.getId());
+        simulacion.setFechaCreacion(LocalDateTime.now());
+        simulacion = simulacionRepository.save(simulacion);
+        return simulacion;
     }
 
     @Override
@@ -404,6 +431,7 @@ public class PlanPagoService implements PlanPagoInterfaz {
 
             var plan = PlanPagoDto.builder()
                     .item(i)
+                    .idSimulacion(item.getIdSimulacion())
                     .fechaDePago(fechaInicial)
                     .saldoInicial(saldoInicial)
                     .valorInteres(valorInteres)
@@ -448,6 +476,7 @@ public class PlanPagoService implements PlanPagoInterfaz {
             valorCuota = valorInteres + capital + cuotaManejo + seguro;
             var plan = PlanPagoDto.builder()
                     .item(i)
+                    .idSimulacion(item.getIdSimulacion())
                     .fechaDePago(fechaInicial)
                     .saldoInicial(saldoInicial)
                     .valorInteres(valorInteres)
@@ -472,10 +501,10 @@ public class PlanPagoService implements PlanPagoInterfaz {
         Double valorSeguro = 0.0;
         Double cuotaManejo = 0.0;
         Double seguro = 0.0;
-        Double tasaInteres = (item.getTasaInteres() >= 1 ? (item.getTasaInteres()/100): item.getTasaInteres());
+        Double tasaInteres = (item.getTasaInteres() >= 1 ? (item.getTasaInteres() / 100) : item.getTasaInteres());
         Double tasaInteresMasUno = 1 + tasaInteres;
-        Double valorPotencia = (Common.potencia(tasaInteresMasUno,item.getPlazo()));
-        Double valorCuotaFija = (item.getMonto()*((valorPotencia*tasaInteres)/(valorPotencia-1)));
+        Double valorPotencia = (Common.potencia(tasaInteresMasUno, item.getPlazo()));
+        Double valorCuotaFija = (item.getMonto() * ((valorPotencia * tasaInteres) / (valorPotencia - 1)));
         Double saldoInicial = item.getMonto();
 
         Double capital = Double.valueOf(0);
@@ -487,7 +516,7 @@ public class PlanPagoService implements PlanPagoInterfaz {
 
         for (int i = 1; i <= item.getPlazo(); i++) {
             valorInteres = Precision.round(saldoInicial * tasaInteres, 0);
-            capital = Precision.round((valorCuotaFija-valorInteres),0);
+            capital = Precision.round((valorCuotaFija - valorInteres), 0);
             saldoFinal = saldoInicial - capital;
             if (saldoFinal < 0) {
                 saldoFinal = 0.0;
@@ -498,6 +527,7 @@ public class PlanPagoService implements PlanPagoInterfaz {
 
             var plan = PlanPagoDto.builder()
                     .item(i)
+                    .idSimulacion(item.getIdSimulacion())
                     .fechaDePago(fechaInicial)
                     .saldoInicial(saldoInicial)
                     .valorInteres(valorInteres)

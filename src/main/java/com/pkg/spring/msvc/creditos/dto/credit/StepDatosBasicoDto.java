@@ -13,6 +13,7 @@ import lombok.*;
 @JsonPropertyOrder({
         "numeroSolicitud",
         "lineNegocio",
+        "idSimulacion",
         "primerNombre",
         "segundoNombre",
         "primerApellido",
@@ -36,6 +37,9 @@ public class StepDatosBasicoDto {
     @NotNull(message = "La linea de negocio no puede estar vacio")
     @JsonProperty("lineaNegocio")
     public Long lineaNegocio;
+
+    @JsonProperty("idSimulacion")
+    private Long idSimulacion;
 
     @NotEmpty(message = "La idenfificación no puede estar vacio")
     @JsonProperty("identificacion")

@@ -29,6 +29,7 @@ import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -46,7 +47,7 @@ public class FormService implements FormInterfaz {
     private final RolesUsuarioRepository rolesUsuarioRepository;
     private final StepLineaNegocioRepository stepLineaNegocioRepository;
     private final LineaNegocioRepository lineaNegocioRepository;
-
+    private final  SimulacionRepository simulacionRepository;
 
     public FormService(ClienteRepository repository,
                        SolicitudRepository repositorySolicitud,
@@ -54,7 +55,7 @@ public class FormService implements FormInterfaz {
                        ReferenciaRepository repositoryReferencia, PlanPagoService planPagoService, GenericaRepository genericaRepository, EstadoCreditoRepository estadoCreditoRepository, CreditExcelRepository creditExcelRepository, HistoricoAbonoExcelRepository historicoAbonoExcelRepository,
                        UsuarioRepository usuarioRepository,
                        RolesUsuarioRepository rolesUsuarioRepository, StepLineaNegocioRepository rolStepRepository,
-                       LineaNegocioRepository lineaNegocioRepository) {
+                       LineaNegocioRepository lineaNegocioRepository, SimulacionRepository simulacionRepository) {
         this.repositoryCliente = repository;
         this.repositorySolicitud = repositorySolicitud;
         this.repositoryTercero = repositoryTercero;
@@ -68,6 +69,7 @@ public class FormService implements FormInterfaz {
         this.rolesUsuarioRepository = rolesUsuarioRepository;
         this.stepLineaNegocioRepository = rolStepRepository;
         this.lineaNegocioRepository = lineaNegocioRepository;
+        this.simulacionRepository = simulacionRepository;
     }
 
     @Override
@@ -76,11 +78,23 @@ public class FormService implements FormInterfaz {
         Tercero tercero;
         RespuestasDto response;
         if (datoBasico.getNumeroSolicitud() == null) {
+
             solicitudDb = new Solicitud();
             solicitudDb.setIdentificacion(datoBasico.getIdentificacion());
             solicitudDb.setLineaNegocio(LineaNegocio.builder().id(datoBasico.getLineaNegocio()).build());
             solicitudDb.setUsuarioCreacion(user.getId());
 
+            if(!Objects.isNull(datoBasico.getIdSimulacion())){
+                Optional<Simulacion> opSimulacion = simulacionRepository.findById(datoBasico.getIdSimulacion());
+                if(opSimulacion.isPresent()) {
+                    solicitudDb.setPlazo(opSimulacion.get().getPlazo());
+                    solicitudDb.setValorSolicitado(Double.valueOf(opSimulacion.get().getMonto()));
+                    solicitudDb.setMonto(Double.valueOf(opSimulacion.get().getMonto()));
+                    solicitudDb.setValorCuota(Double.valueOf(opSimulacion.get().getValorCuota()));
+                    solicitudDb.setTipoFormula(opSimulacion.get().getTipoFormula());
+                    solicitudDb.setTipoSimulacion(opSimulacion.get().getTipoSimulacion());
+                }
+            }
             solicitudDb = repositorySolicitud.save(solicitudDb);
 
 
