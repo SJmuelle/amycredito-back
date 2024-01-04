@@ -167,15 +167,13 @@ public class TasaEfectivaAnualService implements TasaEfectivaAnualInterfaz {
                         .build());
             }
             TasaEfectivaAnual tasaEfectivaAnual = optional.get();
-            tasaEfectivaAnual.setTasaInteres(item.getTasaInteres());
-            tasaEfectivaAnual.setTasaPorcentaje(item.getTasaPorcentaje());
+            tasaEfectivaAnual.setTasaEfectivaAnual(item.getTasaEfectivaAnual());
+            double tasaMensual = Common.valorTasaMensual(item.getTasaEfectivaAnual());
+            tasaEfectivaAnual.setTasaInteres(tasaMensual);
+            tasaEfectivaAnual.setTasaPorcentaje(tasaMensual/100);
             tasaEfectivaAnual.setUsuarioActualizacion(user.getId());
             tasaEfectivaAnual.setFechaActualizacion(LocalDateTime.now());
-/*
-            opTipo.get().setTasaInteres(item.getTasaInteres());
-            opTipo.get().setPorcentajeInteres(item.getTasaPorcentaje());
-            tipoFormulaRepository.save(opTipo.get());
-*/
+
             response =  RespuestasDto.builder()
                     .validate(true)
                     .status(HttpStatus.OK.value())

@@ -14,15 +14,12 @@ import lombok.Setter;
 @Setter
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonPropertyOrder({
-        "tasaInteres",
+        "tasaEfectivaAnual",
         "tasaPorcentaje"
 })
 public class TasaEfectivaAnualUpdateDto {
     @NotNull
-    @JsonProperty("tasaInteres")
-    private int tasaInteres;
-    @NotNull
-    @JsonProperty("tasaPorcentaje")
-    private double tasaPorcentaje;
+    @JsonProperty("tasaEfectivaAnual")
+    private double tasaEfectivaAnual;
 
 }
