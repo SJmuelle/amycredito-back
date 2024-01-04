@@ -9,6 +9,7 @@ import com.pkg.spring.msvc.creditos.entity.general.TipoFormula;
 import com.pkg.spring.msvc.creditos.interfaces.general.TasaEfectivaAnualInterfaz;
 import com.pkg.spring.msvc.creditos.repository.general.TasaEfectivaAnualRepository;
 import com.pkg.spring.msvc.creditos.repository.general.TipoFormulaRepository;
+import com.pkg.spring.msvc.creditos.util.general.Common;
 import com.pkg.spring.msvc.creditos.util.general.Constants;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -70,6 +71,38 @@ public class TasaEfectivaAnualService implements TasaEfectivaAnualInterfaz {
     }
 
     @Override
+    public ResponseEntity<RespuestasDto> getByTipoFormula(String tipo) {
+        RespuestasDto response;
+        var opTipo = tipoFormulaRepository.findById(tipo);
+        if(opTipo.isEmpty()){
+            response = RespuestasDto.builder()
+                    .validate(false)
+                    .status(HttpStatus.NOT_FOUND.value())
+                    .msg(Constants.Msg.NOT_FOUND_FORMAT.formatted(" del tipo formula."))
+                    .build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND.value()).body(response);
+        }
+        TipoFormula tipoFormula = opTipo.get();
+        var optional = repository.findByTipoFormula(tipoFormula);
+        if(optional.isEmpty()){
+            response = RespuestasDto.builder()
+                    .validate(false)
+                    .status(HttpStatus.NOT_FOUND.value())
+                    .msg(Constants.Msg.NOT_FOUND)
+                    .build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND.value()).body(response);
+        }
+
+        response = RespuestasDto.builder()
+                .validate(true)
+                .status(HttpStatus.OK.value())
+                .msg(Constants.Msg.GET_INFO)
+                .data(optional.get())
+                .build();
+        return ResponseEntity.ok(response);
+    }
+
+    @Override
     public ResponseEntity<RespuestasDto> save(TasaEfectivaAnualDto item, JwtUsuario user) {
         RespuestasDto response;
         TipoFormula tipoFormula = new TipoFormula();
@@ -98,15 +131,17 @@ public class TasaEfectivaAnualService implements TasaEfectivaAnualInterfaz {
         tasaEfectivaAnual.setAnno(item.getAnno());
         tasaEfectivaAnual.setMes(item.getMes());
         tasaEfectivaAnual.setTipoFormula(tipoFormula);
-        tasaEfectivaAnual.setTasaInteres(item.getTasaInteres());
-        tasaEfectivaAnual.setTasaPorcentaje(item.getTasaPorcentaje());
+        tasaEfectivaAnual.setTasaEfectivaAnual(item.getTasaEfectivaAnual());
+        double tasaMensual = Common.valorTasaMensual(item.getTasaEfectivaAnual());
+        tasaEfectivaAnual.setTasaInteres(tasaMensual);
+        tasaEfectivaAnual.setTasaPorcentaje(tasaMensual/100);
         tasaEfectivaAnual.setUsuarioCreacion(user.getId());
         tasaEfectivaAnual.setFechaCreacion(LocalDateTime.now());
-
+/*
         opTipo.get().setTasaInteres(item.getTasaInteres());
         opTipo.get().setPorcentajeInteres(item.getTasaPorcentaje());
         tipoFormulaRepository.save(opTipo.get());
-
+            */
         response  =  RespuestasDto.builder()
                 .validate(true)
                 .status(HttpStatus.OK.value())
@@ -136,11 +171,11 @@ public class TasaEfectivaAnualService implements TasaEfectivaAnualInterfaz {
             tasaEfectivaAnual.setTasaPorcentaje(item.getTasaPorcentaje());
             tasaEfectivaAnual.setUsuarioActualizacion(user.getId());
             tasaEfectivaAnual.setFechaActualizacion(LocalDateTime.now());
-
+/*
             opTipo.get().setTasaInteres(item.getTasaInteres());
             opTipo.get().setPorcentajeInteres(item.getTasaPorcentaje());
             tipoFormulaRepository.save(opTipo.get());
-
+*/
             response =  RespuestasDto.builder()
                     .validate(true)
                     .status(HttpStatus.OK.value())

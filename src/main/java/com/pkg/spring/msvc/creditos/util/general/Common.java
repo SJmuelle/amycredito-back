@@ -3,6 +3,8 @@ package com.pkg.spring.msvc.creditos.util.general;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
+import com.pkg.spring.msvc.creditos.emuns.FormatoFechaEmun;
+import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.http.HttpStatus;
@@ -13,7 +15,9 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.text.SimpleDateFormat;
 import java.util.Base64;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.logging.Level;
@@ -125,5 +129,14 @@ public class Common {
             result = result * valor1;
         }
         return result;
+    }
+
+    public static double valorTasaMensual(double valor){
+        return (Math.pow((1+valor/12),(1/1))-1);
+    }
+
+    public static String getFechaMod(Date fecha, FormatoFechaEmun fechaEmun){
+        SimpleDateFormat sf = new SimpleDateFormat(fechaEmun.getFormat());
+        return sf.format(fecha);
     }
 }

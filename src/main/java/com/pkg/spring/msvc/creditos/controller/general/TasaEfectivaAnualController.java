@@ -34,6 +34,11 @@ public class TasaEfectivaAnualController {
         return service.getById(id);
     }
 
+    @GetMapping(Constants.App.VERSION + "/get-tipo-formula/{tipo}")
+    private ResponseEntity<RespuestasDto> getAll(@PathVariable("tipo") String tipo){
+        return service.getByTipoFormula(tipo);
+    }
+
     @PostMapping(Constants.App.VERSION + "/save")
     private ResponseEntity<RespuestasDto> save(@Valid @RequestBody TasaEfectivaAnualDto item,
                                                @RequestAttribute("usuario") JwtUsuario user,

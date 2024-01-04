@@ -29,10 +29,16 @@ public class TasaEfectivaAnual {
     @JoinColumn(name = "tipo_formula_id")
     @JsonIgnoreProperties({"hibernateLazyInitializer","handler"})
     private TipoFormula tipoFormula;
+    @Column(name = "tasa_efectiva_anual")
+    private double tasaEfectivaAnual = Double.valueOf(0);
     @Column(name = "tasa_interes")
-    private int tasaInteres;
+    private double tasaInteres = Double.valueOf(0);
     @Column(name = "tasa_porcentaje")
-    private double tasaPorcentaje;
+    private double tasaPorcentaje = Double.valueOf(0);
+    @Column(name = "tasa_interes_mora")
+    private double tasaInteresMora = Double.valueOf(0);
+    @Column(name = "tasa_porcentaje_mora")
+    private double tasaPorcentajeMora = Double.valueOf(0);
 
 
     @Column(name = "estado_registro", length = 2)

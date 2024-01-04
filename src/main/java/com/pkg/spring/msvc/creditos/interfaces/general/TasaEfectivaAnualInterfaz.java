@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 public interface TasaEfectivaAnualInterfaz {
     ResponseEntity<RespuestasDto> getAll();
     ResponseEntity<RespuestasDto> getById(Long id);
+    ResponseEntity<RespuestasDto> getByTipoFormula(String tipo);
     ResponseEntity<RespuestasDto> save(TasaEfectivaAnualDto item, JwtUsuario user);
     ResponseEntity<RespuestasDto> update(TasaEfectivaAnualUpdateDto item, Long id, JwtUsuario user);
 }

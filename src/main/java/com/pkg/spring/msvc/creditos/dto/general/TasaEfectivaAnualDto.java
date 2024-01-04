@@ -19,8 +19,7 @@ import lombok.Setter;
         "anno",
         "mes",
         "tipoFormula",
-        "tasaInteres",
-        "tasaPorcentaje"
+        "tasaEfectivaAnual"
 })
 public class TasaEfectivaAnualDto {
     @NotNull
@@ -37,10 +36,6 @@ public class TasaEfectivaAnualDto {
     @JsonProperty("tipoFormula")
     private String tipoFormula;
     @NotNull
-    @JsonProperty("tasaInteres")
-    private int tasaInteres;
-    @NotNull
-    @JsonProperty("tasaPorcentaje")
-    private double tasaPorcentaje;
-
+    @JsonProperty("tasaEfectivaAnual")
+    private double tasaEfectivaAnual;
 }

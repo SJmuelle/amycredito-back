@@ -6,9 +6,11 @@ import com.pkg.spring.msvc.creditos.dto.credit.IInfoBasicoCliente;
 import com.pkg.spring.msvc.creditos.dto.credit.PlanPagoDto;
 import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
 import com.pkg.spring.msvc.creditos.dto.security.JwtUsuario;
+import com.pkg.spring.msvc.creditos.emuns.FormatoFechaEmun;
 import com.pkg.spring.msvc.creditos.entity.credit.DetallePlanPago;
 import com.pkg.spring.msvc.creditos.entity.credit.PlanPago;
 import com.pkg.spring.msvc.creditos.entity.credit.Simulacion;
+import com.pkg.spring.msvc.creditos.entity.general.TipoFormula;
 import com.pkg.spring.msvc.creditos.interfaces.credit.PlanPagoInterfaz;
 import com.pkg.spring.msvc.creditos.repository.credit.DetallePlanPagoRepository;
 import com.pkg.spring.msvc.creditos.repository.credit.PlanPagoRepository;
@@ -16,6 +18,7 @@ import com.pkg.spring.msvc.creditos.repository.credit.SimulacionRepository;
 import com.pkg.spring.msvc.creditos.repository.credit.SolicitudRepository;
 import com.pkg.spring.msvc.creditos.repository.finanza.DetalleEgresoRepository;
 import com.pkg.spring.msvc.creditos.repository.general.LineaNegocioRepository;
+import com.pkg.spring.msvc.creditos.repository.general.TasaEfectivaAnualRepository;
 import com.pkg.spring.msvc.creditos.repository.general.TipoFormulaRepository;
 import com.pkg.spring.msvc.creditos.util.general.Common;
 import com.pkg.spring.msvc.creditos.util.general.Constants;
@@ -43,11 +46,13 @@ public class PlanPagoService implements PlanPagoInterfaz {
     private final DetalleEgresoRepository detalleEgresoRepository;
     private final SolicitudRepository solicitudRepository;
     private final SimulacionRepository simulacionRepository;
+    private final TasaEfectivaAnualRepository tasaEfectivaAnualRepository;
 
     public PlanPagoService(LineaNegocioRepository lineaNegocioRepository,
                            TipoFormulaRepository tipoFormulaRepository, DateUtils dateUtils, DetallePlanPagoRepository detallePlanPagoRepository, PlanPagoRepository planPagoRepository,
                            DetalleEgresoRepository detalleEgresoRepository, SolicitudRepository solicitudRepository,
-                           SimulacionRepository simulacionRepository) {
+                           SimulacionRepository simulacionRepository,
+                           TasaEfectivaAnualRepository tasaEfectivaAnualRepository) {
         this.lineaNegocioRepository = lineaNegocioRepository;
         this.tipoFormulaRepository = tipoFormulaRepository;
         this.dateUtils = dateUtils;
@@ -56,6 +61,7 @@ public class PlanPagoService implements PlanPagoInterfaz {
         this.detalleEgresoRepository = detalleEgresoRepository;
         this.solicitudRepository = solicitudRepository;
         this.simulacionRepository = simulacionRepository;
+        this.tasaEfectivaAnualRepository = tasaEfectivaAnualRepository;
     }
 
     @Override
@@ -215,6 +221,7 @@ public class PlanPagoService implements PlanPagoInterfaz {
                 lista = this.metodo2(item);
                 break;
             case "F3":
+                item.setTasaInteres(getTasaInteres(tipo));
                 lista = this.metodo3(item);
                 break;
             default:
@@ -543,4 +550,10 @@ public class PlanPagoService implements PlanPagoInterfaz {
         return lista;
     }
 
+    private double getTasaInteres(TipoFormula tipoFormula){
+        String periodo = Common.getFechaMod(new Date(), FormatoFechaEmun.YYYYMM);
+        var itemDB = tasaEfectivaAnualRepository.findByPeriodoAndTipoFormula(periodo,tipoFormula);
+
+        return (itemDB.isPresent()?itemDB.get().getTasaPorcentaje():0);
+    }
 }

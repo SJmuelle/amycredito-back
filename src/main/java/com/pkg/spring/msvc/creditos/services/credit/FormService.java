@@ -93,6 +93,7 @@ public class FormService implements FormInterfaz {
                     solicitudDb.setValorCuota(Double.valueOf(opSimulacion.get().getValorCuota()));
                     solicitudDb.setTipoFormula(opSimulacion.get().getTipoFormula());
                     solicitudDb.setTipoSimulacion(opSimulacion.get().getTipoSimulacion());
+
                 }
             }
             solicitudDb = repositorySolicitud.save(solicitudDb);
