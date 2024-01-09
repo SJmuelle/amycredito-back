@@ -818,13 +818,10 @@ public class FormService implements FormInterfaz {
                 .claveTarjeta(terceroDB.getClaveTarjeta())
                 .build();
 
-        var optionalCodeudor = repositoryTercero.findById(TerceroId.builder()
-                .numerCredito(numeroCredito)
-                .identificacion(solicitudDB.getIdentificacion())
-                .tipo("C")
-                .build());
+        var optionalCodeudor = repositoryTercero.findByCodedudor(numeroCredito);
+
         if (optionalCodeudor.isPresent()) {
-            Tercero codeudorDB = optionalCodeudor.get();
+            Tercero codeudorDB = optionalCodeudor.get().get(0);
 
             Optional<Cliente> optionalClienteCod = repositoryCliente.findById(codeudorDB.getIdentificacion());
             Cliente infCodedudorDB = new Cliente();
@@ -1097,7 +1094,7 @@ public class FormService implements FormInterfaz {
             response = RespuestasDto.builder()
                     .validate(false)
                     .status(HttpStatus.BAD_REQUEST.value())
-                    .msg("No se encontro la solicitud ingresada")
+                    .msg("No se encontro el tercero para la solicitud ingresada")
                     .build();
 
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
