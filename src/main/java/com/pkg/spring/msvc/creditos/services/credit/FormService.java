@@ -817,7 +817,7 @@ public class FormService implements FormInterfaz {
 
         var optionalCodeudor = repositoryTercero.findByCodedudor(numeroCredito);
 
-        if (optionalCodeudor.isPresent()) {
+        if (optionalCodeudor.isPresent() && optionalCodeudor.get().size()> 0) {
             Tercero codeudorDB = optionalCodeudor.get().get(0);
 
             Optional<Cliente> optionalClienteCod = repositoryCliente.findById(codeudorDB.getIdentificacion());
