@@ -32,5 +32,6 @@ public interface FormInterfaz {
     ResponseEntity<RespuestasDto> stepDatosCodeudor(StepDatosCodeudorDto request, JwtUsuario user);
     ResponseEntity<RespuestasDto> flujoSgtStep(Long linea, Long stepActual, JwtUsuario user);
     ResponseEntity<RespuestasDto> flujoSteps(Long linea, JwtUsuario user);
+    ResponseEntity<RespuestasDto> cardsEstado(Long linea, JwtUsuario user);
 
 }

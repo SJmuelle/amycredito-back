@@ -248,5 +248,11 @@ public class FormController {
                                                            @RequestAttribute("usuario") JwtUsuario user) {
         return service.flujoSteps(linea, user);
     }
+    @GetMapping(Constants.App.VERSION + "/cards-estados")
+    private ResponseEntity<RespuestasDto> cardsEstados(/*@Valid
+                                                           @PathVariable("linea") Long linea,*/
+                                                           @RequestAttribute("usuario") JwtUsuario user) {
+        return service.cardsEstado(1L, user);
+    }
 
 }

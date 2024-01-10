@@ -27,10 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 public class FormService implements FormInterfaz {
@@ -1447,6 +1444,64 @@ public class FormService implements FormInterfaz {
                 .status(HttpStatus.OK.value())
                 .msg("OK")
                 .data(listSteps)
+                .build());
+    }
+
+    @Override
+    public ResponseEntity<RespuestasDto> cardsEstado(Long linea, JwtUsuario user) {
+
+        Optional<List<Generica>> opEstados = genericaRepository.findByTable(Constants.Generic.TABLE_CARDS_ESTADOS);
+        if(opEstados.isEmpty()){
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(RespuestasDto.builder()
+                            .validate(false)
+                            .status(HttpStatus.BAD_REQUEST.value())
+                            .msg(Constants.Msg.NOT_FOUND_FORMAT.formatted(" de las cards de estados."))
+                            .build());
+        }
+        Optional<List<Solicitud>> opSolicitud = repositorySolicitud.
+                findByEstadoReg(Constants.EstadoReg.REG_ACTIVO);
+        List<CardsEstados> listaCards = new ArrayList<>();
+        Integer cantidaSolicitud =0;
+        Double totalSolicitud =0.0;
+        for(Generica genericaDB : opEstados.get()){
+            cantidaSolicitud = 0;
+            totalSolicitud = 0.0;
+            List<Solicitud> listaSolicitud;
+            if(genericaDB.getData().contains(",")) {
+                List<String> listEst = Arrays.stream(genericaDB.getData().split(",")).toList();
+                for(String itemEstado : listEst){
+                    listaSolicitud = opSolicitud.get()
+                            .stream().filter(filter ->
+                                    filter.getEstadoCredito().equals(itemEstado)).toList();
+
+                    for (Solicitud sol : listaSolicitud) {
+                        cantidaSolicitud ++;
+                        totalSolicitud += sol.getMonto();
+                    }
+                }
+
+            }else{
+                listaSolicitud = opSolicitud.get()
+                        .stream().filter(filter ->
+                                filter.getEstadoCredito().equals(genericaDB.getData())).toList();
+                for (Solicitud sol : listaSolicitud) {
+                    cantidaSolicitud ++;
+                    totalSolicitud += sol.getMonto();
+                }
+            }
+
+            listaCards.add(CardsEstados.builder()
+                            .codigo(genericaDB.getCode())
+                            .nombre(genericaDB.getDescripcion())
+                            .cantidadCredito(cantidaSolicitud)
+                            .totalCredito(totalSolicitud)
+                    .build());
+        }
+        return ResponseEntity.ok(RespuestasDto.builder()
+                .status(HttpStatus.OK.value())
+                .msg("OK")
+                .data(listaCards)
                 .build());
     }
 

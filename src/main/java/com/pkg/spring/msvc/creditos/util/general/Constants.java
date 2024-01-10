@@ -22,6 +22,7 @@ public class Constants {
     }
     public static class Generic {
         public static final  String TABLE_TIPO_REFERENCIA = "TIPO-REFERENCIA";
+        public static final  String TABLE_CARDS_ESTADOS = "CARDS-ESTADOS";
 
     }
     public static class EstadoReg{
