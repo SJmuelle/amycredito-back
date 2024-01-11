@@ -407,6 +407,52 @@ public class PlanPagoService implements PlanPagoInterfaz {
         return ResponseEntity.ok(response);
     }
 
+    @Override
+    public ResponseEntity<RespuestasDto> getCuotaPagadas(String tipo, Long id) {
+        Optional<List<DetallePlanPago>> optional;
+        switch (tipo.toUpperCase()) {
+            case "NS":
+                optional = detallePlanPagoRepository.findByCuotasPagadas(id);
+                break;
+            default:
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(RespuestasDto.builder()
+                        .validate(false)
+                        .status(HttpStatus.NOT_FOUND.value())
+                        .msg("Tipo de busqueda no configurado.")
+                        .build());
+        }
+        if (optional.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(RespuestasDto.builder()
+                    .validate(false)
+                    .status(HttpStatus.NOT_FOUND.value())
+                    .msg(Constants.Msg.NOT_FOUND)
+                    .build());
+
+        }
+
+        List<DatosPagoCuotaDto> listaCuotas = new ArrayList<>();
+        optional.get().forEach(e -> {
+            listaCuotas.add(DatosPagoCuotaDto.builder()
+                    .planPagoId(e.getPlanPagoId())
+                    .detallePlanPagoId(e.getDetallePlanPagoId())
+                    .itemPlanPago(e.getItem())
+                    .FechaPago(e.getFechaDePago())
+                    .numeroSolicitud(e.getNumeroCredito())
+                    .lineaNegocio(e.getLineaNegocio())
+                    .valorCuota(e.getValorCuota())
+                    .valorAbonoCuota(e.getValorAbonoCuota())
+                    .valorSaldoCuota(e.getValorSaldoCuota())
+                    .estadoCuota(e.getEstadoCuota())
+                    .build());
+        });
+        RespuestasDto response = RespuestasDto.builder()
+                .validate(true)
+                .status(HttpStatus.OK.value())
+                .msg(Constants.Msg.GET_INFO)
+                .data(listaCuotas).build();
+        return ResponseEntity.ok(response);
+    }
+
     private List<PlanPagoDto> metodo1(DatosPlanPagoDto item) throws ParseException {
         List<PlanPagoDto> lista = new ArrayList<>();
 

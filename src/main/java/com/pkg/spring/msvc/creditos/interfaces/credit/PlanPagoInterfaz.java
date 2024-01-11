@@ -19,5 +19,6 @@ public interface PlanPagoInterfaz {
     public ResponseEntity<RespuestasDto> anularPlanDePago(Long numeroCredito, JwtUsuario user);
     public ResponseEntity<RespuestasDto> getCuotaPorPagar(String tipo, Long id);
     public ResponseEntity<RespuestasDto> procesoCuotasEnMora(JwtUsuario user);
+    public ResponseEntity<RespuestasDto> getCuotaPagadas(String tipo, Long id);
 
 }

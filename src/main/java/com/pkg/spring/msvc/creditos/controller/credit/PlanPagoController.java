@@ -49,4 +49,9 @@ public class PlanPagoController {
 
         return planPagoService.procesoCuotasEnMora(user);
     }
+    @GetMapping(Constants.App.VERSION + "/get-cuota-pagadas/{tipo}/{id}")
+    private ResponseEntity<?> getCuotaPagadas(@Valid @PathVariable("tipo") String tipo,
+                                               @PathVariable("id") Long id){
+        return planPagoService.getCuotaPagadas(tipo,id);
+    }
 }
