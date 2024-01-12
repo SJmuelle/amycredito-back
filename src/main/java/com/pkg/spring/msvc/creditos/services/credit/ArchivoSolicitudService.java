@@ -299,7 +299,7 @@ public class ArchivoSolicitudService implements ArchivoSolicitudInterfaz {
                                                                      Long archivoSolicitudId,
                                                                      Long cartegoriaArchivoId) {
         RespuestasDto response;
-        var optional = repository.findByIdAndNumeroCreditoAndEstadoReg(cartegoriaArchivoId, numeroCredito,
+        var optional = repository.findByArchivoDigitalAndNumeroCreditoAndEstadoReg(cartegoriaArchivoId, numeroCredito,
                 Constants.EstadoReg.REG_INACTIVO);
         if (optional.isEmpty()) {
             response = RespuestasDto.builder()
