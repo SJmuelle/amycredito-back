@@ -13,6 +13,8 @@ import org.springframework.validation.BindingResult;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.text.SimpleDateFormat;
@@ -138,5 +140,9 @@ public class Common {
     public static String getFechaMod(Date fecha, FormatoFechaEmun fechaEmun){
         SimpleDateFormat sf = new SimpleDateFormat(fechaEmun.getFormat());
         return sf.format(fecha);
+    }
+    public static double redondear4Decimales(double number){
+        BigDecimal bd = new BigDecimal(number);
+        return bd.setScale(4, RoundingMode.HALF_UP).doubleValue();
     }
 }

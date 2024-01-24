@@ -15,7 +15,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.text.DecimalFormat;
 import java.time.LocalDateTime;
+
+import static com.pkg.spring.msvc.creditos.util.general.Common.redondear4Decimales;
 
 @Service
 public class TasaEfectivaAnualService implements TasaEfectivaAnualInterfaz {
@@ -133,8 +138,8 @@ public class TasaEfectivaAnualService implements TasaEfectivaAnualInterfaz {
         tasaEfectivaAnual.setTipoFormula(tipoFormula);
         tasaEfectivaAnual.setTasaEfectivaAnual(item.getTasaEfectivaAnual());
         double tasaMensual = Common.valorTasaMensual(item.getTasaEfectivaAnual());
-        tasaEfectivaAnual.setTasaInteres(tasaMensual);
-        tasaEfectivaAnual.setTasaPorcentaje(tasaMensual/100);
+        tasaEfectivaAnual.setTasaInteres(redondear4Decimales(tasaMensual));
+        tasaEfectivaAnual.setTasaPorcentaje(redondear4Decimales(tasaMensual/100));
         tasaEfectivaAnual.setUsuarioCreacion(user.getId());
         tasaEfectivaAnual.setFechaCreacion(LocalDateTime.now());
 /*
@@ -169,8 +174,8 @@ public class TasaEfectivaAnualService implements TasaEfectivaAnualInterfaz {
             TasaEfectivaAnual tasaEfectivaAnual = optional.get();
             tasaEfectivaAnual.setTasaEfectivaAnual(item.getTasaEfectivaAnual());
             double tasaMensual = Common.valorTasaMensual(item.getTasaEfectivaAnual());
-            tasaEfectivaAnual.setTasaInteres(tasaMensual);
-            tasaEfectivaAnual.setTasaPorcentaje(tasaMensual/100);
+            tasaEfectivaAnual.setTasaInteres(redondear4Decimales(tasaMensual));
+            tasaEfectivaAnual.setTasaPorcentaje(redondear4Decimales(tasaMensual/100));
             tasaEfectivaAnual.setUsuarioActualizacion(user.getId());
             tasaEfectivaAnual.setFechaActualizacion(LocalDateTime.now());
 

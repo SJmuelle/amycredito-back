@@ -4,6 +4,7 @@ import com.pkg.spring.msvc.creditos.entity.credit.IdClass.TerceroId;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
+import org.hibernate.annotations.RowId;
 
 import java.time.LocalDateTime;
 
@@ -15,6 +16,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "sol_tercero") //, schema = "credit")
 @IdClass(TerceroId.class)
+@RowId("rowguid")
 public class Tercero {
 
     @Id
