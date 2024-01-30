@@ -45,11 +45,11 @@ public class InfoCreditos {
     @JsonProperty("plazo")
     private Integer plazo;
     @JsonProperty("valorSolicitado")
-    private Integer valorSolicitado;
+    private Double valorSolicitado;
     @JsonProperty("valorCuota")
-    private Integer valorCuota;
+    private Double valorCuota;
     @JsonProperty("montoAprobado")
-    private Integer montoAprobado;
+    private Double montoAprobado;
     @JsonProperty("tipoDesembolso")
     private String tipoDesembolso;
     @JsonProperty("tipoCuenta")

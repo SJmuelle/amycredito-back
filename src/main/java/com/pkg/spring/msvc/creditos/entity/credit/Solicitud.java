@@ -78,5 +78,7 @@ public class Solicitud {
 
     @Column(name = "numero_pagare")
     private Long nroPagare;
+    @Column(name = "numero_simulacion")
+    private Long nroSimuacion;
 
 }

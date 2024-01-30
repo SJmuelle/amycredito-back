@@ -90,7 +90,7 @@ public class FormService implements FormInterfaz {
                     solicitudDb.setValorCuota(Double.valueOf(opSimulacion.get().getValorCuota()));
                     solicitudDb.setTipoFormula(opSimulacion.get().getTipoFormula());
                     solicitudDb.setTipoSimulacion(opSimulacion.get().getTipoSimulacion());
-
+                    solicitudDb.setNroSimuacion(datoBasico.getIdSimulacion());
                 }
             }
             solicitudDb = repositorySolicitud.save(solicitudDb);
@@ -331,13 +331,18 @@ public class FormService implements FormInterfaz {
 
         Solicitud solicitudDB = optionalSolicitud.get();
         solicitudDB.setStepFormulario(6);
-        solicitudDB.setPlazo(step.getPlazo());
-        solicitudDB.setValorSolicitado(Double.valueOf(step.getMonto()));
-        solicitudDB.setMonto(Double.valueOf(step.getMonto()));
-        solicitudDB.setValorCuota(Double.valueOf(step.getCuotaMensual()));
+
+        Optional<Simulacion> opSimulacion = simulacionRepository.findById(solicitudDB.getNroSimuacion());
+        if(!opSimulacion.isPresent()) {
+            solicitudDB.setPlazo(step.getPlazo());
+            solicitudDB.setValorSolicitado(Double.valueOf(step.getMonto()));
+            solicitudDB.setMonto(Double.valueOf(step.getMonto()));
+            solicitudDB.setValorCuota(Double.valueOf(step.getCuotaMensual()));
+        }
         solicitudDB.setUsuarioActualizacion(user.getId());
         solicitudDB.setFechaActualizacion(LocalDateTime.now());
         solicitudDB = repositorySolicitud.save(solicitudDB);
+
         RespuestasDto resp = RespuestasDto.builder()
                 .status(HttpStatus.OK.value())
                 .msg("OK")
@@ -904,9 +909,9 @@ public class FormService implements FormInterfaz {
                         .estadoCredito(e.getEstadoCredito())
                         .nombreEstadoCredito(estadoCredito.getNombre())
                         .plazo(e.getPlazo())
-                        .valorSolicitado(e.getValorSolicitado().intValue())
-                        .valorCuota(e.getValorCuota().intValue())
-                        .montoAprobado(e.getMonto().intValue())
+                        .valorSolicitado(e.getValorSolicitado())
+                        .valorCuota(e.getValorCuota())
+                        .montoAprobado(e.getMonto())
                        .lineaNegocio(LineaNegocioDto.builder()
                                .id(e.getLineaNegocio().getId())
                                .nombre(e.getLineaNegocio().getNombre())
@@ -959,9 +964,9 @@ public class FormService implements FormInterfaz {
                     .estadoCredito(e.getEstadoCredito())
                     .nombreEstadoCredito(estadoCredito.getNombre())
                     .plazo(e.getPlazo())
-                    .valorSolicitado(e.getValorSolicitado().intValue())
-                    .valorCuota(e.getValorCuota().intValue())
-                    .montoAprobado(e.getMonto().intValue())
+                    .valorSolicitado(e.getValorSolicitado())
+                    .valorCuota(e.getValorCuota())
+                    .montoAprobado(e.getMonto())
                     .build());
 
         }));
@@ -1012,9 +1017,9 @@ public class FormService implements FormInterfaz {
                     .nombreCompleto(clienteBD.getNombreCompleto())
                     .estadoCredito(e.getEstadoCredito())
                     .plazo(e.getPlazo())
-                    .valorSolicitado(e.getValorSolicitado().intValue())
-                    .valorCuota(e.getValorCuota().intValue())
-                    .montoAprobado(e.getMonto().intValue())
+                    .valorSolicitado(e.getValorSolicitado())
+                    .valorCuota(e.getValorCuota())
+                    .montoAprobado(e.getMonto())
                     .tipoDesembolso(terceroDB.getTipoDesembolso())
                     .tipoCuenta(terceroDB.getTipoCuenta())
                     .tipoFormula(e.getTipoFormula())
