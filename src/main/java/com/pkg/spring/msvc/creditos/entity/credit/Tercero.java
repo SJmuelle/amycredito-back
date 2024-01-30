@@ -16,7 +16,6 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "sol_tercero") //, schema = "credit")
 @IdClass(TerceroId.class)
-@RowId("rowguid")
 public class Tercero {
 
     @Id
