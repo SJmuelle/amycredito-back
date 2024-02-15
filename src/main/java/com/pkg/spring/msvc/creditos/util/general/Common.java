@@ -22,6 +22,7 @@ import java.util.Base64;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -144,5 +145,13 @@ public class Common {
     public static double redondear4Decimales(double number){
         BigDecimal bd = new BigDecimal(number);
         return bd.setScale(4, RoundingMode.HALF_UP).doubleValue();
+    }
+
+    public static Integer getDaysDiffDate(Date ini, Date fin){
+        long diff = fin.getTime() - ini.getTime();
+
+        TimeUnit time = TimeUnit.DAYS;
+        Long diffrence = time.convert(diff, TimeUnit.MILLISECONDS);
+        return diffrence.intValue();
     }
 }

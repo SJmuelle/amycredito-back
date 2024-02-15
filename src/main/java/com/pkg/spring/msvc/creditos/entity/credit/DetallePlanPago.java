@@ -65,5 +65,7 @@ public class DetallePlanPago {
     private String usuarioActualizacion ;
     @Column(name = "fecha_actualizacion")
     private LocalDateTime fechaActualizacion;
+    @Column(name = "dias_mora")
+    private Integer diasMora = 0;
 
 }

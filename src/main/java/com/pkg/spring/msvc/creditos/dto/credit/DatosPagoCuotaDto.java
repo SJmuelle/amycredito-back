@@ -23,6 +23,7 @@ import java.util.Date;
         "valorAbonoCuota",
         "valorCuota",
         "estadoCuota",
+        "diasMora",
 })
 @Getter @Setter
 @Builder
@@ -47,6 +48,8 @@ public class DatosPagoCuotaDto {
     private Double valorCuota;
     @JsonProperty("estadoCuota")
     private String estadoCuota;
+    @JsonProperty("diasMora")
+    private Integer diasMora;
 
     @JsonProperty("infoCliente")
     private IInfoBasicoCliente infoCliente;

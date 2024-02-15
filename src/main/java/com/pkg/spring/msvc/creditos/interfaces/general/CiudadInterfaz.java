@@ -5,4 +5,5 @@ import org.springframework.http.ResponseEntity;
 
 public interface CiudadInterfaz {
     ResponseEntity<RespuestasDto> getAllByDepartamento(String departamento);
+    ResponseEntity<RespuestasDto> getAllByCiudad();
 }

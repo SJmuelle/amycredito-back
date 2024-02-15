@@ -20,7 +20,11 @@ public class CiudadController {
     }
 
     @GetMapping(value = Constants.App.VERSION + "/departamento/{id}", produces = {MediaType.APPLICATION_JSON_VALUE})
-    public ResponseEntity<RespuestasDto> getAllByDepartamento(@PathVariable(name="id") String departamento){
+    public ResponseEntity<RespuestasDto> getAllByCiudad(@PathVariable(name="id") String departamento){
         return service.getAllByDepartamento(departamento);
+    }
+    @GetMapping(value = Constants.App.VERSION + "/all", produces = {MediaType.APPLICATION_JSON_VALUE})
+    public ResponseEntity<RespuestasDto> getAllByCiudad(){
+        return service.getAllByCiudad();
     }
 }

@@ -44,10 +44,10 @@ public class PlanPagoController {
                                                @PathVariable("id") Long id){
         return planPagoService.getCuotaPorPagar(tipo,id);
     }
-    @GetMapping(Constants.App.VERSION + "/get-proceso-cuota-mora")
+    @GetMapping(Constants.App.VERSION + "/get-all-cuota-por-pagar")
     private ResponseEntity<?> procesoCuotasEnMora(@RequestAttribute("usuario") JwtUsuario user){
 
-        return planPagoService.procesoCuotasEnMora(user);
+        return planPagoService.getCuotasEnMora(user);
     }
     @GetMapping(Constants.App.VERSION + "/get-cuota-pagadas/{tipo}/{id}")
     private ResponseEntity<?> getCuotaPagadas(@Valid @PathVariable("tipo") String tipo,

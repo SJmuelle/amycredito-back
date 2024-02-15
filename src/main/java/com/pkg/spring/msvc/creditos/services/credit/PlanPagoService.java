@@ -35,6 +35,8 @@ import java.util.*;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import static com.pkg.spring.msvc.creditos.util.general.Common.getDaysDiffDate;
+
 @Service
 public class PlanPagoService implements PlanPagoInterfaz {
 
@@ -127,7 +129,7 @@ public class PlanPagoService implements PlanPagoInterfaz {
             }
             lista = generarPlanPago(item, user);
 
-            if (!Objects.isNull(simulacionDB) &&!Objects.isNull(item.getIdSimulacion())) {
+            if (!Objects.isNull(simulacionDB) && !Objects.isNull(item.getIdSimulacion())) {
                 simulacionDB.setValorCuota(lista.get(0).getValorCuota());
                 simulacionRepository.save(simulacionDB);
             }
@@ -365,8 +367,8 @@ public class PlanPagoService implements PlanPagoInterfaz {
     }
 
     @Override
-    public ResponseEntity<RespuestasDto> procesoCuotasEnMora(JwtUsuario user) {
-        Optional<List<DetallePlanPago>> optional = detallePlanPagoRepository.findByCoutaMora();
+    public ResponseEntity<RespuestasDto> getCuotasEnMora(JwtUsuario user) {
+        Optional<List<DetallePlanPago>> optional = detallePlanPagoRepository.findByCoutaApagar();
 
         if (optional.isEmpty()) {
             return ResponseEntity.status(HttpStatus.OK).body(RespuestasDto.builder()
@@ -379,10 +381,6 @@ public class PlanPagoService implements PlanPagoInterfaz {
 
         List<DatosPagoCuotaDto> listaCuotas = new ArrayList<>();
         optional.get().forEach(e -> {
-            e.setEstadoCuota(Constants.EstadoCuota.MORA_PAGO);
-            e.setUsuarioCreacion(user.getId());
-            e.setFechaActualizacion(LocalDateTime.now());
-            detallePlanPagoRepository.save(e);
 
             Optional<IInfoBasicoCliente> opInfoCliente = solicitudRepository.obtenerInfoClientePorNroCredito(e.getNumeroCredito());
 
@@ -396,7 +394,8 @@ public class PlanPagoService implements PlanPagoInterfaz {
                     .valorCuota(e.getValorCuota())
                     .valorAbonoCuota(e.getValorAbonoCuota())
                     .valorSaldoCuota(e.getValorSaldoCuota())
-                    .infoCliente(opInfoCliente.get())
+                    .diasMora(e.getDiasMora())
+                    .infoCliente(opInfoCliente.orElse(null))
                     .build());
         });
         RespuestasDto response = RespuestasDto.builder()
@@ -404,6 +403,39 @@ public class PlanPagoService implements PlanPagoInterfaz {
                 .status(HttpStatus.OK.value())
                 .msg(Constants.Msg.GET_INFO)
                 .data(listaCuotas).build();
+        return ResponseEntity.ok(response);
+
+    }
+
+    @Override
+    public ResponseEntity<RespuestasDto> procesoCuotasEnMora(JwtUsuario user) {
+        Optional<List<DetallePlanPago>> optional = detallePlanPagoRepository.findByCoutaMora();
+
+        if (optional.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.OK).body(RespuestasDto.builder()
+                    .validate(true)
+                    .status(HttpStatus.NOT_FOUND.value())
+                    .msg(Constants.Msg.NOT_FOUND)
+                    .build());
+
+        }
+
+        if (Objects.isNull(user)) {
+            user = JwtUsuario.builder().id("CRON").build();
+        }
+
+        JwtUsuario finalUser = user;
+        optional.get().forEach(e -> {
+            e.setEstadoCuota(Constants.EstadoCuota.MORA_PAGO);
+            e.setUsuarioCreacion(finalUser.getId());
+            e.setFechaActualizacion(LocalDateTime.now());
+            e.setDiasMora(Common.getDaysDiffDate(e.getFechaDePago(), new Date()));
+            detallePlanPagoRepository.save(e);
+        });
+        RespuestasDto response = RespuestasDto.builder()
+                .validate(true)
+                .status(HttpStatus.OK.value())
+                .msg(Constants.Msg.PROCESS_FINISHED).build();
         return ResponseEntity.ok(response);
     }
 
@@ -596,10 +628,10 @@ public class PlanPagoService implements PlanPagoInterfaz {
         return lista;
     }
 
-    private double getTasaInteres(TipoFormula tipoFormula){
+    private double getTasaInteres(TipoFormula tipoFormula) {
         String periodo = Common.getFechaMod(new Date(), FormatoFechaEmun.YYYYMM);
-        var itemDB = tasaEfectivaAnualRepository.findByPeriodoAndTipoFormula(periodo,tipoFormula);
+        var itemDB = tasaEfectivaAnualRepository.findByPeriodoAndTipoFormula(periodo, tipoFormula);
 
-        return (itemDB.isPresent()?itemDB.get().getTasaPorcentaje():0);
+        return (itemDB.isPresent() ? itemDB.get().getTasaPorcentaje() : 0);
     }
 }
