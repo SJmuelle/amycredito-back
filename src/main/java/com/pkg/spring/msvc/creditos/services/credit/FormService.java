@@ -6,19 +6,17 @@ import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
 import com.pkg.spring.msvc.creditos.dto.general.StepsDto;
 import com.pkg.spring.msvc.creditos.dto.security.IStepStgAnt;
 import com.pkg.spring.msvc.creditos.dto.security.JwtUsuario;
+import com.pkg.spring.msvc.creditos.emuns.FormatoFechaEmun;
 import com.pkg.spring.msvc.creditos.entity.credit.*;
 import com.pkg.spring.msvc.creditos.entity.credit.IdClass.TerceroId;
 import com.pkg.spring.msvc.creditos.entity.general.*;
 import com.pkg.spring.msvc.creditos.entity.security.Usuario;
 import com.pkg.spring.msvc.creditos.interfaces.credit.FormInterfaz;
 import com.pkg.spring.msvc.creditos.repository.credit.*;
-import com.pkg.spring.msvc.creditos.repository.general.ClienteRepository;
-import com.pkg.spring.msvc.creditos.repository.general.EstadoCreditoRepository;
-import com.pkg.spring.msvc.creditos.repository.general.GenericaRepository;
-import com.pkg.spring.msvc.creditos.repository.general.LineaNegocioRepository;
-import com.pkg.spring.msvc.creditos.repository.general.StepLineaNegocioRepository;
+import com.pkg.spring.msvc.creditos.repository.general.*;
 import com.pkg.spring.msvc.creditos.repository.security.RolesUsuarioRepository;
 import com.pkg.spring.msvc.creditos.repository.security.UsuarioRepository;
+import com.pkg.spring.msvc.creditos.util.general.Common;
 import com.pkg.spring.msvc.creditos.util.general.Constants;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -44,7 +42,8 @@ public class FormService implements FormInterfaz {
     private final RolesUsuarioRepository rolesUsuarioRepository;
     private final StepLineaNegocioRepository stepLineaNegocioRepository;
     private final LineaNegocioRepository lineaNegocioRepository;
-    private final  SimulacionRepository simulacionRepository;
+    private final SimulacionRepository simulacionRepository;
+    private final CiudadRepository ciudadRepository;
 
     public FormService(ClienteRepository repository,
                        SolicitudRepository repositorySolicitud,
@@ -52,7 +51,7 @@ public class FormService implements FormInterfaz {
                        ReferenciaRepository repositoryReferencia, PlanPagoService planPagoService, GenericaRepository genericaRepository, EstadoCreditoRepository estadoCreditoRepository, CreditExcelRepository creditExcelRepository, HistoricoAbonoExcelRepository historicoAbonoExcelRepository,
                        UsuarioRepository usuarioRepository,
                        RolesUsuarioRepository rolesUsuarioRepository, StepLineaNegocioRepository rolStepRepository,
-                       LineaNegocioRepository lineaNegocioRepository, SimulacionRepository simulacionRepository) {
+                       LineaNegocioRepository lineaNegocioRepository, SimulacionRepository simulacionRepository, CiudadRepository ciudadRepository) {
         this.repositoryCliente = repository;
         this.repositorySolicitud = repositorySolicitud;
         this.repositoryTercero = repositoryTercero;
@@ -67,6 +66,7 @@ public class FormService implements FormInterfaz {
         this.stepLineaNegocioRepository = rolStepRepository;
         this.lineaNegocioRepository = lineaNegocioRepository;
         this.simulacionRepository = simulacionRepository;
+        this.ciudadRepository = ciudadRepository;
     }
 
     @Override
@@ -80,6 +80,9 @@ public class FormService implements FormInterfaz {
             solicitudDb.setIdentificacion(datoBasico.getIdentificacion());
             solicitudDb.setLineaNegocio(LineaNegocio.builder().id(datoBasico.getLineaNegocio()).build());
             solicitudDb.setUsuarioCreacion(user.getId());
+
+            String periodo = Common.getFechaMod(new Date(), FormatoFechaEmun.YYYYMM);
+            solicitudDb.setPeriodo(periodo);
 
             if(!Objects.isNull(datoBasico.getIdSimulacion())){
                 Optional<Simulacion> opSimulacion = simulacionRepository.findById(datoBasico.getIdSimulacion());
@@ -133,50 +136,7 @@ public class FormService implements FormInterfaz {
             tercero = optionalTercero.get();
         }
 
-        Cliente clienteBD;
-        Optional<Cliente> optional = repositoryCliente.findById(datoBasico.getIdentificacion());
-        if (optional.isPresent()) {
-            clienteBD = optional.get();
-            clienteBD.setNombreCompleto(datoBasico.getPrimerNombre() + " " +
-                    (datoBasico.getSegundoNombre() != null ? datoBasico.getSegundoNombre() : "") + " " +
-                    datoBasico.getPrimerApellido() + " " +
-                    (datoBasico.getSegundoApellido() != null ? datoBasico.getSegundoApellido() : ""));
-            clienteBD.setPrimerNombre(datoBasico.getPrimerNombre());
-            clienteBD.setSegundoNombre(datoBasico.getSegundoNombre() != null ? datoBasico.getSegundoNombre() : "");
-            clienteBD.setPrimerApellido(datoBasico.getPrimerApellido());
-            clienteBD.setSegundoApellido(datoBasico.getSegundoApellido() != null ? datoBasico.getSegundoApellido() : "");
-            clienteBD.setFechaNacimiento(Timestamp.valueOf(datoBasico.getFechaNacimiento()));
-            clienteBD.setDepartamentoNacimiento(datoBasico.getDepartamentoNacimiento());
-            clienteBD.setCiudadNacimiento(datoBasico.getCiudadNacimiento());
-            clienteBD.setFechaExpedicion(Timestamp.valueOf(datoBasico.getFechaExpedicion()));
-            clienteBD.setDepartamentoExpedicion(datoBasico.getDepartamentoExpedicion());
-            clienteBD.setCiudadExpedicion(datoBasico.getCiudadExpedicion());
-            clienteBD.setUsuarioActualizacion(user.getId());
-            clienteBD.setFechaActualizacion(LocalDateTime.now());
-        } else {
-            clienteBD = Cliente.builder()
-                    .identificacion(datoBasico.getIdentificacion())
-                    .tipoDocumento("CC")
-                    .primerNombre(datoBasico.getPrimerNombre())
-                    .segundoNombre(datoBasico.getSegundoNombre() != null ? datoBasico.getSegundoNombre() : "")
-                    .primerApellido(datoBasico.getPrimerApellido())
-                    .segundoApellido(datoBasico.getSegundoApellido() != null ? datoBasico.getSegundoApellido() : "")
-                    .nombreCompleto(datoBasico.getPrimerNombre() + " " +
-                            (datoBasico.getSegundoNombre() != null ? datoBasico.getSegundoNombre() : "") + " " +
-                            datoBasico.getPrimerApellido() + " " +
-                            (datoBasico.getSegundoApellido() != null ? datoBasico.getSegundoApellido() : ""))
-                    .fechaNacimiento(Timestamp.valueOf(datoBasico.getFechaNacimiento()))
-                    .departamentoNacimiento(datoBasico.getDepartamentoNacimiento())
-                    .ciudadNacimiento(datoBasico.getCiudadNacimiento())
-                    .fechaExpedicion(Timestamp.valueOf(datoBasico.getFechaExpedicion()))
-                    .departamentoExpedicion(datoBasico.getDepartamentoExpedicion())
-                    .ciudadExpedicion(datoBasico.getCiudadExpedicion())
-                    .fechaCreacion(LocalDateTime.now())
-                    .usuarioCreacion(user.getId())
-                    .build();
-        }
-
-        repositoryCliente.save(clienteBD);
+        ingresarClienteDB(datoBasico, user);
 
         repositoryTercero.save(tercero);
 
@@ -187,6 +147,64 @@ public class FormService implements FormInterfaz {
                 .build();
 
         return ResponseEntity.ok(response);
+    }
+
+    private void ingresarClienteDB(StepDatosBasicoDto datoBasico, JwtUsuario user) {
+        Cliente clienteBD;
+        Optional<Cliente> optional = repositoryCliente.findById(datoBasico.getIdentificacion());
+        if (optional.isPresent()) {
+            clienteBD = optional.get();
+            if((!"CC".equals(datoBasico.getTipoIdentificacion()))) {
+                clienteBD.setNombreCompleto(datoBasico.getNombreCompleto());
+            }else {
+                clienteBD.setFechaNacimiento(Timestamp.valueOf(datoBasico.getFechaNacimiento()));
+                clienteBD.setDepartamentoNacimiento(datoBasico.getDepartamentoNacimiento());
+                clienteBD.setCiudadNacimiento(datoBasico.getCiudadNacimiento());
+                clienteBD.setFechaExpedicion(Timestamp.valueOf(datoBasico.getFechaExpedicion()));
+                clienteBD.setDepartamentoExpedicion(datoBasico.getDepartamentoExpedicion());
+                clienteBD.setCiudadExpedicion(datoBasico.getCiudadExpedicion());
+
+                clienteBD.setNombreCompleto(datoBasico.getPrimerNombre() + " " +
+                        (datoBasico.getSegundoNombre() != null ? datoBasico.getSegundoNombre() : "") + " " +
+                        datoBasico.getPrimerApellido() + " " +
+                        (datoBasico.getSegundoApellido() != null ? datoBasico.getSegundoApellido() : ""));
+            }
+            clienteBD.setPrimerNombre(datoBasico.getPrimerNombre());
+            clienteBD.setSegundoNombre(datoBasico.getSegundoNombre() != null ? datoBasico.getSegundoNombre() : "");
+            clienteBD.setPrimerApellido(datoBasico.getPrimerApellido());
+            clienteBD.setSegundoApellido(datoBasico.getSegundoApellido() != null ? datoBasico.getSegundoApellido() : "");
+            clienteBD.setUsuarioActualizacion(user.getId());
+            clienteBD.setFechaActualizacion(LocalDateTime.now());
+        } else {
+            clienteBD = Cliente.builder()
+                    .identificacion(datoBasico.getIdentificacion())
+                    .tipoDocumento(Objects.isNull(datoBasico.getTipoIdentificacion())?"CC": datoBasico.getTipoIdentificacion())
+                    .primerNombre(datoBasico.getPrimerNombre())
+                    .segundoNombre(datoBasico.getSegundoNombre() != null ? datoBasico.getSegundoNombre() : "")
+                    .primerApellido(datoBasico.getPrimerApellido())
+                    .segundoApellido(datoBasico.getSegundoApellido() != null ? datoBasico.getSegundoApellido() : "")
+                    .fechaCreacion(LocalDateTime.now())
+                    .usuarioCreacion(user.getId())
+                    .build();
+
+            if((!"CC".equals(datoBasico.getTipoIdentificacion()))) {
+                clienteBD.setNombreCompleto(datoBasico.getNombreCompleto());
+            }else {
+                clienteBD.setFechaNacimiento(Timestamp.valueOf(datoBasico.getFechaNacimiento()));
+                clienteBD.setDepartamentoNacimiento(datoBasico.getDepartamentoNacimiento());
+                clienteBD.setCiudadNacimiento(datoBasico.getCiudadNacimiento());
+                clienteBD.setFechaExpedicion(Timestamp.valueOf(datoBasico.getFechaExpedicion()));
+                clienteBD.setDepartamentoExpedicion(datoBasico.getDepartamentoExpedicion());
+                clienteBD.setCiudadExpedicion(datoBasico.getCiudadExpedicion());
+
+                clienteBD.setNombreCompleto(datoBasico.getPrimerNombre() + " " +
+                        (datoBasico.getSegundoNombre() != null ? datoBasico.getSegundoNombre() : "") + " " +
+                        datoBasico.getPrimerApellido() + " " +
+                        (datoBasico.getSegundoApellido() != null ? datoBasico.getSegundoApellido() : ""));
+            }
+        }
+
+        repositoryCliente.save(clienteBD);
     }
 
     @Override
@@ -234,7 +252,7 @@ public class FormService implements FormInterfaz {
         terceroDB.setDptoContacto(step.getDptoResidenciaContacto());
         terceroDB.setCiudadContacto(step.getCiudadResidenciaContacto());
         terceroDB.setBarrioContacto(step.getBarrioResidenciaContacto());
-        terceroDB.setDireccionContacto(step.getDptoResidenciaContacto());
+        terceroDB.setDireccionContacto(step.getDireccionResidenciaContacto());
         terceroDB.setUsuarioActualizacion(user.getId());
         terceroDB.setFechaActualizacion(LocalDateTime.now());
         terceroDB = repositoryTercero.save(terceroDB);
@@ -1343,7 +1361,7 @@ public class FormService implements FormInterfaz {
         tercero.setDptoContacto(request.getDptoResidenciaContacto());
         tercero.setCiudadContacto(request.getCiudadResidenciaContacto());
         tercero.setBarrioContacto(request.getBarrioResidenciaContacto());
-        tercero.setDireccionContacto(request.getDptoResidenciaContacto());
+        tercero.setDireccionContacto(request.getDireccionResidenciaContacto());
         tercero.setUsuarioActualizacion(user.getId());
         tercero.setFechaActualizacion(LocalDateTime.now());
 
@@ -1510,6 +1528,120 @@ public class FormService implements FormInterfaz {
                 .build());
     }
 
+    @Override
+    public ResponseEntity<RespuestasDto> creditoGo(DatosCreditoGoDto creditoGoDto, JwtUsuario user) {
+
+        ingresarClienteGoDB(creditoGoDto,user);
+
+        Solicitud solicitudDB = new Solicitud();
+        solicitudDB.setPeriodo(creditoGoDto.getPeriodo());
+        solicitudDB.setIdentificacion(creditoGoDto.getIdentificacion());
+        solicitudDB.setLineaNegocio(LineaNegocio.builder().id(creditoGoDto.getLineaNegocio()).build());
+        solicitudDB.setUsuarioCreacion(user.getId());
+        solicitudDB.setPlazo(creditoGoDto.getPlazo());
+        solicitudDB.setValorSolicitado(Double.valueOf(creditoGoDto.getMonto()));
+        solicitudDB.setMonto(Double.valueOf(creditoGoDto.getMonto()));
+        solicitudDB.setTipoFormula(creditoGoDto.getTipoFormula());
+        solicitudDB.setDiaDePago(creditoGoDto.getDiaDePago());
+        solicitudDB.setTipoSimulacion("SF");
+        solicitudDB.setUsuarioCreacion(user.getId());
+        solicitudDB.setEstadoCredito(Constants.EstadoCredito.DESEMBOLSADO);
+        solicitudDB.setFechaCreacion(LocalDateTime.now());
+
+        solicitudDB = repositorySolicitud.save(solicitudDB);
+
+
+        Tercero terceroDB = new Tercero();
+
+        terceroDB.setNumerCredito(solicitudDB.getNumeroCredito());
+        terceroDB.setIdentificacion(creditoGoDto.getIdentificacion());
+        terceroDB.setTipo("T");
+        terceroDB.setUsuarioCreacion(user.getId());
+        terceroDB.setFechaCreacion(LocalDateTime.now());
+
+
+        terceroDB.setTipoDesembolso(creditoGoDto.getTipoDesembolso());
+        terceroDB.setTipoCuenta(creditoGoDto.getTipoCuenta());
+        terceroDB.setNumeroCuenta(creditoGoDto.getNumeroCuenta());
+        terceroDB.setEntidadBancariaId(creditoGoDto.getEntidadBancaria());
+
+        terceroDB.setCorreoContacto(creditoGoDto.getCorreoContacto());
+        terceroDB.setCelularContacto(creditoGoDto.getCelularContacto());
+        terceroDB.setTelefonoContacto(creditoGoDto.getCelularContacto());
+
+        terceroDB.setUsuarioActualizacion(user.getId());
+        terceroDB.setFechaActualizacion(LocalDateTime.now());
+        repositoryTercero.save(terceroDB);
+
+        var ciudad =ciudadRepository.findById(creditoGoDto.getCiudadResidenciaContacto());
+
+        if(ciudad.isPresent()) {
+            terceroDB.setDptoContacto(ciudad.get().getDepartamento().getId());
+            terceroDB.setCiudadContacto(creditoGoDto.getCiudadResidenciaContacto());
+            terceroDB.setDireccionContacto(creditoGoDto.getDireccionResidenciaContacto());
+        }
+
+        terceroDB.setSalario(Double.valueOf(0));
+        terceroDB.setUsuarioActualizacion(user.getId());
+        terceroDB.setFechaActualizacion(LocalDateTime.now());
+        repositoryTercero.save(terceroDB);
+
+
+        return planPagoService.generador(DatosPlanPagoDto.builder()
+                .lineaNegocio(solicitudDB.getLineaNegocio().getId())
+                .numeroSolicitud(solicitudDB.getNumeroCredito())
+                .simulacion(solicitudDB.getTipoSimulacion())
+                .monto(solicitudDB.getMonto())
+                .plazo(solicitudDB.getPlazo())
+                .tipoFormula(creditoGoDto.getTipoFormula())
+                .diaDePago(creditoGoDto.getDiaDePago()).build(), user);
+
+    }
+
+    private void ingresarClienteGoDB(DatosCreditoGoDto datoBasico, JwtUsuario user) {
+        Cliente clienteBD;
+        Optional<Cliente> optional = repositoryCliente.findById(datoBasico.getIdentificacion());
+        if (optional.isPresent()) {
+            clienteBD = optional.get();
+            if((!"CC".equals(datoBasico.getTipoIdentificacion()))) {
+                clienteBD.setNombreCompleto(datoBasico.getNombreCompleto());
+            }else {
+
+                clienteBD.setNombreCompleto(datoBasico.getPrimerNombre() + " " +
+                        (datoBasico.getSegundoNombre() != null ? datoBasico.getSegundoNombre() : "") + " " +
+                        datoBasico.getPrimerApellido() + " " +
+                        (datoBasico.getSegundoApellido() != null ? datoBasico.getSegundoApellido() : ""));
+            }
+            clienteBD.setPrimerNombre(datoBasico.getPrimerNombre());
+            clienteBD.setSegundoNombre(datoBasico.getSegundoNombre() != null ? datoBasico.getSegundoNombre() : "");
+            clienteBD.setPrimerApellido(datoBasico.getPrimerApellido());
+            clienteBD.setSegundoApellido(datoBasico.getSegundoApellido() != null ? datoBasico.getSegundoApellido() : "");
+            clienteBD.setUsuarioActualizacion(user.getId());
+            clienteBD.setFechaActualizacion(LocalDateTime.now());
+        } else {
+            clienteBD = Cliente.builder()
+                    .identificacion(datoBasico.getIdentificacion())
+                    .tipoDocumento(Objects.isNull(datoBasico.getTipoIdentificacion())?"CC": datoBasico.getTipoIdentificacion())
+                    .primerNombre(datoBasico.getPrimerNombre())
+                    .segundoNombre(datoBasico.getSegundoNombre() != null ? datoBasico.getSegundoNombre() : "")
+                    .primerApellido(datoBasico.getPrimerApellido())
+                    .segundoApellido(datoBasico.getSegundoApellido() != null ? datoBasico.getSegundoApellido() : "")
+                    .fechaCreacion(LocalDateTime.now())
+                    .usuarioCreacion(user.getId())
+                    .build();
+
+            if((!"CC".equals(datoBasico.getTipoIdentificacion()))) {
+                clienteBD.setNombreCompleto(datoBasico.getNombreCompleto());
+            }else {
+                clienteBD.setNombreCompleto(datoBasico.getPrimerNombre() + " " +
+                        (datoBasico.getSegundoNombre() != null ? datoBasico.getSegundoNombre() : "") + " " +
+                        datoBasico.getPrimerApellido() + " " +
+                        (datoBasico.getSegundoApellido() != null ? datoBasico.getSegundoApellido() : ""));
+            }
+        }
+
+        repositoryCliente.save(clienteBD);
+    }
     private Boolean validarModificacion(Solicitud sol, Tercero terceroDB, InfoCreditos info) {
         if (!info.getMontoAprobado().equals(sol.getMonto().intValue())) {
             return true;

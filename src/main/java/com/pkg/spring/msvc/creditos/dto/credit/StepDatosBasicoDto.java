@@ -41,6 +41,10 @@ public class StepDatosBasicoDto {
     @JsonProperty("idSimulacion")
     private Long idSimulacion;
 
+
+    @JsonProperty("tipoIdentificacion")
+    public String tipoIdentificacion;
+
     @NotEmpty(message = "La idenfificación no puede estar vacio")
     @JsonProperty("identificacion")
     public String identificacion;
@@ -58,6 +62,9 @@ public class StepDatosBasicoDto {
 
     @JsonProperty("segundoApellido")
     public String segundoApellido;
+
+    @JsonProperty("nombreCompleto")
+    public String nombreCompleto;
 
     @NotEmpty(message = "La fecha de necimiento no puede estar vacia")
     @JsonProperty("fechaNacimiento")

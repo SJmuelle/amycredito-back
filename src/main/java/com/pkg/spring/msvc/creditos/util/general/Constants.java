@@ -12,6 +12,10 @@ public class Constants {
     public static class TipoArchivo{
         public static final String PDF ="pdf";
     }
+    public static class CanalEnvio{
+        public static final String MAIL ="MAIL";
+        public static final String WSP ="WSP";
+    }
     public static class TipoUsuario{
         public static final  String CLIENTE = "C";
         public static final  String EMPLEADO = "E";
@@ -58,7 +62,7 @@ public class Constants {
     public static class Msg{
         public static final String NOT_FOUND = "No se encontro información.";
         public static final String NO_CONTENT = "No se encontro información.";
-        public static final String NOT_FOUND_FORMAT = "No se encontro información %1";
+        public static final String NOT_FOUND_FORMAT = "No se encontro información %s";
         public static final String CONFLICT = "Se encontro un registro con la información ingresada.";
         public static final String GET_INFO = "Registro obtenidos exitosamente";
         public static final String SAVE = "Registro creado exitosamente.";

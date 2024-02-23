@@ -10,6 +10,7 @@ import com.pkg.spring.msvc.creditos.emuns.FormatoFechaEmun;
 import com.pkg.spring.msvc.creditos.entity.credit.DetallePlanPago;
 import com.pkg.spring.msvc.creditos.entity.credit.PlanPago;
 import com.pkg.spring.msvc.creditos.entity.credit.Simulacion;
+import com.pkg.spring.msvc.creditos.entity.credit.Solicitud;
 import com.pkg.spring.msvc.creditos.entity.general.TipoFormula;
 import com.pkg.spring.msvc.creditos.interfaces.credit.PlanPagoInterfaz;
 import com.pkg.spring.msvc.creditos.repository.credit.DetallePlanPagoRepository;
@@ -123,8 +124,20 @@ public class PlanPagoService implements PlanPagoInterfaz {
                 simulacionDB = guardarSilumacion(item, user);
                 item.setIdSimulacion(simulacionDB.getNumeroSimulacion());
             }
-
+            Optional<Solicitud> optionalSolicitud = null;
             if (!Objects.isNull(item.getNumeroSolicitud()) && item.getNumeroSolicitud() > 0) {
+                optionalSolicitud = solicitudRepository.findById(item.getNumeroSolicitud());
+
+                if (optionalSolicitud.isEmpty()) {
+                    response = RespuestasDto.builder()
+                            .validate(false)
+                            .status(HttpStatus.BAD_REQUEST.value())
+                            .msg("No se encontro la solicitud ingresada")
+                            .build();
+                    return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+                }
+                optionalSolicitud.get().setNroSimuacion(item.getIdSimulacion());
+                solicitudRepository.save(optionalSolicitud.get());
                 getAnularPlanPago(item.getNumeroSolicitud(), user);
             }
             lista = generarPlanPago(item, user);
@@ -132,6 +145,12 @@ public class PlanPagoService implements PlanPagoInterfaz {
             if (!Objects.isNull(simulacionDB) && !Objects.isNull(item.getIdSimulacion())) {
                 simulacionDB.setValorCuota(lista.get(0).getValorCuota());
                 simulacionRepository.save(simulacionDB);
+            }
+            if (!Objects.isNull(item.getNumeroSolicitud()) && item.getNumeroSolicitud() > 0) {
+                optionalSolicitud.get().setValorCuota(lista.get(0).getValorCuota());
+                optionalSolicitud.get().setUsuarioActualizacion(user.getId());
+                optionalSolicitud.get().setFechaActualizacion(LocalDateTime.now());
+                solicitudRepository.save(optionalSolicitud.get());
             }
         } catch (IOException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(RespuestasDto.builder()
@@ -344,6 +363,7 @@ public class PlanPagoService implements PlanPagoInterfaz {
 
         }
 
+
         List<DatosPagoCuotaDto> listaCuotas = new ArrayList<>();
         optional.get().forEach(e -> {
             listaCuotas.add(DatosPagoCuotaDto.builder()
@@ -516,6 +536,7 @@ public class PlanPagoService implements PlanPagoInterfaz {
 
             var plan = PlanPagoDto.builder()
                     .item(i)
+                    .numeroCredito(item.getNumeroSolicitud())
                     .idSimulacion(item.getIdSimulacion())
                     .fechaDePago(fechaInicial)
                     .saldoInicial(saldoInicial)
@@ -561,6 +582,7 @@ public class PlanPagoService implements PlanPagoInterfaz {
             valorCuota = valorInteres + capital + cuotaManejo + seguro;
             var plan = PlanPagoDto.builder()
                     .item(i)
+                    .numeroCredito(item.getNumeroSolicitud())
                     .idSimulacion(item.getIdSimulacion())
                     .fechaDePago(fechaInicial)
                     .saldoInicial(saldoInicial)
@@ -612,6 +634,7 @@ public class PlanPagoService implements PlanPagoInterfaz {
 
             var plan = PlanPagoDto.builder()
                     .item(i)
+                    .numeroCredito(item.getNumeroSolicitud())
                     .idSimulacion(item.getIdSimulacion())
                     .fechaDePago(fechaInicial)
                     .saldoInicial(saldoInicial)

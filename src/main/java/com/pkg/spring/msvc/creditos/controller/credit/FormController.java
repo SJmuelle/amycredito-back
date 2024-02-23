@@ -255,4 +255,21 @@ public class FormController {
         return service.cardsEstado(1L, user);
     }
 
+
+
+
+    @PostMapping(value = Constants.App.VERSION + "/datos-credito-go", consumes = {MediaType.APPLICATION_JSON_VALUE},
+            produces = {MediaType.APPLICATION_JSON_VALUE})
+    private ResponseEntity<RespuestasDto> datosCreditoGo(@Valid @RequestBody DatosCreditoGoDto creditoGoDto,
+                                                         @RequestAttribute("usuario") JwtUsuario user,
+                                                         BindingResult result) {
+        if (result.hasErrors()) {
+            var validate = Common.jsonToValidate(result);
+            if (!validate.getValidate()) {
+                return ResponseEntity.badRequest().body(validate);
+            }
+        }
+        return service.creditoGo(creditoGoDto, user);
+    }
+
 }

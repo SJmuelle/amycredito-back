@@ -26,6 +26,9 @@ public class Solicitud {
     @Column(name = "documento", length = 20)
     private String identificacion;
 
+    @Column(name = "periodo", length = 20)
+    private String periodo;
+
     private int plazo;
 
     private Double valorSolicitado = Double.valueOf(0);

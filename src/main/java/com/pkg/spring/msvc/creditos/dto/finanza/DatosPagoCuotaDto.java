@@ -14,8 +14,7 @@ import java.util.List;
 @JsonPropertyOrder({
         "numeroSolicitud",
         "numeroPlanPago",
-        "valorTotalPago",
-        "detalle"
+        "valorTotalPago"
 })
 @Getter
 @Setter
@@ -30,9 +29,6 @@ public class DatosPagoCuotaDto {
     @NotNull(message = "Debe ingrasar el valor total del pago")
     @JsonProperty("valorTotalPago")
     private Double valorTotalPago;
-    @NotNull(message = "Debe ingrasar el detalle")
-    @JsonProperty("detalle")
-    private List<DatosDetallePagosCuotaDto> detalle;
 }
 
 

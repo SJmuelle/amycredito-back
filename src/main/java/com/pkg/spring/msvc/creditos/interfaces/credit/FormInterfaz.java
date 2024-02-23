@@ -33,5 +33,6 @@ public interface FormInterfaz {
     ResponseEntity<RespuestasDto> flujoSgtStep(Long linea, Long stepActual, JwtUsuario user);
     ResponseEntity<RespuestasDto> flujoSteps(Long linea, JwtUsuario user);
     ResponseEntity<RespuestasDto> cardsEstado(Long linea, JwtUsuario user);
+    ResponseEntity<RespuestasDto> creditoGo(DatosCreditoGoDto creditoGoDto, JwtUsuario user);
 
 }

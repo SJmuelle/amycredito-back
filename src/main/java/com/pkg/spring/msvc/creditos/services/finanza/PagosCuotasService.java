@@ -20,6 +20,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
+import java.util.List;
 
 @Service
 public class PagosCuotasService implements PagosCuotasInterfaz {
@@ -52,7 +53,23 @@ public class PagosCuotasService implements PagosCuotasInterfaz {
                     .build();
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         }
+
         Solicitud solicitudDB = optionalSolicitud.get();
+
+        List<DetallePlanPago> listCuotas = detallePlanPagoRepository.findByNumeroCreditoAndPlanPagoIdAndEstadoRegOrderByItemAsc(
+                item.getNumeroSolicitud(),
+                item.getNumeroPlanPago(),
+                Constants.EstadoReg.REG_ACTIVO);
+        if (listCuotas.isEmpty()) {
+            response = RespuestasDto.builder()
+                    .validate(false)
+                    .status(HttpStatus.NOT_FOUND.value())
+                    .msg(Constants.Msg.NOT_FOUND + " realacionada al numero de item plan de pago")
+                    .build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        }
+        Double valorTotalPago =item.getValorTotalPago();
+
         Egreso egresoDB = new Egreso();
         egresoDB.setNumeroCredito(solicitudDB.getNumeroCredito());
         egresoDB.setIdentificacion(solicitudDB.getIdentificacion());
@@ -60,32 +77,23 @@ public class PagosCuotasService implements PagosCuotasInterfaz {
         egresoDB.setUsuarioCreacion(user.getId());
         egresoDB = egresoRepository.save(egresoDB);
 
-        for (Integer index = 0; index < item.getDetalle().size(); index++) {
-            DatosDetallePagosCuotaDto detalle = item.getDetalle().get(index);
-            var optional = detallePlanPagoRepository.findByNumeroCreditoAndPlanPagoIdAndDetallePlanPagoIdAndEstadoReg(
-                    item.getNumeroSolicitud(),
-                    item.getNumeroPlanPago(),
-                    detalle.getNumeroItemPlanPago(),
-                    Constants.EstadoReg.REG_ACTIVO);
+        for (Integer index = 0; index < listCuotas.size(); index++) {
 
-            if (optional.isEmpty()) {
-                response = RespuestasDto.builder()
-                        .validate(false)
-                        .status(HttpStatus.NOT_FOUND.value())
-                        .msg(Constants.Msg.NOT_FOUND + " realacionada al numero de item plan de pago")
-                        .build();
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
-            }
-
-            DetallePlanPago detallePlanPagoDB = optional.get();
-            Double saldo = detallePlanPagoDB.getValorSaldoCuota() - detalle.getValorPago();
+            DetallePlanPago detallePlanPagoDB = listCuotas.get(index);
+            Double saldo = detallePlanPagoDB.getValorSaldoCuota() - valorTotalPago;
+            Double valorSaldoCuota = 0.0;
+            Double valorAbonoCuota = 0.0;
             if (saldo > 0) {
+                valorAbonoCuota = valorTotalPago;
+                valorSaldoCuota = saldo;
                 detallePlanPagoDB.setEstadoCuota(Constants.EstadoCuota.PAGO_PARCIAL);
             } else {
+                valorAbonoCuota = detallePlanPagoDB.getValorSaldoCuota() ;
+                valorSaldoCuota= 0.0;
                 detallePlanPagoDB.setEstadoCuota(Constants.EstadoCuota.PAGO_TOTAL);
             }
-            detallePlanPagoDB.setValorAbonoCuota(detalle.getValorPago());
-            detallePlanPagoDB.setValorSaldoCuota(detallePlanPagoDB.getValorSaldoCuota() - detalle.getValorPago());
+            detallePlanPagoDB.setValorAbonoCuota(valorAbonoCuota);
+            detallePlanPagoDB.setValorSaldoCuota(valorSaldoCuota);
             detallePlanPagoDB.setFechaPagoCuota(new Date());
 
             detallePlanPagoRepository.save(detallePlanPagoDB);
@@ -95,12 +103,14 @@ public class PagosCuotasService implements PagosCuotasInterfaz {
             detalleDB.setNumeroEgreso(egresoDB.getNumeroEgreso());
             detalleDB.setIdentificacion(egresoDB.getIdentificacion());
             detalleDB.setTipo(Constants.TipoEgreso.PLAN_PAGO);
-            detalleDB.setReferencia(String.valueOf(detalle.getNumeroItemPlanPago()));
-            detalleDB.setValorDetalleEgreso(detalle.getValorPago());
+            detalleDB.setReferencia(String.valueOf(detallePlanPagoDB.getDetallePlanPagoId()));
+            detalleDB.setValorDetalleEgreso(valorAbonoCuota);
             detalleDB.setUsuarioCreacion(user.getId());
             detalleEgresoRepository.save(detalleDB);
-
-
+            valorTotalPago -= valorAbonoCuota;
+            if(valorTotalPago <= 0){
+                break;
+            }
         }
 
         response = RespuestasDto.builder()

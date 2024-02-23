@@ -84,6 +84,9 @@ public class Tercero {
     @Column(name = "tipo_cuenta", length = 10)
     private String tipoCuenta;
 
+    @Column(name = "entidad_bancaria_id", length = 30)
+    private Long entidadBancariaId;
+
     @Column(name = "numero_cuenta", length = 30)
     private String numeroCuenta;
 

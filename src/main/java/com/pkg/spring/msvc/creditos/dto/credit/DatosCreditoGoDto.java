@@ -7,6 +7,8 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
+import java.util.Date;
+
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonPropertyOrder({
         "numeroSolicitudExcel",
@@ -38,19 +40,21 @@ public class DatosCreditoGoDto {
     @JsonProperty("identificacion")
     public String identificacion;
 
-    @NotEmpty(message = "El primer nombre no puede estar vacio")
+
     @JsonProperty("primerNombre")
     public String primerNombre;
 
     @JsonProperty("segundoNombre")
     public String segundoNombre;
 
-    @NotEmpty(message = "El primer apallido no puede estar vacio")
     @JsonProperty("primerApellido")
     public String primerApellido;
 
     @JsonProperty("segundoApellido")
     public String segundoApellido;
+
+    @JsonProperty("nombreCompleto")
+    public String nombreCompleto;
     @JsonProperty("correoContacto")
     private String correoContacto;
 
@@ -62,6 +66,8 @@ public class DatosCreditoGoDto {
     @JsonProperty("direccionResidenciaContacto")
     private String direccionResidenciaContacto;
 
+    @NotEmpty(message = "La ciudad de Residencia del contacto no pueder estar vacio")
+    @NotNull(message = "Debe ingresar La ciudad de Residencia  del contacto")
     @JsonProperty("ciudadResidenciaContacto")
     private String ciudadResidenciaContacto;
 
@@ -88,10 +94,15 @@ public class DatosCreditoGoDto {
 
     @NotNull(message = "Debe ingresar el numero de cuenta")
     @JsonProperty("entidadBancaria")
-    private String entidadBancaria;
+    private Long entidadBancaria;
 
     @JsonProperty("tipoFormula")
     private String tipoFormula;
+    @JsonProperty("periodo")
+    private String periodo;
+    @JsonProperty("fechaCredito")
+    private Date fechaCredito;
 
-
+    @JsonProperty("diaDePago")
+    private Integer diaDePago;
 }

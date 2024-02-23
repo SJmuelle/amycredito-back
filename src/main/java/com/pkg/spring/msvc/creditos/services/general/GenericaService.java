@@ -55,11 +55,11 @@ public class GenericaService implements GenericaInterfaz {
                             break;
                         case "TIPO-FORMULA":
                             var d = repositoryTipoFormula.findAll().stream().map((generica -> {
-                            return GenericDto.builder().nombre(generica.getTipoFormula())
-                                    .id(generica.getTipoFormulaId())
-                                    .tasaInteres(generica.getTasaInteres())
-                                    .porcentajeInteres(generica.getPorcentajeInteres()).build();
-                        }));
+                                return GenericDto.builder().nombre(generica.getTipoFormula())
+                                        .id(generica.getTipoFormulaId())
+                                        .tasaInteres(generica.getTasaInteres())
+                                        .porcentajeInteres(generica.getPorcentajeInteres()).build();
+                            }));
                             list.put(e.getCampo(), d);
                             break;
                         default:

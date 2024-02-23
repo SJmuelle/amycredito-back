@@ -27,7 +27,7 @@ public class Cliente {
     private String tipoDocumento = "CC";
     @NotNull
     @Column(name = "nombre_completo", length = 150)
-    private String nombreCompleto = this.primerNombre +" "+ this.primerApellido;
+    private String nombreCompleto;
     @Column(name = "primer_nombre", length = 50)
     private String primerNombre;
     @Column(name = "segundo_nombre", length = 50)
