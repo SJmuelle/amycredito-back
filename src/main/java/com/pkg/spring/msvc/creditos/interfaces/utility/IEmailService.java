@@ -5,5 +5,5 @@ import com.pkg.spring.msvc.creditos.dto.system.HelperMail;
 public interface IEmailService {
     // Method
     // To send a simple email
-    void envioCorreo(HelperMail details);
+    Boolean envioCorreo(HelperMail details);
 }

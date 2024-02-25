@@ -3,8 +3,10 @@ package com.pkg.spring.msvc.creditos.services.utility;
 import com.pkg.spring.msvc.creditos.dto.system.HelperMail;
 import com.pkg.spring.msvc.creditos.interfaces.utility.IEmailService;
 import com.pkg.spring.msvc.creditos.util.general.EmailGenerador;
+import com.sun.mail.smtp.SMTPAddressFailedException;
 import jakarta.mail.MessagingException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.mail.MailSendException;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -14,17 +16,14 @@ public class EmailService implements IEmailService {
     private EmailGenerador emailGenerador;
 
     @Override
-    public void envioCorreo(HelperMail details) {
+    public Boolean envioCorreo(HelperMail details) {
         try {
             emailGenerador.sendMail(details);
-            guardarLog(details, "ENVIADO");
-        } catch (MessagingException e) {
-            guardarLog(details, "ERROR");
+            return true;
+        } catch (MessagingException | MailSendException  e) {
+            return false;
         }
     }
 
-    private void guardarLog(HelperMail details, String estado) {
-        //TODO: INGRESAR LOG
-    }
 
 }

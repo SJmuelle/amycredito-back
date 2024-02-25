@@ -7,6 +7,7 @@ public class Constants {
         public static final  int N_MONTH = 1;
         public static final  String SI = "S";
         public static final  String NO = "N";
+        public static final  String PLANTILLA = "PLANTILLA";
 
     }
     public static class TipoArchivo{
@@ -77,6 +78,20 @@ public class Constants {
     }
     public static class TipoDoc{
         public static final  String CEDULA_CIUDADANIA = "CC";
+        public static final  String PERSONA_JURIDICA = "NIT";
+
+    }
+    public static class EstadoEnvio{
+        public static final  String PENDIENTE = "PENDIENTE";
+        public static final  String ENVIADO = "ENVIADO";
+        public static final  String PAUSADO = "PAUSADO";
+
+    }
+
+    public static class PLANTILLA{
+        public static final  String BIENVENIDAD = "BIENVENIDAD";
+        public static final  String MORA = "MORA";
+        public static final  String DESEMBOLSADO = "DESEMBOLSADO";
 
     }
 }

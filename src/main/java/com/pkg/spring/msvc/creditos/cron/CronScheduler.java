@@ -2,6 +2,8 @@ package com.pkg.spring.msvc.creditos.cron;
 
 
 import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
+import com.pkg.spring.msvc.creditos.dto.security.JwtUsuario;
+import com.pkg.spring.msvc.creditos.interfaces.utility.MensajeInterfaz;
 import com.pkg.spring.msvc.creditos.services.credit.PlanPagoService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +17,8 @@ public class CronScheduler {
 
     @Autowired
     private PlanPagoService  service;
+    @Autowired
+    private MensajeInterfaz mensajeInterfaz;
 
 
     //0 9,21 * * *
@@ -27,6 +31,13 @@ public class CronScheduler {
         ResponseEntity<RespuestasDto> result = service.procesoCuotasEnMora(null);
         log.info("RESULTADO DE CREACION DE PRODUCTO", result.getBody());
         System.out.println("FINLALIZACION DE PROCESO DE MORA -> "+ now);
+    }*/
+
+      @Scheduled(fixedDelay = 6000)
+    public void schedulerTaskUsingCron(){
+        long now = System.currentTimeMillis()/1000;
+        System.out.println("INICIALIZACION DE PROCESO DE MORA -> "+ now);
+        mensajeInterfaz.procesoEnvioCorreoMaxivos(JwtUsuario.builder().id("CRON").build());
+        System.out.println("FINLALIZACION DE PROCESO DE MORA -> "+ now);
     }
-    */
 }

@@ -38,10 +38,10 @@ spring:
         hbm2ddl:
           auto: update
   mail:
-    host: smtp.office365.com
+    host: smtp.gmail.com
     port: 587
-    username: soporte@credi-go.com
-    password: Sopcre2023.
+    username: lcantillog@gmail.com
+    password: jchdrtjebwznlqau
     properties:
       mail:
         smtp:

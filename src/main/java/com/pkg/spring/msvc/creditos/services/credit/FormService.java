@@ -6,18 +6,21 @@ import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
 import com.pkg.spring.msvc.creditos.dto.general.StepsDto;
 import com.pkg.spring.msvc.creditos.dto.security.IStepStgAnt;
 import com.pkg.spring.msvc.creditos.dto.security.JwtUsuario;
+import com.pkg.spring.msvc.creditos.dto.system.MensajeDto;
 import com.pkg.spring.msvc.creditos.emuns.FormatoFechaEmun;
 import com.pkg.spring.msvc.creditos.entity.credit.*;
 import com.pkg.spring.msvc.creditos.entity.credit.IdClass.TerceroId;
 import com.pkg.spring.msvc.creditos.entity.general.*;
 import com.pkg.spring.msvc.creditos.entity.security.Usuario;
 import com.pkg.spring.msvc.creditos.interfaces.credit.FormInterfaz;
+import com.pkg.spring.msvc.creditos.interfaces.utility.MensajeInterfaz;
 import com.pkg.spring.msvc.creditos.repository.credit.*;
 import com.pkg.spring.msvc.creditos.repository.general.*;
 import com.pkg.spring.msvc.creditos.repository.security.RolesUsuarioRepository;
 import com.pkg.spring.msvc.creditos.repository.security.UsuarioRepository;
 import com.pkg.spring.msvc.creditos.util.general.Common;
 import com.pkg.spring.msvc.creditos.util.general.Constants;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -28,6 +31,7 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 @Service
+@RequiredArgsConstructor
 public class FormService implements FormInterfaz {
     private final ClienteRepository repositoryCliente;
     private final SolicitudRepository repositorySolicitud;
@@ -44,30 +48,7 @@ public class FormService implements FormInterfaz {
     private final LineaNegocioRepository lineaNegocioRepository;
     private final SimulacionRepository simulacionRepository;
     private final CiudadRepository ciudadRepository;
-
-    public FormService(ClienteRepository repository,
-                       SolicitudRepository repositorySolicitud,
-                       TerceroRepository repositoryTercero,
-                       ReferenciaRepository repositoryReferencia, PlanPagoService planPagoService, GenericaRepository genericaRepository, EstadoCreditoRepository estadoCreditoRepository, CreditExcelRepository creditExcelRepository, HistoricoAbonoExcelRepository historicoAbonoExcelRepository,
-                       UsuarioRepository usuarioRepository,
-                       RolesUsuarioRepository rolesUsuarioRepository, StepLineaNegocioRepository rolStepRepository,
-                       LineaNegocioRepository lineaNegocioRepository, SimulacionRepository simulacionRepository, CiudadRepository ciudadRepository) {
-        this.repositoryCliente = repository;
-        this.repositorySolicitud = repositorySolicitud;
-        this.repositoryTercero = repositoryTercero;
-        this.repositoryReferencia = repositoryReferencia;
-        this.planPagoService = planPagoService;
-        this.genericaRepository = genericaRepository;
-        this.estadoCreditoRepository = estadoCreditoRepository;
-        this.creditExcelRepository = creditExcelRepository;
-        this.historicoAbonoExcelRepository = historicoAbonoExcelRepository;
-        this.usuarioRepository = usuarioRepository;
-        this.rolesUsuarioRepository = rolesUsuarioRepository;
-        this.stepLineaNegocioRepository = rolStepRepository;
-        this.lineaNegocioRepository = lineaNegocioRepository;
-        this.simulacionRepository = simulacionRepository;
-        this.ciudadRepository = ciudadRepository;
-    }
+    private final MensajeInterfaz mensajeService;
 
     @Override
     public ResponseEntity<RespuestasDto> stepDatosBasicos(StepDatosBasicoDto datoBasico, JwtUsuario user) {
@@ -436,7 +417,7 @@ public class FormService implements FormInterfaz {
         terceroDB.setFechaActualizacion(LocalDateTime.now());
         repositoryTercero.save(terceroDB);
 
-        return planPagoService.generador(DatosPlanPagoDto.builder()
+        ResponseEntity<RespuestasDto> responsePlan = planPagoService.generador(DatosPlanPagoDto.builder()
                 .lineaNegocio(solicitudDB.getLineaNegocio().getId())
                 .numeroSolicitud(step.getNumeroSolicitud())
                 .simulacion(step.getSimulacion())
@@ -444,6 +425,21 @@ public class FormService implements FormInterfaz {
                 .plazo(solicitudDB.getPlazo())
                 .tipoFormula(step.getTipoFormula())
                 .diaDePago(step.getDiaDePago()).build(), user);
+        enviarCorreoDesembolsado(user, responsePlan);
+        return responsePlan;
+    }
+
+    private void enviarCorreoDesembolsado(JwtUsuario user, ResponseEntity<RespuestasDto> responsePlan) {
+        if(responsePlan.getStatusCode()==HttpStatus.OK){
+           /* MensajeDto mensajeDto = MensajeDto.builder()
+                    .asunto("Credito en estado desembolsado")
+                    .correo("e.getCorreoElectronico()")
+                    .html(true)
+                    .text(Constants.PLANTILLA.DESEMBOLSADO)
+                    .intentos(2)
+                    .adjunto(false).estado(Constants.EstadoEnvio.PENDIENTE).build();
+            mensajeService.enviarMensaje(user,mensajeDto);*/
+        }
     }
 
     @Override

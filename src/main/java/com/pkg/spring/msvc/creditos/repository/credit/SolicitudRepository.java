@@ -46,7 +46,8 @@ public interface SolicitudRepository extends JpaRepository<Solicitud,Long> {
             COALESCE(ct.nombre, '') AS ciudadFirma,
             TO_CHAR(NOW(),'YYYY')  AS annoFirma,
             TO_CHAR(NOW(),'MM') AS MesFirma,
-            TO_CHAR(NOW(),'DD') AS DiasFirma
+            TO_CHAR(NOW(),'DD') AS DiasFirma,
+            COALESCE(gc.correo_electronico, '') AS correoElectronico
             FROM sol_creditos sc
             INNER JOIN sol_tercero st ON st.nro_credito = sc.nro_credito
             AND st.documento = st.documento AND st.tipo ='T'

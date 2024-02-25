@@ -1,11 +1,10 @@
 package com.pkg.spring.msvc.creditos.services.credit;
 
-import com.pkg.spring.msvc.creditos.dto.credit.DatosPagoCuotaDto;
-import com.pkg.spring.msvc.creditos.dto.credit.DatosPlanPagoDto;
-import com.pkg.spring.msvc.creditos.dto.credit.IInfoBasicoCliente;
-import com.pkg.spring.msvc.creditos.dto.credit.PlanPagoDto;
+import com.pkg.spring.msvc.creditos.dto.credit.*;
 import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
 import com.pkg.spring.msvc.creditos.dto.security.JwtUsuario;
+import com.pkg.spring.msvc.creditos.dto.system.HelperMail;
+import com.pkg.spring.msvc.creditos.dto.system.MensajeDto;
 import com.pkg.spring.msvc.creditos.emuns.FormatoFechaEmun;
 import com.pkg.spring.msvc.creditos.entity.credit.DetallePlanPago;
 import com.pkg.spring.msvc.creditos.entity.credit.PlanPago;
@@ -13,6 +12,7 @@ import com.pkg.spring.msvc.creditos.entity.credit.Simulacion;
 import com.pkg.spring.msvc.creditos.entity.credit.Solicitud;
 import com.pkg.spring.msvc.creditos.entity.general.TipoFormula;
 import com.pkg.spring.msvc.creditos.interfaces.credit.PlanPagoInterfaz;
+import com.pkg.spring.msvc.creditos.interfaces.utility.MensajeInterfaz;
 import com.pkg.spring.msvc.creditos.repository.credit.DetallePlanPagoRepository;
 import com.pkg.spring.msvc.creditos.repository.credit.PlanPagoRepository;
 import com.pkg.spring.msvc.creditos.repository.credit.SimulacionRepository;
@@ -24,6 +24,7 @@ import com.pkg.spring.msvc.creditos.repository.general.TipoFormulaRepository;
 import com.pkg.spring.msvc.creditos.util.general.Common;
 import com.pkg.spring.msvc.creditos.util.general.Constants;
 import com.pkg.spring.msvc.creditos.util.general.DateUtils;
+import lombok.RequiredArgsConstructor;
 import org.apache.commons.math3.util.Precision;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -39,6 +40,7 @@ import java.util.logging.Logger;
 import static com.pkg.spring.msvc.creditos.util.general.Common.getDaysDiffDate;
 
 @Service
+@RequiredArgsConstructor
 public class PlanPagoService implements PlanPagoInterfaz {
 
     private final LineaNegocioRepository lineaNegocioRepository;
@@ -50,22 +52,7 @@ public class PlanPagoService implements PlanPagoInterfaz {
     private final SolicitudRepository solicitudRepository;
     private final SimulacionRepository simulacionRepository;
     private final TasaEfectivaAnualRepository tasaEfectivaAnualRepository;
-
-    public PlanPagoService(LineaNegocioRepository lineaNegocioRepository,
-                           TipoFormulaRepository tipoFormulaRepository, DateUtils dateUtils, DetallePlanPagoRepository detallePlanPagoRepository, PlanPagoRepository planPagoRepository,
-                           DetalleEgresoRepository detalleEgresoRepository, SolicitudRepository solicitudRepository,
-                           SimulacionRepository simulacionRepository,
-                           TasaEfectivaAnualRepository tasaEfectivaAnualRepository) {
-        this.lineaNegocioRepository = lineaNegocioRepository;
-        this.tipoFormulaRepository = tipoFormulaRepository;
-        this.dateUtils = dateUtils;
-        this.detallePlanPagoRepository = detallePlanPagoRepository;
-        this.planPagoRepository = planPagoRepository;
-        this.detalleEgresoRepository = detalleEgresoRepository;
-        this.solicitudRepository = solicitudRepository;
-        this.simulacionRepository = simulacionRepository;
-        this.tasaEfectivaAnualRepository = tasaEfectivaAnualRepository;
-    }
+    private final MensajeInterfaz mensajeInterfaz;
 
     @Override
     public ResponseEntity<RespuestasDto> simulador(DatosPlanPagoDto item, JwtUsuario user) {
@@ -452,11 +439,32 @@ public class PlanPagoService implements PlanPagoInterfaz {
             e.setDiasMora(Common.getDaysDiffDate(e.getFechaDePago(), new Date()));
             detallePlanPagoRepository.save(e);
         });
+
+        List<InfoMoras> listMoras = detallePlanPagoRepository.findByInfoCorreoMora();
+        listMoras.forEach(m->ingresarEnvioCorreoMoras(m,finalUser));
+
         RespuestasDto response = RespuestasDto.builder()
                 .validate(true)
                 .status(HttpStatus.OK.value())
                 .msg(Constants.Msg.PROCESS_FINISHED).build();
         return ResponseEntity.ok(response);
+    }
+
+    private void ingresarEnvioCorreoMoras(InfoMoras e,JwtUsuario user) {
+        if(Objects.nonNull(e) && Objects.nonNull(e.getCorreoElectronico())){
+            MensajeDto mensajeDto = MensajeDto.builder()
+                    .asunto("Pago de cuota en mora")
+                    .correo(e.getCorreoElectronico())
+                    .html(true)
+                    .text(Constants.PLANTILLA.MORA)
+                    .intentos(2)
+                    .adjunto(false).estado(Constants.EstadoEnvio.PENDIENTE).build();
+            long valorRed = Math.round(e.getValorMora());
+            mensajeInterfaz.guardarEnvioMensaje(user,mensajeDto,
+                    e.getNombreCompleto(),e.getNroCredito().toString(),
+                   String.valueOf(valorRed),
+                    e.getDiasMora().toString());
+        }
     }
 
     @Override

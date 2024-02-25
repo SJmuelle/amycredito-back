@@ -1,5 +1,6 @@
 package com.pkg.spring.msvc.creditos.repository.credit;
 
+import com.pkg.spring.msvc.creditos.dto.credit.InfoMoras;
 import com.pkg.spring.msvc.creditos.entity.credit.DetallePlanPago;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -27,8 +28,8 @@ public interface DetallePlanPagoRepository extends JpaRepository<DetallePlanPago
                                                                                                String estadoReg);
 
     List<DetallePlanPago> findByNumeroCreditoAndPlanPagoIdAndEstadoRegOrderByItemAsc(Long numeroCredito,
-                                                                       Long planPagoId,
-                                                                       String estadoReg);
+                                                                                     Long planPagoId,
+                                                                                     String estadoReg);
 
     @Query(value = """
             SELECT  detalle_plan_pago_id, cuota_manejo, estado_cuota, 
@@ -108,4 +109,17 @@ public interface DetallePlanPagoRepository extends JpaRepository<DetallePlanPago
                AND ESTADO_CUOTA != 'PP' 
                ORDER BY detalle_plan_pago_id """, nativeQuery = true)
     Optional<List<DetallePlanPago>> findByCuotasPagadas(Long idNumeroCredito);
+
+    @Query(value = """
+              SELECT  sc.nro_credito AS nroCredito, gc.nombre_completo AS nombreCompleto,
+                   gc.correo_electronico AS correoElectronico,
+                   SUM(valor_saldo_cuota) AS valorMora,  SUM(DIAS_MORA) AS diasMora
+             FROM sol_detalle_plan_pagos sdpp  INNER JOIN sol_creditos sc ON sc.nro_credito = sdpp.nro_credito
+             INNER JOIN gen_clientes gc ON gc.documento = sc.documento
+            WHERE sdpp.ESTADO_REGISTRO ='A'
+              AND ESTADO_CUOTA = 'MO'
+              AND VALOR_SALDO_CUOTA > 0
+              GROUP BY  sc.nro_credito, gc.nombre_completo, gc.correo_electronico
+                                                  """, nativeQuery = true)
+    List<InfoMoras> findByInfoCorreoMora();
 }

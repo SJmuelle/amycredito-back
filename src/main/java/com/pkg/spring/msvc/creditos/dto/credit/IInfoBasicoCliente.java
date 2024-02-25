@@ -34,4 +34,5 @@ public interface IInfoBasicoCliente {
     String getMesFirma();
     String getDiasFirma();
 
+    String getCorreoElectronico();
 }

@@ -88,4 +88,9 @@ public class GenericaService implements GenericaInterfaz {
                 .build();
         return ResponseEntity.ok(resp);
     }
+
+    @Override
+    public String getValorConstante(String entidad, String valor) {
+        return repository.findByTableAndCode(entidad,valor).get().getData();
+    }
 }

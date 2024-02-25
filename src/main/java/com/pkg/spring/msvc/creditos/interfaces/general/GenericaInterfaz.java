@@ -7,4 +7,6 @@ import org.springframework.http.ResponseEntity;
 public interface GenericaInterfaz {
     ResponseEntity<RespuestasDto> getAllCargueInicial(String api, String entidad);
     ResponseEntity<RespuestasDto> create(Generica item);
+
+    String getValorConstante(String entidad, String valor);
 }
