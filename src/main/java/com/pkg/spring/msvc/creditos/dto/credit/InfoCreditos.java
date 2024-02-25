@@ -58,6 +58,8 @@ public class InfoCreditos {
     private String numeroCuenta;
     @JsonProperty("billeteraMovil")
     private String billeteraMovil;
+    @JsonProperty("entidadBancaria")
+    private String entidadBancaria;
     @JsonProperty("diaDePago")
     private Integer diaDePago;
     @JsonProperty("simulacion")

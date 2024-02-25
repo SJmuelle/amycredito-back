@@ -413,6 +413,7 @@ public class FormService implements FormInterfaz {
         terceroDB.setTipoCuenta(step.getTipoCuenta());
         terceroDB.setNumeroCuenta(step.getNumeroCuenta());
         terceroDB.setBilleteraMovil(step.getBilleteraMovil());
+        terceroDB.setEntidadBancariaId(Long.valueOf(step.getBilleteraMovil()));
         terceroDB.setUsuarioActualizacion(user.getId());
         terceroDB.setFechaActualizacion(LocalDateTime.now());
         repositoryTercero.save(terceroDB);
@@ -825,6 +826,7 @@ public class FormService implements FormInterfaz {
                 .tipoFormula(solicitudDB.getTipoFormula())
                 .diaDePago(solicitudDB.getDiaDePago())
                 .billeteraMovil(terceroDB.getBilleteraMovil())
+                .entidadBancaria(terceroDB.getBilleteraMovil())
                 .build();
 
         datosFormaDePagoDto = StepDatosFormaDePagoDto.builder()
@@ -1040,6 +1042,7 @@ public class FormService implements FormInterfaz {
                     .numeroCuenta(terceroDB.getNumeroCuenta())
                     .diaDePago(Integer.valueOf(e.getDiaDePago()))
                     .billeteraMovil(terceroDB.getBilleteraMovil())
+                    .entidadBancaria(terceroDB.getBilleteraMovil())
                     .simulacion(e.getTipoSimulacion())
                     .build();
             listaCredito.add(info);
