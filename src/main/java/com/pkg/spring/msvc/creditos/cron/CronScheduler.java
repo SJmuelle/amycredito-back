@@ -32,12 +32,12 @@ public class CronScheduler {
         log.info("RESULTADO DE CREACION DE PRODUCTO", result.getBody());
         System.out.println("FINLALIZACION DE PROCESO DE MORA -> "+ now);
     }*/
-
+/*
       @Scheduled(fixedDelay = 6000)
     public void schedulerTaskUsingCron(){
         long now = System.currentTimeMillis()/1000;
         System.out.println("INICIALIZACION DE PROCESO DE MORA -> "+ now);
         mensajeInterfaz.procesoEnvioCorreoMaxivos(JwtUsuario.builder().id("CRON").build());
         System.out.println("FINLALIZACION DE PROCESO DE MORA -> "+ now);
-    }
+    }*/
 }

@@ -51,6 +51,9 @@ public class DatosPagoCuotaDto {
     @JsonProperty("diasMora")
     private Integer diasMora;
 
+    @JsonProperty("infoPago")
+    private Boolean infoPago;
+
     @JsonProperty("infoCliente")
     private IInfoBasicoCliente infoCliente;
 }
