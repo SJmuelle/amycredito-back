@@ -1,11 +1,15 @@
 server:
-  port: 8080
+  port: 8443
   servlet:
     context-path: /wikode
   error:
     include-stacktrace: never
     include-message: always
-
+  ssl:
+    key-store: keystore.p12
+    key-store-password: springboot
+    keyStoreType: PKCS12
+    keyAlias: tomcat
 jwt:
   security:
     enabled: true
@@ -27,9 +31,9 @@ user:
 
 spring:
   dataSource:
-    url: "jdbc:postgresql://db.qjbkcvrckkrzjpfztbfa.supabase.co:5432/postgres"
+    url: "jdbc:postgresql://localhost:5432/wikodedb"
     username: "postgres"
-    password: "amycredito.123"
+    password: "890922"
     driver-class-name: org.postgresql.Driver
   jpa:
     properties:
@@ -37,5 +41,15 @@ spring:
         dialect: org.hibernate.dialect.PostgreSQLDialect
         hbm2ddl:
           auto: update
-
-
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: lcantillog@gmail.com
+    password: jchdrtjebwznlqau
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+          timeout: 2000

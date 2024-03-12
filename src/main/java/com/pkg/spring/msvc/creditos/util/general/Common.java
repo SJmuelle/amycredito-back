@@ -17,6 +17,8 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
 import java.text.SimpleDateFormat;
 import java.util.Base64;
 import java.util.Date;
@@ -153,5 +155,19 @@ public class Common {
         TimeUnit time = TimeUnit.DAYS;
         Long diffrence = time.convert(diff, TimeUnit.MILLISECONDS);
         return diffrence.intValue();
+    }
+
+
+    public static String getCodigoOTP() {
+        try {
+            StringBuilder cadena = new StringBuilder();
+            SecureRandom number = SecureRandom.getInstance("SHA1PRNG");
+            for (int i = 0; i < 6; i++) {
+                cadena.append(Long.toString(number.nextInt(6)));
+            }
+            return cadena.toString();
+        } catch (NoSuchAlgorithmException e) {
+            return null;
+        }
     }
 }

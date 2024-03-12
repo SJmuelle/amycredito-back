@@ -1,5 +1,10 @@
 server:
-  port: 8080
+  port: 8443
+  ssl:
+    key-store: keystore.p12
+    key-store-password: springboot
+    keyStoreType: PKCS12
+    keyAlias: tomcat
   servlet:
     context-path: /wikode
   error:
@@ -24,7 +29,6 @@ user:
   password: "AD02022**"
   name: "ADO TECHNOLOGIES"
   identification: "NO-RESGISTRA"
-
 spring:
   dataSource:
     url: "jdbc:postgresql://aws-0-us-east-1.pooler.supabase.com:5432/postgres"

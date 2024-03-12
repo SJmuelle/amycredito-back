@@ -142,15 +142,21 @@ public interface DetallePlanPagoRepository extends JpaRepository<DetallePlanPago
     List<InfoMoras> findByInfoCorreoMora();
     @Query(value = """
             SELECT  sc.nro_credito AS nroCredito, gc.documento, gc.nombre_completo AS nombreCompleto,
-                    gc.correo_electronico AS correoElectronico,
-                    round(SUM(valor_saldo_cuota)) AS valorMora,  SUM(DIAS_MORA) AS diasMora
-             FROM sol_detalle_plan_pagos sdpp  INNER JOIN sol_creditos sc ON sc.nro_credito = sdpp.nro_credito
-            INNER JOIN gen_clientes gc ON gc.documento = sc.documento
-            WHERE sdpp.ESTADO_REGISTRO ='A'
-              AND sc.documento = :documento
-              AND VALOR_SALDO_CUOTA > 0
-              AND DATE(sdpp.FECHA_PAGO)  < Date(NOW())
-            GROUP BY  sc.nro_credito, gc.nombre_completo, gc.documento, gc.correo_electronico
+                                gc.correo_electronico AS correoElectronico,
+                                round(SUM(valor_saldo_cuota)) AS valorMora,  SUM(DIAS_MORA) AS diasMora,
+                                sc.monto_aprobado AS totalCredito,
+                                COALESCE((SELECT count(1)  FROM sol_detalle_plan_pagos cp
+                                 WHERE cp.ESTADO_REGISTRO ='A'
+                                  AND cp.ESTADO_CUOTA = 'PT'
+                                  AND cp.nro_credito= sc.nro_credito),0) AS cantCuotasPagadas,
+                                sc.plazo AS cantCuotasTotales
+                         FROM sol_detalle_plan_pagos sdpp  INNER JOIN sol_creditos sc ON sc.nro_credito = sdpp.nro_credito
+                        INNER JOIN gen_clientes gc ON gc.documento = sc.documento
+                        WHERE sdpp.ESTADO_REGISTRO ='A'
+                          AND sc.documento = :documento
+                          AND VALOR_SALDO_CUOTA > 0
+                          AND DATE(sdpp.FECHA_PAGO)  < Date(NOW())
+                        GROUP BY  sc.nro_credito, gc.nombre_completo, gc.documento, gc.correo_electronico
                                                   """, nativeQuery = true)
     Optional<InfoMoras> findByInfoValorPorPagar(String documento);
 

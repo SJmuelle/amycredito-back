@@ -32,10 +32,16 @@ import java.util.List;
 @Data
 @Builder
 public class WompiCuotaDto {
-    @JsonProperty("infoPago")
-    private InfoMoras infoPago;
-    @JsonProperty("cuotasInfoPago")
-    private List<Long> cuotasInfoPago;
-    @JsonProperty("cuotasPlanPago")
-    private List<DatosPagoCuotaDto> cuotasPlanPago;
+    @JsonProperty("nombreCompleto")
+    private String nombreCompleto;
+    @JsonProperty("cuotaMes")
+    private double cuotaMes;
+    @JsonProperty("diasMora")
+    private Integer diasMora;
+    @JsonProperty("totalCredito")
+    private double totalCredito;
+    @JsonProperty("cantCuotasTotales")
+    private Integer cantCuotasTotales;
+    @JsonProperty("cantCuotasPagadas")
+    private Integer cantCuotasPagadas;
 }
