@@ -50,7 +50,7 @@ public class InterfazIntegracionService implements InterfazIntegracionInterfaz {
         interfazDB.setPrestamoCuentaDebito(item.getPrestamoCuentaDebito());
         interfazDB.setPrestamoCuentaCredito(item.getPrestamoCuentaCredito());
         interfazDB.setInteresCuentaDebito(item.getInteresCuentaDebito());
-        interfazDB.setItnteresCuentaCredito(item.getInteresCuentaCredito());
+        interfazDB.setInteresCuentaCredito(item.getInteresCuentaCredito());
         interfazDB.setAbonoCapitalDebito(item.getAbonoCapitalDebito());
         interfazDB.setAbonoCapitalCredito(item.getAbonoCapitalCredito());
         interfazDB.setAbonoInteresDebito(item.getAbonoInteresDebito());
