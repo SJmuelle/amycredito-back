@@ -44,13 +44,13 @@ public class InterfazIntegracionService implements InterfazIntegracionInterfaz {
     public ResponseEntity<RespuestasDto> save(InterfazIntegracionDto item, JwtUsuario user) {
         List<InterfazIntegracion> lista = repository.findAll();
         InterfazIntegracion interfazDB = new InterfazIntegracion();
-        if(!Objects.isNull(lista)){
+        if(!Objects.isNull(lista) && lista.size() > 0){
             interfazDB = lista.get(0);
         }
         interfazDB.setPrestamoCuentaDebito(item.getPrestamoCuentaDebito());
         interfazDB.setPrestamoCuentaCredito(item.getPrestamoCuentaCredito());
         interfazDB.setInteresCuentaDebito(item.getInteresCuentaDebito());
-        interfazDB.setInteresCuentaCredito(item.getInteresCuentaCredito());
+        interfazDB.setItnteresCuentaCredito(item.getInteresCuentaCredito());
         interfazDB.setAbonoCapitalDebito(item.getAbonoCapitalDebito());
         interfazDB.setAbonoCapitalCredito(item.getAbonoCapitalCredito());
         interfazDB.setAbonoInteresDebito(item.getAbonoInteresDebito());
