@@ -1,5 +1,6 @@
 package com.pkg.spring.msvc.creditos.services.finanza;
 
+import com.pkg.spring.msvc.creditos.dto.finanza.IInfoCausacionCredito;
 import com.pkg.spring.msvc.creditos.dto.finanza.InterfazIntegracionDto;
 import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
 import com.pkg.spring.msvc.creditos.dto.security.JwtUsuario;
@@ -61,5 +62,24 @@ public class InterfazIntegracionService implements InterfazIntegracionInterfaz {
                 .status(HttpStatus.OK.value())
                 .msg(Constants.Msg.SAVE)
                 .data(repository.save(interfazDB)).build());
+    }
+
+    @Override
+    public ResponseEntity<RespuestasDto> getInfoIntegracion(String tipoProceso, JwtUsuario user) {
+        List<IInfoCausacionCredito> lista = repository.getInfoIntegracion(tipoProceso);
+        if (lista.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(RespuestasDto.builder()
+                            .validate(false)
+                            .status(HttpStatus.NOT_FOUND.value())
+                            .msg(Constants.Msg.NOT_FOUND + " de proceso integracion.")
+                            .build());
+        }
+
+        return ResponseEntity.ok(RespuestasDto.builder()
+                .validate(true)
+                .status(HttpStatus.OK.value())
+                .msg(Constants.Msg.GET_INFO)
+                .data(lista).build());
     }
 }

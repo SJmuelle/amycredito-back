@@ -10,13 +10,14 @@ import com.pkg.spring.msvc.creditos.util.general.Common;
 import com.pkg.spring.msvc.creditos.util.general.Constants;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.repository.query.Param;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 @CrossOrigin("*")
 @RestController
-@RequestMapping(path = "/interfaz")
+@RequestMapping(path = "/siigo")
 @RequiredArgsConstructor
 public class InterfazIntegracionController {
     private final InterfazIntegracionService service;
@@ -40,4 +41,13 @@ public class InterfazIntegracionController {
         }
         return service.save(item,user);
     }
+
+
+    @GetMapping(Constants.App.VERSION + "/get-info-integracion")
+    private ResponseEntity<RespuestasDto> getIntegracion(@RequestParam String tipo,
+                                                         @RequestAttribute("usuario") JwtUsuario user) {
+        return service.getInfoIntegracion(tipo,user);
+    }
+
+
 }

@@ -8,4 +8,5 @@ import org.springframework.http.ResponseEntity;
 public interface InterfazIntegracionInterfaz {
     ResponseEntity<RespuestasDto> getAll();
     ResponseEntity<RespuestasDto> save(InterfazIntegracionDto item, JwtUsuario user);
+    ResponseEntity<RespuestasDto> getInfoIntegracion(String tipoProceso, JwtUsuario user);
 }
