@@ -1,15 +1,10 @@
 server:
-  port: 8443
+  port: 8080
   servlet:
-    context-path: /wikode
+    context-path: /msvc-creditos/wikode
   error:
     include-stacktrace: never
     include-message: always
-  ssl:
-    key-store: keystore.p12
-    key-store-password: springboot
-    keyStoreType: PKCS12
-    keyAlias: tomcat
 jwt:
   security:
     enabled: true
@@ -17,11 +12,11 @@ jwt:
   issuer: "Skrum.com"
   token:
     auth:
-      path: "/wikode/auth/v1/token"
+      path: "/msvc-creditos/wikode/auth/v1/token"
     secret: "EL5EJ9imiaT2UnMAZ1XrIbNGepe3GNUAIHljJSOhKLNR"
     expire-in: 60 #minutos
   excluded:
-    path: "/wikode/auth/v1/token" #path a excluir de la seguridad
+    path: "/msvc-creditos/wikode/auth/v1/token" #path a excluir de la seguridad
 
 user:
   username: "ADO"

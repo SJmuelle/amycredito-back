@@ -20,9 +20,9 @@
         <lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
         <mapstruct-processor.version>1.5.3.Final</mapstruct-processor.version>
     </properties>
-    <packaging>jar</packaging>
+    <packaging>war</packaging>
     <profiles>
-        <profile>
+        <!--<profile>
             <id>dev</id>
             <activation>
                 <activeByDefault>true</activeByDefault>
@@ -30,8 +30,8 @@
             <properties>
                 <activatedProperties>dev</activatedProperties>
             </properties>
-        </profile>
-        <!--<profile>
+        </profile>-->
+        <profile>
             <id>pro</id>
             <activation>
                 <activeByDefault>true</activeByDefault>
@@ -39,7 +39,7 @@
             <properties>
                 <activatedProperties>pro</activatedProperties>
             </properties>
-        </profile>-->
+        </profile>
     </profiles>
 
     <dependencies>

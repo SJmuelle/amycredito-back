@@ -4,8 +4,10 @@ import com.pkg.spring.msvc.creditos.dto.finanza.IInfoCausacionCredito;
 import com.pkg.spring.msvc.creditos.dto.finanza.InterfazIntegracionDto;
 import com.pkg.spring.msvc.creditos.dto.general.RespuestasDto;
 import com.pkg.spring.msvc.creditos.dto.security.JwtUsuario;
+import com.pkg.spring.msvc.creditos.entity.finanza.CausacionCredito;
 import com.pkg.spring.msvc.creditos.entity.finanza.InterfazIntegracion;
-import com.pkg.spring.msvc.creditos.interfaces.finanza.InterfazIntegracionInterfaz;
+import com.pkg.spring.msvc.creditos.interfaces.finanza.IntegracionInterfaz;
+import com.pkg.spring.msvc.creditos.repository.finanza.CausacionCreditoRepository;
 import com.pkg.spring.msvc.creditos.repository.finanza.InterfazIntegracionRepository;
 import com.pkg.spring.msvc.creditos.util.general.Constants;
 import lombok.RequiredArgsConstructor;
@@ -19,8 +21,9 @@ import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
-public class InterfazIntegracionService implements InterfazIntegracionInterfaz {
+public class InterfazIntegracionService implements IntegracionInterfaz {
     private final InterfazIntegracionRepository repository;
+    private final CausacionCreditoRepository causacionCreditoRepository;
 
     @Override
     public ResponseEntity<RespuestasDto> getAll() {
@@ -81,5 +84,15 @@ public class InterfazIntegracionService implements InterfazIntegracionInterfaz {
                 .status(HttpStatus.OK.value())
                 .msg(Constants.Msg.GET_INFO)
                 .data(lista).build());
+    }
+
+    @Override
+    public void saveInfoIntegracion(CausacionCredito item, JwtUsuario user) {
+        causacionCreditoRepository.save(item);
+    }
+
+    @Override
+    public InterfazIntegracion getCuenta() {
+        return repository.findAll().get(0);
     }
 }

@@ -10,6 +10,8 @@ import com.pkg.spring.msvc.creditos.dto.system.MensajeDto;
 import com.pkg.spring.msvc.creditos.emuns.FormatoFechaEmun;
 import com.pkg.spring.msvc.creditos.entity.credit.*;
 import com.pkg.spring.msvc.creditos.entity.credit.IdClass.TerceroId;
+import com.pkg.spring.msvc.creditos.entity.finanza.CausacionCredito;
+import com.pkg.spring.msvc.creditos.entity.finanza.InterfazIntegracion;
 import com.pkg.spring.msvc.creditos.entity.general.*;
 import com.pkg.spring.msvc.creditos.entity.security.Usuario;
 import com.pkg.spring.msvc.creditos.interfaces.credit.FormInterfaz;
@@ -18,6 +20,7 @@ import com.pkg.spring.msvc.creditos.repository.credit.*;
 import com.pkg.spring.msvc.creditos.repository.general.*;
 import com.pkg.spring.msvc.creditos.repository.security.RolesUsuarioRepository;
 import com.pkg.spring.msvc.creditos.repository.security.UsuarioRepository;
+import com.pkg.spring.msvc.creditos.services.finanza.InterfazIntegracionService;
 import com.pkg.spring.msvc.creditos.util.general.Common;
 import com.pkg.spring.msvc.creditos.util.general.Constants;
 import lombok.RequiredArgsConstructor;
@@ -49,6 +52,7 @@ public class FormService implements FormInterfaz {
     private final SimulacionRepository simulacionRepository;
     private final CiudadRepository ciudadRepository;
     private final MensajeInterfaz mensajeService;
+    private final InterfazIntegracionService integracionService;
 
     @Override
     public ResponseEntity<RespuestasDto> stepDatosBasicos(StepDatosBasicoDto datoBasico, JwtUsuario user) {
@@ -1142,6 +1146,28 @@ public class FormService implements FormInterfaz {
         solicitudDB.setUsuarioActualizacion(user.getId());
         solicitudDB.setFechaActualizacion(LocalDateTime.now());
         solicitudDB.setEstadoCredito(Constants.EstadoCredito.DESEMBOLSADO);
+
+        if("F3".equals(solicitudDB.getTipoFormula())) {
+            InterfazIntegracion interfazCuenta = integracionService.getCuenta();
+            CausacionCredito causacionDB = new CausacionCredito();
+            causacionDB.setNroCredito(solicitudDB.getNumeroCredito());
+            causacionDB.setTipoProceso("CP");
+            causacionDB.setEnviado("N");
+            causacionDB.setValorCredito(0);
+            causacionDB.setValorDebito(solicitudDB.getMonto());
+            causacionDB.setCuentaContable(interfazCuenta.getPrestamoCuentaDebito());
+            integracionService.saveInfoIntegracion(causacionDB,user);
+            interfazCuenta = integracionService.getCuenta();
+            causacionDB = new CausacionCredito();
+            causacionDB.setNroCredito(solicitudDB.getNumeroCredito());
+            causacionDB.setTipoProceso("CP");
+            causacionDB.setEnviado("N");
+            causacionDB.setValorCredito(solicitudDB.getMonto());
+            causacionDB.setValorDebito(0);
+            causacionDB.setCuentaContable(interfazCuenta.getPrestamoCuentaCredito());
+            integracionService.saveInfoIntegracion(causacionDB,user);
+
+        }
 
         repositorySolicitud.save(solicitudDB);
 
